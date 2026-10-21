@@ -1,47 +1,56 @@
-# Astro Starter Kit: Minimal
+# South Brunswick Robotics
+
+The website for South Brunswick Robotics, VEX team 750.
+
+**Live site:** https://sbrobotics.vercel.app
+
+## Run it
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run dev       # http://localhost:4321
+npm run build     # builds the site into ./dist
+npm run preview   # serves ./dist
 ```
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/minimal)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/minimal)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/minimal/devcontainer.json)
+If npm can't find `astro`, there's probably a `:` somewhere in your folder path. Run it directly instead:
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+```sh
+node node_modules/astro/astro.js dev
+```
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+## Where things are
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+brand/            Logo files (SVG and PNG)
+public/           Icons and the link preview image
+scripts/          Tells search engines when pages change
+src/
+  assets/         Photos and the logo used on the site
+  components/     Pieces shared between pages
+  data/           Rosters, awards, tournaments, and links
+  layouts/        The shell around every page
+  lib/            Turns the data into what the pages show
+  pages/          One file per page
+  styles/         Colors, type, and spacing
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Updating it
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+Almost everything on the site comes from `src/data`. Copy an entry that's already there and change it.
 
-Any static assets, like images, can be placed in the `public/` directory.
+| To change | Edit |
+| --- | --- |
+| Rosters and leadership | `roster.json` |
+| Seasons and team names | `seasons.json` |
+| Awards | `achievements.json` |
+| State awards and Worlds by year | `milestones.ts` |
+| Tournaments we host | `hostedEvents.json` |
+| Photos | `photos.ts`, with the files in `src/assets/photos` |
+| Email, menu, and social links | `site.ts` |
 
-## 🧞 Commands
+Seasons use the year they end in, so `"2026"` is the 2025–26 season. Counts and totals update on their own.
 
-All commands are run from the root of the project, from a terminal:
+To take down someone's page, add their name to `noMemberPage` in `site.ts`.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Pushing to `main` updates the live site.
