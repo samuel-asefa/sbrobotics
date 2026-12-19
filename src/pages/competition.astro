@@ -7,16 +7,20 @@ import AwardIcon from '../components/AwardIcon.astro';
 import TeamId from '../components/TeamId.astro';
 import Icon from '../components/Icon.astro';
 import ClosingCTA from '../components/ClosingCTA.astro';
-import pitsPhoto from '../assets/photos/sbhs-tournament-pits.jpeg';
 import { eventUrl, mailto, site } from '../data/site';
 import { allEvents, awardKind, formatDate, hostedEvents, seasonLabel } from '../lib/data';
-import { eventPhotos } from '../data/photos';
+import { eventPhotos, tournamentPhotos } from '../data/photos';
 
 const sorted = [...hostedEvents].sort((a, b) => b.date.localeCompare(a.date));
 const [latest, ...archive] = sorted;
 const results = (code: string) => allEvents().find((e) => e.eventCode === code)?.awards ?? [];
 const latestResults = results(latest.eventCode);
 const latestPhotos = eventPhotos[latest.eventCode] ?? {};
+// VEX lists what each award qualifies for on the event's Awards tab. Until that's
+// copied into hostedEvents.json, show the award names without qualifying spots.
+const qualifiesKnown = latest.awardsOffered.every((a) => 'qualifies' in a);
+const reg = latest.registration;
+const gallery = [tournamentPhotos.match2024, tournamentPhotos.field2025, tournamentPhotos.team750C2026, tournamentPhotos.team750S2026];
 const d = new Date(`${latest.date}T12:00:00Z`);
 const day = d.getUTCDate();
 const month = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(d);
@@ -73,6 +77,14 @@ const intro = isPast
         <div><dt class="label label--sm">Capacity</dt><dd>{latest.capacity} teams</dd></div>
         <div><dt class="label label--sm">Format</dt><dd>{latest.format}</dd></div>
         <div><dt class="label label--sm">Skills challenge</dt><dd>{latest.skills ? 'Offered' : 'Not offered'}</dd></div>
+        {latest.judging && <div><dt class="label label--sm">Judging</dt><dd>{latest.judging}</dd></div>}
+        {!isPast && reg && (
+          <>
+            <div><dt class="label label--sm">Registration opens</dt><dd>{formatDate(reg.opens)}{reg.priorityOpens && ` (priority from ${formatDate(reg.priorityOpens, 'short')})`}</dd></div>
+            <div><dt class="label label--sm">Registration closes</dt><dd>{formatDate(reg.deadline)}</dd></div>
+            <div><dt class="label label--sm">Entry fee</dt><dd>${reg.fee} per team{reg.maxPerOrganization && `, up to ${reg.maxPerOrganization} teams per organization`}</dd></div>
+          </>
+        )}
       </dl>
 
       {latestPhotos.hero && (
@@ -109,19 +121,22 @@ const intro = isPast
         </ol>
       </div>
       <div>
-        <SectionHead label="Awards offered" id="awards-title" title={`Awards and <span class="gold">qualifying spots</span>`} as="h2" />
+        <SectionHead label="Awards offered" id="awards-title" title={qualifiesKnown ? `Awards and <span class="gold">qualifying spots</span>` : `Awards at <span class="gold">our tournament</span>`} as="h2" />
         <table class="atable">
-          <caption class="sr-only-sb">Awards offered at the {latest.name} and what they qualified for</caption>
-          <thead><tr><th scope="col">Award</th><th scope="col">Qualifies for</th></tr></thead>
+          <caption class="sr-only-sb">Awards offered at the {latest.name}{qualifiesKnown && ' and what they qualify for'}</caption>
+          <thead><tr><th scope="col">Award</th>{qualifiesKnown && <th scope="col">Qualifies for</th>}</tr></thead>
           <tbody>
             {latest.awardsOffered.map((a) => (
               <tr>
                 <th scope="row"><AwardIcon kind={awardKind(a.award)} size={20} class="atable__icon" />{a.award}</th>
-                <td class:list={[a.qualifies && 'q']}>{a.qualifies ?? 'Does not qualify'}</td>
+                {qualifiesKnown && <td class:list={[a.qualifies && 'q']}>{a.qualifies ?? 'Does not qualify'}</td>}
               </tr>
             ))}
           </tbody>
         </table>
+        {!qualifiesKnown && (
+          <p class="mute atable__note">Which awards qualify teams for the state championship is listed on the <a href={eventUrl(latest.eventCode)} target="_blank" rel="noopener noreferrer">official event page<span class="sr-only-sb"> (opens in a new tab)</span></a>.</p>
+        )}
       </div>
     </div>
   </section>
@@ -163,6 +178,33 @@ const intro = isPast
     </section>
   )}
 
+  <!-- Photos from earlier tournaments -->
+  <section class="section shots" aria-labelledby="shots-title">
+    <div class="wrap">
+      <SectionHead label="From past years" id="shots-title" title={`Tournament day <span class="gold">at SBHS</span>`} />
+      <ul class="shots__grid">
+        {gallery.map((p, i) => (
+          <li>
+            <figure>
+              <div class="frame shots__frame" data-reveal="mask" style={`--d:${i}`}>
+                <Picture
+                  src={p.src}
+                  formats={['avif', 'webp']}
+                  fallbackFormat="jpg"
+                  widths={[480, 720, p.src.width]}
+                  sizes="(min-width: 1100px) 330px, (min-width: 640px) 46vw, 92vw"
+                  alt={p.alt}
+                  style={p.position && `object-position:${p.position}`}
+                />
+              </div>
+              <figcaption class="caption">{p.caption}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
   <!-- Archive -->
   <section class="section past" aria-labelledby="past-title">
     <div class="wrap">
@@ -170,9 +212,9 @@ const intro = isPast
         <SectionHead label="Archive" id="past-title" title={`Earlier <span class="gold">tournaments</span>`} />
         <figure class="past__photo" data-reveal>
           <div class="frame">
-            <Picture src={pitsPhoto} formats={['avif', 'webp']} widths={[259]} sizes="259px" alt="Teams working at their pit tables in the South Brunswick High School commons during a tournament." />
+            <Picture src={tournamentPhotos.commons2024.src} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[400, 800]} sizes="400px" alt={tournamentPhotos.commons2024.alt} />
           </div>
-          <figcaption class="caption">Team pits during a tournament at South Brunswick High School</figcaption>
+          <figcaption class="caption">{tournamentPhotos.commons2024.caption}</figcaption>
         </figure>
       </div>
 
@@ -250,10 +292,21 @@ const intro = isPast
       </div>
 
       <div class="next" data-reveal>
-        <p class="label label--gold">Looking for an upcoming event?</p>
-        <p>
-          Current VEX tournaments, including any future South Brunswick events, are listed on <a href="https://events.vex.com/" target="_blank" rel="noopener noreferrer">VEX Events<span class="sr-only-sb"> (opens in a new tab)</span></a>. For questions about our tournament, email <a href={mailto('SBHS tournament question')}>{site.email}</a>.
-        </p>
+        {isPast ? (
+          <>
+            <p class="label label--gold">Looking for an upcoming event?</p>
+            <p>
+              Current VEX tournaments, including any future South Brunswick events, are listed on <a href="https://events.vex.com/" target="_blank" rel="noopener noreferrer">VEX Events<span class="sr-only-sb"> (opens in a new tab)</span></a>. For questions about our tournament, email <a href={mailto('SBHS tournament question')}>{site.email}</a>.
+            </p>
+          </>
+        ) : (
+          <>
+            <p class="label label--gold">Coming to our {formatDate(latest.date, 'short')} tournament?</p>
+            <p>
+              Teams register on the <a href={eventUrl(latest.eventCode)} target="_blank" rel="noopener noreferrer">official event page<span class="sr-only-sb"> (opens in a new tab)</span></a>. We’re also looking for volunteer judges, referees, and scorekeepers. For questions or to volunteer, email <a href={mailto('SBHS tournament question')}>{site.email}</a>.
+            </p>
+          </>
+        )}
       </div>
     </div>
   </section>
@@ -321,6 +374,14 @@ const intro = isPast
   .home__frame { aspect-ratio: 4 / 3; }
   .home__frame :global(picture), .ev__frame :global(picture) { display: block; height: 100%; }
   .ev__photo { margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .atable__note { margin-top: 1rem; font-size: 0.875rem; }
+  .atable__note a { color: var(--color-paper); text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 0.2em; }
+  .shots { border-top: 1px solid var(--color-line); }
+  .shots__grid { list-style: none; margin: clamp(2rem, 4vw, 3rem) 0 0; padding: 0; display: grid; gap: 1.5rem 1rem; }
+  @media (min-width: 640px) { .shots__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .shots__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .shots__frame { aspect-ratio: 4 / 3; }
+  .shots__frame :global(picture) { display: block; height: 100%; }
   .ev__frame { aspect-ratio: 16 / 9; }
   @media (max-width: 767px) { .ev__frame { aspect-ratio: 4 / 3; } }
   .wins { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
@@ -336,8 +397,8 @@ const intro = isPast
   .past { border-top: 1px solid var(--color-line); }
   .past__head { display: grid; gap: 2.5rem; align-items: end; }
   @media (min-width: 900px) { .past__head { grid-template-columns: 1fr auto; } }
-  .past__photo { width: 259px; max-width: 100%; }
-  .past__photo .frame { aspect-ratio: 259 / 194; filter: saturate(0.8); }
+  .past__photo { width: 400px; max-width: 100%; }
+  .past__photo .frame { aspect-ratio: 4 / 3; }
   .past__photo :global(picture) { display: block; height: 100%; }
   .past__list { margin-top: clamp(2.5rem, 5vw, 3.5rem); border-top: 1px solid var(--color-line); }
   .past__item { border-bottom: 1px solid var(--color-line); }

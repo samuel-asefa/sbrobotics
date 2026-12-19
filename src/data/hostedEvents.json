@@ -1,5 +1,49 @@
 [
   {
+    "season": "2027",
+    "name": "SBHS Robotics VEX V5 Override Tournament",
+    "game": "Override",
+    "date": "2027-02-20",
+    "eventCode": "VE-V5-27-66292",
+    "venue": "South Brunswick High School",
+    "address": "750 Ridge Road, South Brunswick Township, NJ 08852",
+    "program": "VEX V5 Robotics Competition",
+    "format": "Open tournament, in person",
+    "gradeLevel": "High School",
+    "capacity": 50,
+    "skills": true,
+    "judging": "Notebooks online, interviews in person",
+    "registration": {
+      "priorityOpens": "2026-12-01",
+      "opens": "2026-12-26",
+      "deadline": "2027-01-23",
+      "fee": 150,
+      "maxPerOrganization": 12
+    },
+    "schedule": [
+      { "time": "7:00 AM", "item": "Doors open" },
+      { "time": "7:30 – 8:50 AM", "item": "Check-in and inspection by the Blue Cafe; practice fields open" },
+      { "time": "8:00 AM", "item": "Concessions open; skills runs on all four fields until 9:00" },
+      { "time": "9:00 AM", "item": "Opening ceremony and event meeting (gym)" },
+      { "time": "9:15 AM – 12:30 PM", "item": "Qualification matches; skills resumes on the skills field at 9:30" },
+      { "time": "12:00 – 12:30 PM", "item": "Lunch, with pizza at concessions" },
+      { "time": "12:30 – 3:00 PM", "item": "Qualification matches finish; skills closes at 3:00" },
+      { "time": "3:05 – 3:15 PM", "item": "Alliance selection" },
+      { "time": "3:30 – 5:45 PM", "item": "Elimination matches" },
+      { "time": "5:45 – 6:00 PM", "item": "Awards and closing ceremony" }
+    ],
+    "awardsOffered": [
+      { "award": "Excellence Award" },
+      { "award": "Tournament Champions" },
+      { "award": "Tournament Finalists" },
+      { "award": "Design Award" },
+      { "award": "Robot Skills Champion" },
+      { "award": "Judges Award" },
+      { "award": "Innovate Award" },
+      { "award": "Amaze Award" }
+    ]
+  },
+  {
     "season": "2026",
     "name": "SBHS Robotics VEX V5 Push Back Tournament",
     "game": "Push Back",
