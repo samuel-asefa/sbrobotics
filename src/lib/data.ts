@@ -60,8 +60,12 @@ export const hostedEvents = hostedJson as Array<{
   gradeLevel: string;
   capacity: number | null;
   skills: boolean | null;
+  judging?: string;
+  /** Only for upcoming events. Dates are ISO; fee is in US dollars. */
+  registration?: { priorityOpens?: string; opens: string; deadline: string; fee: number; maxPerOrganization?: number };
   schedule: { time: string; item: string }[];
-  awardsOffered: { award: string; qualifies: string | null }[];
+  /** qualifies: what the award qualifies for, null if nothing, omitted if not known yet. */
+  awardsOffered: { award: string; qualifies?: string | null }[];
 }>;
 
 /* ---------- Seasons ---------- */

@@ -117,6 +117,10 @@ The homepage season story uses `storySeason` in `src/pages/index.astro` (current
 
 Add it to `src/data/hostedEvents.json`. The newest one leads `/competition`, older ones move to the archive. Whether it shows as "Upcoming" or "Past" is decided when the site is built, so redeploy after the event (any push to `main` does this). Put SB team results for that event in `achievements.json` with `"hosted": true`.
 
+Optional fields: `judging`, and `registration` (`opens`, `deadline`, `fee`, plus `priorityOpens` and `maxPerOrganization`), which only shows while the event is upcoming. In `awardsOffered`, set `qualifies` to what the award qualifies for, or `null` if nothing. If you leave `qualifies` out of every award, the page lists the awards and points to the official event page for qualifying spots. The photo under the event comes from `eventPhotos` in `src/data/photos.ts`, keyed by event code.
+
+The 2026–27 listing (`VE-V5-27-66292`) gives the date as Feb 20, 2027 in its date field but "Saturday February 6, 2027" in its General Info text, and its agenda still shows a "Wednesday February 12" notebook deadline from an earlier year. The site uses Feb 20 and leaves the deadline out. Its Awards tab hadn't loaded when this was added, so qualifying spots aren't listed yet.
+
 ### Contact details and navigation
 
 Edit `src/data/site.ts`.
@@ -171,6 +175,5 @@ The founding year (2012) comes from the previous About page.
 - 2025–26: full team lists (only leadership was announced) and the 750B captain.
 - Award history before 2023–24 (each team's VEX Events page lists it back to 2018–19).
 - Current-season photos: robots on the field, build sessions, programming, and each team. Landscape originals at 2000px or wider would make the strongest heroes.
-- A higher-resolution photo from our own tournament (the current pits photo is 259 × 194).
 - Meeting information or a join process the team is happy to publish.
 - Sponsor names and logos, if the program has sponsors to credit.

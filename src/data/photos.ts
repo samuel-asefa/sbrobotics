@@ -15,6 +15,12 @@ import sbhsAwards from '../assets/photos/2026-sbhs-tournament-awards.jpg';
 import sbhsVikings from '../assets/photos/2026-sbhs-tournament-vikings-banner.jpg';
 import excellence750C from '../assets/photos/2026-sbhs-tournament-750c-excellence.jpg';
 import worldsDallas from '../assets/photos/2025-worlds-dallas.jpeg';
+import tournamentCrowd2024 from '../assets/photos/2024-sbhs-tournament-crowd.jpg';
+import tournamentMatch2024 from '../assets/photos/2024-sbhs-tournament-match.jpg';
+import tournamentCommons2024 from '../assets/photos/2024-sbhs-tournament-commons.jpg';
+import tournamentField2025 from '../assets/photos/2025-sbhs-tournament-field.jpg';
+import tournament750CTeam2026 from '../assets/photos/2026-sbhs-tournament-750c-team.jpg';
+import tournament750STeam2026 from '../assets/photos/2026-sbhs-tournament-750s-team.jpg';
 import gpLibrary from '../assets/photos/girl-powered-library.png';
 import gpWorkshop from '../assets/photos/girl-powered-workshop.png';
 
@@ -133,6 +139,51 @@ export const photos = {
 } satisfies Record<string, Photo>;
 
 /** Photos for tournaments we hosted, keyed by event code. */
+/** Photos from the tournaments we host at SBHS, oldest first within each season. */
+export const tournamentPhotos = {
+  crowd2024: {
+    src: tournamentCrowd2024,
+    alt: 'A large crowd of students and families packed around the competition fields in the South Brunswick High School commons, some cheering, during our Over Under tournament.',
+    caption: 'Our Over Under tournament, Feb 2024',
+    position: '50% 62%',
+    source: 'https://www.instagram.com/sbhs750/p/C3f1oyUuDBi/',
+  },
+  match2024: {
+    src: tournamentMatch2024,
+    alt: 'Drivers and spectators lined up around an Over Under field while two robots play a match, with the match timer projected behind them.',
+    caption: 'A match at our Over Under tournament, Feb 2024',
+    source: 'https://www.instagram.com/sbhs750/p/C3f1oyUuDBi/',
+  },
+  commons2024: {
+    src: tournamentCommons2024,
+    alt: 'Teams working at their pit tables in the South Brunswick High School commons during our Over Under tournament.',
+    caption: 'Team pits in the SBHS commons, Feb 2024',
+    source: 'https://www.instagram.com/sbhs750/p/C3f1oyUuDBi/',
+  },
+  field2025: {
+    src: tournamentField2025,
+    alt: 'A High Stakes field set up on the South Brunswick High School gym floor, with a robot on the field and students walking past carrying robots.',
+    caption: 'A High Stakes field in the SBHS gym, Feb 2025',
+    source: 'https://www.instagram.com/750blitz/p/DGJPZ3mx03Z/',
+  },
+  team750C2026: {
+    src: tournament750CTeam2026,
+    alt: 'The eight members of 750C in the South Brunswick High School gym, holding their Excellence Award certificates.',
+    caption: '750C with the Excellence Award, Feb 2026',
+    position: '50% 60%',
+    source: 'https://www.instagram.com/750cobras/p/DVFtS6JjWgs/',
+  },
+  team750S2026: {
+    src: tournament750STeam2026,
+    alt: 'Members of 750S in the South Brunswick High School gym holding their Robot Skills Champion and Tournament Finalists certificates.',
+    caption: '750S with their awards, Feb 2026',
+    position: '50% 60%',
+    source: 'https://www.instagram.com/750sentinels/p/DVHuEqPkc-s/',
+  },
+} satisfies Record<string, Photo>;
+
+/** Hero and results photos per hosted event, keyed by event code. */
 export const eventPhotos: Record<string, { hero?: Photo; results?: Photo }> = {
+  'VE-V5-27-66292': { hero: tournamentPhotos.crowd2024 },
   'RE-V5RC-25-0079': { hero: photos.sbhsVikings, results: photos.sbhsAwards },
 };
