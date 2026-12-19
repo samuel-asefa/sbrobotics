@@ -100,7 +100,19 @@ const sortTeams = (a: string, b: string) => {
 
 // Sort order for roles. Anything not listed (e.g. workshop leads) sits
 // after Vice-Captain and before Member.
-const ROLE_ORDER = ['President', 'Co-President', 'Vice-President', 'Captain', 'Co-Captain', 'Vice-Captain'];
+const ROLE_ORDER = [
+  'President',
+  'Co-President',
+  'Vice-President',
+  'Captain',
+  'Co-Captain',
+  'Vice-Captain',
+  'VLA Representative',
+  'Overall Workshop Lead',
+  'Build Workshop Lead',
+  'Notebook Workshop Lead',
+  'Programming Workshop Lead',
+];
 const roleRank = (role: string) => {
   if (role === 'Member') return ROLE_ORDER.length + 1;
   const i = ROLE_ORDER.indexOf(role);

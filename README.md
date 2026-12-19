@@ -82,7 +82,7 @@ Seasons are keyed by the year the season **ends** (`"2026"` = the 2025–26 seas
    "leadership": [ { "name": "First Last", "role": "President" } ]
    ```
 3. Add the season to `src/data/seasons.json` with its `label` (`"2026–27"`), `game` (`"Override"`), and `teamNames` as listed on VEX Events.
-4. If only leadership is known for a season, set `"partialRoster": true` and a short `rosterNote` in `seasons.json`. That season is labeled "Leadership only" and is never used as the homepage roster.
+4. If a season's roster is incomplete, set `"partialRoster": true` and a short `rosterNote` in `seasons.json`. That season is labeled "Partial roster" and is never used as the homepage roster.
 
 The newest full roster becomes the default on `/roster` and on the homepage teams section automatically. Older seasons stay available as an archive.
 

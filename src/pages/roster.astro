@@ -4,6 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import TeamId from '../components/TeamId.astro';
 import Icon from '../components/Icon.astro';
 import ClosingCTA from '../components/ClosingCTA.astro';
+import { instagram, instagramHandle } from '../data/site';
 import {
   allAwards,
   initials,
@@ -35,7 +36,7 @@ const seasons = rosterSeasons.map((s) => ({
   officers: officers(s),
   partial: isPartialRoster(s),
   note: rosterNote(s),
-  status: s === currentSeason && !isPartialRoster(s) ? 'Current season' : isPartialRoster(s) ? 'Leadership only' : s === latestRosterSeason ? 'Most recent roster' : 'Archived roster',
+  status: s === currentSeason && !isPartialRoster(s) ? 'Current season' : isPartialRoster(s) ? 'Partial roster' : s === latestRosterSeason ? 'Most recent roster' : 'Archived roster',
 }));
 
 // Data for the member dialog, computed at build time.
@@ -54,7 +55,6 @@ const dialogData = JSON.stringify({ people, teamAwards });
 ---
 <Layout title="Roster" description="South Brunswick Robotics team rosters by season: every member of 750B, 750C, 750E, 750R, 750S, and 750W, with roles and team awards.">
   <PageHero
-    index="02"
     label="Roster"
     lines={[{ text: 'The', style: 'outline' }, { text: 'Roster' }]}
     intro={`Every member by team and season, starting with the ${seasonLabel(latestRosterSeason)} ${seasonGame(latestRosterSeason)} roster. Earlier seasons stay available as an archive. Select a name to see that person’s seasons and team awards.`}
@@ -88,7 +88,7 @@ const dialogData = JSON.stringify({ people, teamAwards });
             <h2 class="h2 season__title" id={`season-${s.key}-title`}>{s.label} <span class="outline">{s.game}</span></h2>
           </div>
           <dl class="season__stats">
-            <div><dt class="label label--sm">{s.partial ? 'Leaders listed' : 'Students listed'}</dt><dd>{s.partial ? s.members + seasonLeadership(s.key).length : s.members}</dd></div>
+            <div><dt class="label label--sm">Students listed</dt><dd>{s.members + (s.partial ? seasonLeadership(s.key).filter((m) => !s.teams.some((t) => t.members.some((x) => x.name === m.name))).length : 0)}</dd></div>
             <div><dt class="label label--sm">Teams</dt><dd>{s.teams.length}</dd></div>
           </dl>
         </header>
@@ -103,7 +103,7 @@ const dialogData = JSON.stringify({ people, teamAwards });
                 <li>
                   <button type="button" class="officer" data-member={o.name} aria-haspopup="dialog">
                     <strong>{o.name}</strong>
-                    <span class="label label--sm">{o.role}{o.team && ` · ${o.team}`}</span>
+                    <span class="label label--sm">{o.role}{o.team && `, ${o.team}`}</span>
                   </button>
                 </li>
               ))}
@@ -130,10 +130,17 @@ const dialogData = JSON.stringify({ people, teamAwards });
                 <div class="team__meta">
                   {name && <p class="team__name">“{name}”</p>}
                   <p class="label label--sm">
-                    {t.members.length} {s.partial ? (t.members.length === 1 ? 'leader' : 'leaders') : 'members'}
-                    {count > 0 && ` · ${count} team ${count === 1 ? 'award' : 'awards'} on record in ${s.label}`}
+                    {t.members.length} {s.partial ? 'listed' : 'members'}
+                    {count > 0 && `, ${count} team ${count === 1 ? 'award' : 'awards'} on record in ${s.label}`}
                   </p>
                 </div>
+                {instagram.teams[t.id] && (
+                  <a class="team__ig" href={instagram.teams[t.id]} target="_blank" rel="noopener noreferrer">
+                    {instagramHandle(instagram.teams[t.id])}
+                    <Icon name="arrow-up-right" size={14} />
+                    <span class="sr-only-sb">{t.id} on Instagram (opens in a new tab)</span>
+                  </a>
+                )}
               </header>
               <ul class="members">
                 {t.members.map((m, idx) => (
@@ -173,7 +180,7 @@ const dialogData = JSON.stringify({ people, teamAwards });
       </section>
       <section class="mdl__sec">
         <h3 class="label">Team awards during these seasons</h3>
-        <p class="mdl__note">Awards are earned by the whole team, not by an individual.</p>
+        <p class="mdl__note">These awards belong to the whole team.</p>
         <ul class="mdl__awards" data-awards></ul>
       </section>
     </div>
@@ -256,7 +263,7 @@ const dialogData = JSON.stringify({ people, teamAwards });
       ...(rows.length
         ? rows.map((r) => {
             const li = document.createElement('li');
-            li.append(el('span', 'mdl__award', r.award), el('span', 'mdl__team', r.team), el('span', 'mdl__event', `${r.event} · ${fmt(r.date)}`));
+            li.append(el('span', 'mdl__award', r.award), el('span', 'mdl__team', r.team), el('span', 'mdl__event', `${r.event}, ${fmt(r.date)}`));
             return li;
           })
         : [el('li', 'mdl__empty', 'No team awards on record for these seasons.')]),
@@ -354,6 +361,23 @@ const dialogData = JSON.stringify({ people, teamAwards });
   .team__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 2rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--color-line-strong); }
   .team__id :global(.team-id) { font-size: clamp(4.5rem, 10vw, 8rem); display: block; }
   .team__meta { padding-bottom: 0.6rem; display: grid; gap: 0.35rem; }
+  .team__ig {
+    margin-left: auto;
+    margin-bottom: 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--color-line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-paper);
+    transition: border-color var(--dur-fast), color var(--dur-fast);
+  }
+  .team__ig:hover, .team__ig:focus-visible { border-color: var(--color-gold); color: var(--color-gold); }
+  @media (max-width: 639px) { .team__ig { margin-left: 0; } }
   .team__name { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; text-transform: uppercase; line-height: 1; }
 
   .members {

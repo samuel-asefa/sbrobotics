@@ -1,0 +1,68 @@
+---
+// Two photos shown as a staggered pair: a larger one on top and a smaller one
+// below it, offset to the right, with the caption in the space beside it.
+// Use it for small original photos, which blur if shown across a full column.
+import { Picture } from 'astro:assets';
+
+type Photo = { src: ImageMetadata; alt: string };
+
+interface Props {
+  photos: [Photo, Photo];
+  caption: string;
+}
+
+const {
+  photos: [a, b],
+  caption,
+} = Astro.props;
+---
+
+<figure class="pair">
+  <div class="frame pair__a" data-reveal="mask" style={`aspect-ratio: ${a.src.width} / ${a.src.height}`}>
+    <Picture
+      src={a.src}
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      widths={[600, a.src.width]}
+      sizes="(min-width: 1024px) 600px, 92vw"
+      alt={a.alt}
+    />
+  </div>
+  <div class="frame pair__b" data-reveal="mask" style={`--d: 2; aspect-ratio: ${b.src.width} / ${b.src.height}`}>
+    <Picture
+      src={b.src}
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      widths={[420, b.src.width]}
+      sizes="(min-width: 1024px) 420px, 76vw"
+      alt={b.alt}
+    />
+  </div>
+  <figcaption class="caption pair__caption">{caption}</figcaption>
+</figure>
+
+<style>
+  .pair {
+    width: 100%;
+    max-width: 690px;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    row-gap: 0.75rem;
+  }
+  .pair__a { grid-column: 1 / span 10; grid-row: 1; }
+  .pair__b { grid-column: 6 / -1; grid-row: 2; }
+  .pair__caption {
+    grid-column: 1 / 6;
+    grid-row: 2;
+    align-self: end;
+    margin: 0;
+    padding-right: 1.25rem;
+  }
+  .frame :global(picture) { display: block; height: 100%; }
+
+  @media (max-width: 639px) {
+    .pair__a { grid-column: 1 / -1; }
+    .pair__b { grid-column: 3 / -1; }
+    .pair__caption { grid-column: 1 / -1; grid-row: 3; padding-right: 0; }
+  }
+</style>

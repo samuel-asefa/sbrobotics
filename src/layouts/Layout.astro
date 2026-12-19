@@ -21,7 +21,7 @@ interface Props {
 }
 
 const { title, description = site.description, image = '/og-image.jpg' } = Astro.props;
-const fullTitle = title === site.name ? `${site.name} · 750 · South Brunswick High School` : `${title} · ${site.name}`;
+const fullTitle = title === site.name ? `${site.name} | VEX 750 at South Brunswick High School` : `${title} | ${site.name}`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const ogImage = Astro.site ? new URL(image, Astro.site).href : image;
 ---

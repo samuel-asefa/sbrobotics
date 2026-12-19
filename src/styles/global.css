@@ -267,16 +267,6 @@
   }
   .chip--gold { border-color: rgb(255 188 0 / 0.45); color: var(--color-gold); }
 
-  .tick::before {
-    content: "";
-    display: inline-block;
-    width: 0.5rem;
-    height: 0.5rem;
-    margin-right: 0.6rem;
-    background: var(--color-gold);
-    transform: skewX(-12deg);
-    vertical-align: 0.05em;
-  }
 
   .skip-link {
     position: fixed;

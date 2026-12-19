@@ -14,8 +14,8 @@ export const site = {
   },
   founded: 2012,
   description:
-    'South Brunswick Robotics is the VEX V5 robotics program at South Brunswick High School in Monmouth Junction, New Jersey. Students design, build, program, and compete as the 750 teams.',
-  credit: { name: 'Sammy', href: 'https://samuel-asefa.github.io' },
+    'South Brunswick Robotics is the VEX V5 robotics program at South Brunswick High School in Monmouth Junction, New Jersey, competing as teams 750B, 750C, 750E, 750R, 750S, and 750W.',
+  credit: { name: 'Sammy', href: 'https://samuelasefa.vercel.app' },
 };
 
 export const nav = [
@@ -26,13 +26,29 @@ export const nav = [
   { label: 'Outreach', href: '/outreach' },
 ];
 
-export const contactNav = { label: 'Get involved', href: '/contact' };
+export const contactNav = { label: 'Contact us', href: '/contact' };
 
 export const externalLinks = [
   { label: 'VEX Robotics', href: 'https://www.vexrobotics.com/' },
   { label: 'VEX Events', href: 'https://events.vex.com/' },
   { label: 'REC Foundation', href: 'https://recf.org/' },
 ];
+
+// Instagram accounts: the club account and one per team.
+export const instagram = {
+  club: 'https://www.instagram.com/sbhs750/',
+  teams: {
+    '750B': 'https://www.instagram.com/750blitz/',
+    '750C': 'https://www.instagram.com/750cobras/',
+    '750E': 'https://www.instagram.com/750ember_vex/',
+    '750R': 'https://www.instagram.com/750royals/',
+    '750S': 'https://www.instagram.com/750sentinels/',
+    '750W': 'https://www.instagram.com/750wolves/',
+  } as Record<string, string>,
+};
+
+/** "https://www.instagram.com/750blitz/" → "@750blitz" */
+export const instagramHandle = (url: string) => `@${url.split('/').filter(Boolean).pop()}`;
 
 export const eventUrl = (code: string) =>
   `https://events.vex.com/robot-competitions/vex-robotics-competition/${code}.html`;

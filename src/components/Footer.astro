@@ -2,10 +2,14 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/brand/sb-robotics-logo.png';
 import Icon from './Icon.astro';
-import { nav, site, externalLinks, mailto } from '../data/site';
+import { nav, site, externalLinks, mailto, instagram, instagramHandle } from '../data/site';
 
 const year = new Date().getFullYear();
 const explore = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', href: '/contact' }];
+const social = [
+  { label: 'SB Robotics', href: instagram.club },
+  ...Object.entries(instagram.teams).map(([team, href]) => ({ label: team, href })),
+];
 ---
 <footer class="footer">
   <div class="wrap">
@@ -15,7 +19,7 @@ const explore = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', href:
           <Image src={logo} alt="" width={88} height={88} densities={[1, 2]} />
         </a>
         <p class="footer__blurb">
-          The VEX V5 robotics program at {site.school}. Students design, build, program, and compete as the 750 teams.
+          The VEX V5 robotics program at {site.school}, competing as teams 750B, C, E, R, S, and W.
         </p>
       </div>
 
@@ -48,6 +52,21 @@ const explore = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', href:
                 {l.label}
                 <Icon name="arrow-up-right" size={14} />
                 <span class="sr-only-sb">(opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h2 class="label label--gold">Instagram</h2>
+        <ul class="footer__social">
+          {social.map((l) => (
+            <li>
+              <a href={l.href} target="_blank" rel="noopener noreferrer" title={instagramHandle(l.href)}>
+                {l.label}
+                <Icon name="arrow-up-right" size={14} />
+                <span class="sr-only-sb">on Instagram, {instagramHandle(l.href)} (opens in a new tab)</span>
               </a>
             </li>
           ))}
@@ -87,7 +106,7 @@ const explore = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', href:
     .footer__id { grid-column: 1 / -1; }
   }
   @media (min-width: 1024px) {
-    .footer__grid { grid-template-columns: 1.6fr 1fr 1.2fr 1fr; }
+    .footer__grid { grid-template-columns: 1.5fr 1fr 1.2fr 1fr 1fr; }
     .footer__id { grid-column: auto; }
   }
   .footer__logo { display: inline-block; }

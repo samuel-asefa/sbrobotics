@@ -15,7 +15,7 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
       <Image src={logo} alt="" width={52} height={52} densities={[1, 2]} loading="eager" class="brand__logo" />
       <span class="brand__text" aria-hidden="true">
         <span class="brand__name">SB Robotics</span>
-        <span class="brand__sub">750 · South Brunswick HS</span>
+        <span class="brand__sub">South Brunswick HS</span>
       </span>
     </a>
 
@@ -66,7 +66,7 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
     </nav>
     <div class="menu__foot wrap">
       <a class="menu__mail" href={mailto()}>{site.email}</a>
-      <p class="label label--sm">{site.school} · {site.address.city}, {site.address.state}</p>
+      <p class="label label--sm">{site.school}, {site.address.city}, {site.address.state}</p>
     </div>
   </div>
 </dialog>
