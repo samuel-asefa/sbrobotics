@@ -9,9 +9,9 @@ import TeamId from '../components/TeamId.astro';
 import SeasonTimeline from '../components/SeasonTimeline.astro';
 import ClosingCTA from '../components/ClosingCTA.astro';
 import statesPhoto from '../assets/photos/2025-nj-states-750b.png';
-import girlPoweredPhoto from '../assets/photos/girl-powered-workshop.png';
+import PhotoPair from '../components/PhotoPair.astro';
 import { site } from '../data/site';
-import { photos, teamPhotos } from '../data/photos';
+import { photos, teamPhotos, girlPowered } from '../data/photos';
 import {
   allAwards,
   allEvents,
@@ -36,7 +36,7 @@ const excellence = countByKind(awards).get('excellence') ?? 0;
 const eventsWithAwards = allEvents().length;
 const oldest = awardSeasons[awardSeasons.length - 1];
 const newest = awardSeasons[0];
-const awardScope = `${seasonLabel(oldest)} to ${seasonLabel(newest)} · all six teams`;
+const awardScope = `All six teams, ${seasonLabel(oldest)} to ${seasonLabel(newest)}`;
 
 // Teams (latest season with a published roster)
 const rosterSeason = latestRosterSeason;
@@ -63,7 +63,7 @@ const worldsStories = [
     season: '2025–26',
     team: '750S',
     name: 'Sentinels',
-    where: 'St. Louis, MO · Apr 21–24, 2026',
+    where: 'Apr 21–24, 2026, in St. Louis, MO',
     photo: photos.worlds2026Banner,
     text: '750S won Tournament Champions at Push Back at the Coliseum, Robot Skills Champion at our home tournament, and the Design Award at Pirate Popoff, then finished qualification 6th at the NJ State Championship. A 4th-place finish in New Jersey’s robot skills rankings earned the team its spot in St. Louis.',
     facts: [
@@ -76,7 +76,7 @@ const worldsStories = [
     season: '2024–25',
     team: '750B',
     name: 'Blitz',
-    where: 'Dallas, TX · May 6–8, 2025',
+    where: 'May 6–8, 2025, in Dallas, TX',
     photo: photos.worlds2025Dallas,
     text: '750B reached the final of the NJ State Championship at NJIT and won the Think Award, the judged award for programming. Both results qualified the team for the World Championship in Dallas.',
     facts: [
@@ -87,8 +87,8 @@ const worldsStories = [
 ];
 
 const worldsScope = worlds
-  .map((m) => `${m.teams.join(', ')} · ${m.location.split(', ').slice(-2, -1)[0]} ${m.date.slice(0, 4)}`)
-  .join(' · ');
+  .map((m) => `${m.teams.join(', ')} in ${m.location.split(', ').slice(-2, -1)[0]} (${m.date.slice(0, 4)})`)
+  .join(' and ');
 
 const disciplines = [
   { title: 'Design', text: 'Sketch ideas, model mechanisms in CAD, and decide what is worth building before anything gets cut.' },
@@ -121,9 +121,9 @@ const disciplines = [
     <div class="wrap hero__inner">
       <div class="hero__top">
         <p class="label hero-a" style="--h:0">
-          {site.school} <span class="gold">//</span> Monmouth Junction, NJ
+          {site.school}, Monmouth Junction, NJ
         </p>
-        <p class="label hero-a hero__codes" style="--h:1">VEX V5RC · 750B · C · E · R · S · W</p>
+        <p class="label hero-a hero__codes" style="--h:1">VEX V5RC teams 750B, C, E, R, S, W</p>
       </div>
 
       <h1 id="hero-title" class="hero__title display display--italic">
@@ -133,25 +133,25 @@ const disciplines = [
 
       <div class="hero__foot">
         <p class="hero__lede hero-a" style="--h:4">
-          The VEX V5 robotics program at South Brunswick High School. Six student teams design, build, program, and drive their own robots, then take them to competitions across New Jersey and beyond.
+          The VEX V5 robotics program at South Brunswick High School. Six student teams design, build, program, and drive their own robots at tournaments across New Jersey, and SB teams reached the World Championship in 2025 and 2026.
         </p>
         <div class="hero__actions hero-a" style="--h:5">
           <a class="btn btn--gold" href="/roster">
-            Explore the teams
+            Meet the teams
             <Icon name="arrow-right" size={16} class="btn__arrow" />
           </a>
-          <a class="btn" href="/contact">Get involved</a>
+          <a class="btn" href="/contact">Contact the team</a>
         </div>
         <a class="hero__explore hero-a" style="--h:6" href="#program" aria-label="Skip to the program overview">
-          <svg viewBox="0 0 120 120" class="hero__ring" data-loop aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="hero__ring" aria-hidden="true">
             <defs><path id="ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" /></defs>
-            <text><textPath href="#ring" textLength="286" lengthAdjust="spacing">Explore · the program · Explore · the program ·</textPath></text>
+            <text><textPath href="#ring" textLength="286" lengthAdjust="spacing">Explore the program below</textPath></text>
           </svg>
           <Icon name="arrow-down" size={22} class="hero__arrow" />
         </a>
       </div>
 
-      <p class="hero__caption caption hero-a" style="--h:7">750B · 2025 NJ State Championship · NJIT, Newark</p>
+      <p class="hero__caption caption hero-a" style="--h:7">750B at the 2025 NJ State Championship at NJIT in Newark</p>
     </div>
   </section>
 
@@ -163,14 +163,14 @@ const disciplines = [
     <div class="wrap">
       <div class="program__grid">
         <div>
-          <SectionHead num="01" label="The program" id="program-title" title={`Built by students, <span class="gold">from first sketch to final match.</span>`} />
+          <SectionHead label="The program" id="program-title" title={`Students build <span class="gold">every robot</span>`} />
         </div>
         <div class="program__copy">
           <p class="lead" data-reveal>
-            Every VEX season brings a new game. Our teams start from scratch and work through the full engineering cycle, from first idea to the last tournament of the year.
+            VEX releases a new game every season, so each team starts a new robot from scratch and keeps changing it until the last tournament of the year.
           </p>
           <p class="mute" data-reveal style="--d:1">
-            Robots in the VEX V5 Robotics Competition must be designed, built, and programmed by students. That is the whole point: members learn by doing the work, making mistakes on the practice field, and fixing them before the next event.
+            VEX rules require students to do the design, building, and programming themselves. Members learn by testing on the practice field and fixing what breaks before the next event.
           </p>
           <a class="link-arrow" href="/about" data-reveal style="--d:2">
             How the program works
@@ -195,15 +195,15 @@ const disciplines = [
   <section class="section results" id="results" aria-labelledby="results-title">
     <div class="wrap">
       <div class="results__head">
-        <SectionHead num="02" label="On the record" id="results-title" title={`Results, <span class="gold">in context.</span>`} />
+        <SectionHead label="Results" id="results-title" title={`Team awards <span class="gold">since ${seasonLabel(oldest)}</span>`} />
         <p class="results__note mute" data-reveal style="--d:1">
-          These numbers count every team award listed on VEX Events for our six teams from {seasonLabel(oldest)} through {seasonLabel(newest)}. Earlier seasons are not included yet. One team award means one team receiving one award at one event.
+          Counted from each team’s VEX Events page, {seasonLabel(oldest)} through {seasonLabel(newest)}. One team award means one team receiving one award at one event. Earlier seasons are not included yet.
         </p>
       </div>
       <div class="results__grid">
         <Stat value={teamAwards} label="Team awards" scope={awardScope} d={0} />
         <Stat value={eventsWithAwards} label="Events with an SB award" scope={awardScope} d={1} />
-        <Stat value={excellence} label="Excellence Awards" scope={`The top award at a VEX event · ${seasonLabel(oldest)} to ${seasonLabel(newest)}`} d={2} />
+        <Stat value={excellence} label="Excellence Awards" scope={`The top award at a VEX event, ${seasonLabel(oldest)} to ${seasonLabel(newest)}`} d={2} />
         <Stat value={worlds.length} label={worlds.length === 1 ? 'World Championship appearance' : 'World Championship appearances'} scope={worldsScope} d={3} />
       </div>
       <a class="link-arrow results__more" href="/achievements" data-reveal>
@@ -217,9 +217,9 @@ const disciplines = [
   <section class="section teams" id="teams" aria-labelledby="teams-title">
     <div class="wrap">
       <div class="teams__head">
-        <SectionHead num="03" label={`Teams · ${seasonLabel(rosterSeason)} roster`} id="teams-title" title={`Six teams. <span class="gold">One crew.</span>`} />
+        <SectionHead label={`Teams on the ${seasonLabel(rosterSeason)} roster`} id="teams-title" title={`Six teams, <span class="gold">${students} students</span>`} />
         <p class="mute teams__intro" data-reveal style="--d:1">
-          {students} students are listed across six teams on the {seasonLabel(rosterSeason)} roster. Each team builds and competes with its own robot; together they make up South Brunswick Robotics.
+          Each team builds its own robot and competes under its own number. Member counts and captains are from the {seasonLabel(rosterSeason)} roster.
         </p>
       </div>
 
@@ -267,14 +267,14 @@ const disciplines = [
   <section class="section season" id="season" aria-labelledby="season-title">
     <div class="wrap">
       <div class="season__head">
-        <SectionHead num="04" label={`Season story · ${seasonLabel(storySeason)} ${seasonGame(storySeason)}`} id="season-title" title={`New Jersey <span class="gold">to St. Louis.</span>`} />
+        <SectionHead label={`The ${seasonLabel(storySeason)} ${seasonGame(storySeason)} season`} id="season-title" title={`New Jersey <span class="gold">to St. Louis</span>`} />
         <p class="mute season__intro" data-reveal style="--d:1">
           The {seasonLabel(storySeason)} season through every team award we earned, event by event, ending with 750S at the World Championship. Each card links to the official results.
         </p>
       </div>
       <SeasonTimeline season={storySeason} />
       <div class="season__foot">
-        <a class="link-arrow" href="/achievements">Every season in the awards archive <Icon name="arrow-right" size={16} /></a>
+        <a class="link-arrow" href="/achievements">Open the awards archive <Icon name="arrow-right" size={16} /></a>
       </div>
     </div>
   </section>
@@ -283,7 +283,7 @@ const disciplines = [
   <section class="section feature" id="worlds" aria-labelledby="feature-title">
     <div class="wrap">
       <div class="feature__head">
-        <SectionHead label="World Championship" id="feature-title" title={`Back-to-back <span class="gold">at Worlds.</span>`} />
+        <SectionHead label="World Championship" id="feature-title" title={`Back-to-back <span class="gold">at Worlds</span>`} />
         <p class="mute feature__intro" data-reveal style="--d:1">
           Two different South Brunswick teams reached the VEX Robotics World Championship in consecutive seasons: 750B in 2025 and 750S in 2026.
         </p>
@@ -326,9 +326,9 @@ const disciplines = [
   <section class="section community" id="community" aria-labelledby="community-title">
     <div class="wrap community__grid">
       <div class="community__copy">
-        <SectionHead num="05" label="Community · Girl Powered" id="community-title" title={`Bringing the design process <span class="gold">to middle school.</span>`} />
+        <SectionHead label="Community outreach" id="community-title" title={`A design workshop <span class="gold">for middle school girls</span>`} />
         <p class="lead" data-reveal>
-          Each year our members run a Girl Powered event for girls from South Brunswick middle schools, usually with around 30 to 50 students taking part.
+          Each year our members run a Girl Powered event for South Brunswick middle schoolers, usually with around 30 to 50 girls taking part.
         </p>
         <ol class="community__steps" data-reveal style="--d:1">
           <li><span class="label label--gold">01</span><p>Students are introduced to the engineering design process.</p></li>
@@ -337,20 +337,9 @@ const disciplines = [
         </ol>
         <a class="link-arrow" href="/outreach" data-reveal style="--d:2">More about our outreach <Icon name="arrow-right" size={16} /></a>
       </div>
-      <figure class="community__media">
-        <div class="frame community__frame" data-reveal="mask">
-          <Picture
-            src={girlPoweredPhoto}
-            formats={['avif', 'webp']}
-          fallbackFormat="jpg"
-            widths={[480, 736]}
-            sizes="(min-width: 1024px) 50vw, 92vw"
-            alt="Middle school students working on designs at tables in a school library during a Girl Powered workshop, with slides projected at the front of the room."
-            class="community__img"
-          />
-        </div>
-        <figcaption class="caption">Girl Powered workshop at a South Brunswick middle school</figcaption>
-      </figure>
+      <div class="community__media">
+        <PhotoPair photos={girlPowered.photos} caption={girlPowered.caption} />
+      </div>
     </div>
   </section>
 
@@ -456,9 +445,7 @@ const disciplines = [
     letter-spacing: 0.22em;
     text-transform: uppercase;
     fill: var(--color-mute);
-    animation: spin 22s linear infinite;
   }
-  .hero__ring[data-offscreen="true"] { animation-play-state: paused; }
   .hero__explore :global(.hero__arrow) { transition: transform var(--dur) var(--ease-out-expo); color: var(--color-gold); }
   .hero__explore::before {
     content: "";
@@ -471,7 +458,6 @@ const disciplines = [
   .hero__explore:hover::before, .hero__explore:focus-visible::before { background: var(--color-gold); border-color: var(--color-gold); }
   .hero__explore:hover :global(.hero__arrow), .hero__explore:focus-visible :global(.hero__arrow) { color: var(--color-ink); transform: translateY(3px); }
   .hero__explore:focus-visible { outline-offset: -8px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
 
   .hero__caption { margin-top: 1.5rem; justify-content: flex-end; }
   @media (max-width: 899px) { .hero__caption { justify-content: flex-start; } }
@@ -732,7 +718,5 @@ const disciplines = [
   .community__steps { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 34rem; border-top: 1px solid var(--color-line); }
   .community__steps li { display: grid; grid-template-columns: 3rem 1fr; gap: 0.5rem; padding: 1rem 0; border-bottom: 1px solid var(--color-line); }
   .community__steps p { color: var(--color-mute); }
-  .community__frame { aspect-ratio: 736 / 422; }
-  .community__frame :global(picture) { display: block; height: 100%; }
   @media (min-width: 1024px) { .community__media { order: 0; } }
 </style>

@@ -34,6 +34,10 @@
           {
             "name": "Justin Yi",
             "role": "Member"
+          },
+          {
+            "name": "Rohan Kunala",
+            "role": "Notebook Workshop Lead"
           }
         ]
       },
@@ -117,11 +121,11 @@
         "members": [
           {
             "name": "Haripranav Yandrapu",
-            "role": "Co-Captain"
+            "role": "Captain"
           },
           {
             "name": "Zafir Shamsi",
-            "role": "Co-Captain"
+            "role": "Member"
           },
           {
             "name": "Anushree Chidambaram",
@@ -280,6 +284,18 @@
           {
             "name": "Suhita Allareddy",
             "role": "Vice-Captain"
+          },
+          {
+            "name": "Nikhil Gowda",
+            "role": "Member"
+          },
+          {
+            "name": "Thaman Parchoori",
+            "role": "Member"
+          },
+          {
+            "name": "Rohan Kunala",
+            "role": "Member"
           }
         ]
       },
@@ -292,6 +308,14 @@
           {
             "name": "Dhruv Maini",
             "role": "Vice-Captain"
+          },
+          {
+            "name": "Arnav Hegde",
+            "role": "Member"
+          },
+          {
+            "name": "Krisha Thakkar",
+            "role": "Member"
           }
         ]
       },
@@ -304,6 +328,14 @@
           {
             "name": "Arjun Tyagi",
             "role": "Vice-Captain"
+          },
+          {
+            "name": "Nithin Lakshmanan",
+            "role": "Member"
+          },
+          {
+            "name": "Kavin Satheesh",
+            "role": "Member"
           }
         ]
       },
@@ -316,6 +348,14 @@
           {
             "name": "Haripranav Yandrapu",
             "role": "Vice-Captain"
+          },
+          {
+            "name": "Moksh Badgujar",
+            "role": "Member"
+          },
+          {
+            "name": "Smriti Gowda",
+            "role": "Member"
           }
         ]
       },
@@ -328,6 +368,14 @@
           {
             "name": "Zafir Shamsi",
             "role": "Vice-Captain"
+          },
+          {
+            "name": "Sanjay Revanth Josyula",
+            "role": "Member"
+          },
+          {
+            "name": "Krish Abiram",
+            "role": "Member"
           }
         ]
       },
@@ -340,6 +388,14 @@
           {
             "name": "Daksh Gupta",
             "role": "Vice-Captain"
+          },
+          {
+            "name": "Abhiram Duvvuri",
+            "role": "Member"
+          },
+          {
+            "name": "Anvita Annaluru",
+            "role": "Member"
           }
         ]
       }

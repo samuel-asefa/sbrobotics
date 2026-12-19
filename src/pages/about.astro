@@ -8,7 +8,7 @@ import TeamId from '../components/TeamId.astro';
 import Icon from '../components/Icon.astro';
 import ClosingCTA from '../components/ClosingCTA.astro';
 import { site, mailto, eventUrl } from '../data/site';
-import { latestRosterSeason, memberCount, officers, pad2, seasonLabel, teamsForSeason } from '../lib/data';
+import { latestRosterSeason, memberCount, officers, seasonLabel, teamsForSeason } from '../lib/data';
 
 const season = latestRosterSeason;
 const teams = teamsForSeason(season);
@@ -18,8 +18,8 @@ const vex = [
   { title: 'A new game each season', text: 'Every year VEX Robotics and the REC Foundation release a new game. Teams design and build a robot from the VEX V5 system to play it, so every season starts from scratch.' },
   { title: 'Two-on-two matches', text: 'Matches pit two alliances of two teams against each other. Each match opens with a 15-second autonomous period, when robots run only on their code, followed by 1 minute 45 seconds of driver control.' },
   { title: 'Robot skills', text: 'In the Robot Skills Challenge one robot works alone, with one-minute driver and autonomous runs, to post the highest combined score.' },
-  { title: 'Judged awards', text: 'Judges read each team’s engineering notebook and interview the students. Awards like Excellence, Design, Innovate, and Think recognize the engineering behind the robot, not just match wins.' },
-  { title: 'The path forward', text: 'Results at local tournaments qualify teams for the New Jersey state championship, and strong state results can earn a place at the VEX Robotics World Championship.' },
+  { title: 'Judged awards', text: 'Judges read each team’s engineering notebook and interview the students. Awards like Excellence, Design, Innovate, and Think are decided by judges, separately from match results.' },
+  { title: 'Qualifying', text: 'Results at local tournaments qualify teams for the New Jersey state championship, and strong state results can earn a place at the VEX Robotics World Championship.' },
 ];
 
 const history = [
@@ -40,32 +40,29 @@ const history = [
 ---
 <Layout title="About" description="What South Brunswick Robotics does, how the VEX V5 Robotics Competition works, our history since 2012, and what to expect if you join.">
   <PageHero
-    index="01"
     label="About"
     lines={[{ text: 'Built by', style: 'outline' }, { text: 'students' }, { text: 'since 2012', style: 'gold' }]}
-    intro="South Brunswick Robotics is the VEX V5 Robotics Competition program at South Brunswick High School in Monmouth Junction, New Jersey. Students run six competition teams, 750B, C, E, R, S, and W, each designing, building, and programming its own robot."
+    intro="South Brunswick Robotics is the VEX V5 Robotics Competition program at South Brunswick High School in Monmouth Junction, New Jersey. Students compete as six teams, 750B, C, E, R, S, and W, and each team builds its own robot."
     meta={[
       { k: 'Founded', v: String(site.founded) },
-      { k: 'Teams', v: `${teams.length} · ${seasonLabel(season)}` },
-      { k: 'Students listed', v: `${memberCount(season)} · ${seasonLabel(season)}` },
+      { k: 'Teams', v: `${teams.length} in ${seasonLabel(season)}` },
+      { k: 'Students listed', v: `${memberCount(season)} in ${seasonLabel(season)}` },
       { k: 'Program', v: 'VEX V5RC' },
     ]}
-    ghost="750"
   />
 
   <!-- What is VEX -->
   <section class="section" aria-labelledby="vex-title">
     <div class="wrap">
       <div class="split">
-        <SectionHead num="01" label="The competition" id="vex-title" title={`How VEX <span class="gold">robotics works.</span>`} />
+        <SectionHead label="The competition" id="vex-title" title={`How VEX <span class="gold">robotics works</span>`} />
         <p class="lead" data-reveal style="--d:1">
-          The VEX V5 Robotics Competition is a high school engineering challenge played as a sport. It rewards good robots, good code, and a well-documented process.
+          The VEX V5 Robotics Competition is an engineering challenge run like a sports season. Teams score points in matches and are judged on their engineering notebooks and interviews.
         </p>
       </div>
       <ol class="facts">
         {vex.map((f, i) => (
           <li class="fact" data-reveal style={`--d:${i % 3}`}>
-            <span class="fact__num display display--italic outline" aria-hidden="true">{pad2(i + 1)}</span>
             <h3 class="fact__title">{f.title}</h3>
             <p>{f.text}</p>
           </li>
@@ -95,16 +92,16 @@ const history = [
   <section class="section org" aria-labelledby="org-title">
     <div class="wrap">
       <div class="split">
-        <SectionHead num="02" label="How we are organized" id="org-title" title={`Six teams, <span class="gold">one program.</span>`} />
+        <SectionHead label="How we are organized" id="org-title" title={`Teams and <span class="gold">leadership</span>`} />
         <div class="prose-sb" data-reveal style="--d:1">
-          <p>Every member belongs to one team, and each team builds and competes with its own robot. Teams are led by a captain (or co-captains) and one or more vice-captains. Club leadership, including the presidents and the leads for the build, programming, and notebook workshops, comes from across the teams.</p>
+          <p>Every member belongs to one team, and each team builds and competes with its own robot. Each team has a captain and one or more vice-captains. Club leadership, including the presidents and workshop leads, comes from across the teams.</p>
           <p>The program also runs community events, including a yearly Girl Powered workshop for middle school students, and hosts a VEX tournament at South Brunswick High School.</p>
         </div>
       </div>
 
       <div class="org__grid">
         <div class="org__teams" data-reveal>
-          <p class="label">Teams · {seasonLabel(season)}</p>
+          <p class="label">Teams in {seasonLabel(season)}</p>
           <ul>
             {teams.map((t) => (
               <li>
@@ -117,12 +114,12 @@ const history = [
           </ul>
         </div>
         <div class="org__officers" data-reveal style="--d:1">
-          <p class="label">Club leadership · {seasonLabel(season)}</p>
+          <p class="label">Club leadership in {seasonLabel(season)}</p>
           <ul>
             {clubOfficers.map((o) => (
               <li>
                 <span class="org__name">{o.name}</span>
-                <span class="label label--sm">{o.role}{o.team && <> · <TeamId id={o.team} /></>}</span>
+                <span class="label label--sm">{o.role}{o.team && <>, <TeamId id={o.team} /></>}</span>
               </li>
             ))}
           </ul>
@@ -137,7 +134,7 @@ const history = [
     <div class="history__year display display--italic outline" aria-hidden="true" data-parallax="0.08">2012</div>
     <div class="wrap">
       <div class="split">
-        <SectionHead num="03" label="History" id="history-title" title={`Milestones <span class="gold">on record.</span>`} />
+        <SectionHead label="History" id="history-title" title={`Program <span class="gold">milestones</span>`} />
         <p class="mute" data-reveal style="--d:1">
           The program has competed since 2012. This list covers the milestones we can document with a source; our records before the 2023–24 season are incomplete.
         </p>
@@ -167,7 +164,7 @@ const history = [
   <section class="section join" aria-labelledby="join-title">
     <div class="wrap">
       <div class="split">
-        <SectionHead num="04" label="Joining" id="join-title" title={`No experience <span class="gold">required.</span>`} />
+        <SectionHead label="Joining" id="join-title" title={`No experience <span class="gold">required</span>`} />
         <div class="prose-sb" data-reveal style="--d:1">
           <p>
             You do not need to know CAD, programming, or how to use tools before you join. Strong teams are built from people with different talents: builders, programmers, drivers, note-takers, and organizers.
@@ -207,12 +204,10 @@ const history = [
   @media (min-width: 720px) { .facts { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 1100px) { .facts { grid-template-columns: repeat(3, 1fr); } }
   .fact { background: var(--color-ink); padding: 2rem 1.75rem 2.25rem; display: grid; gap: 0.9rem; align-content: start; }
-  .fact__num { font-size: 4rem; line-height: 0.8; }
   .fact__title { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; text-transform: uppercase; line-height: 1.05; }
   .fact p { color: var(--color-mute); font-size: 0.99rem; }
   .fact:nth-child(5) { background: var(--color-gold); color: var(--color-ink); }
   .fact:nth-child(5) p { color: rgb(10 10 11 / 0.8); }
-  .fact:nth-child(5) .fact__num { -webkit-text-stroke-color: var(--color-ink); }
   @media (min-width: 1100px) { .fact:nth-child(5) { grid-column: span 2; } }
 
   .band { margin: 0 0 clamp(3rem, 6vw, 5rem); }

@@ -1,9 +1,9 @@
 ---
-// Shared hero for interior pages: tracked label row, oversized
+// Shared hero for interior pages: label row, oversized
 // solid/outline headline, intro, and optional key facts.
 interface Line { text: string; style?: 'solid' | 'outline' | 'gold' }
 interface Props {
-  index: string;
+  index?: string;
   label: string;
   lines: Line[];
   intro?: string;
@@ -16,8 +16,8 @@ const { index, label, lines, intro, meta = [], ghost = '750' } = Astro.props;
   <div class="ph__ghost display display--italic outline" aria-hidden="true">{ghost}</div>
   <div class="wrap ph__wrap">
     <div class="ph__top hero-in" style="--h:0">
-      <p class="label"><span class="gold">{index}</span>&nbsp;&nbsp;//&nbsp;&nbsp;{label}</p>
-      <p class="label ph__school">South Brunswick Robotics · 750</p>
+      <p class="label">{label}</p>
+      <p class="label ph__school">South Brunswick Robotics 750</p>
     </div>
 
     <h1 class="ph__title display display--italic">

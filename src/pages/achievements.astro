@@ -44,7 +44,6 @@ const groups = awardSeasons.map((season) => ({
 ---
 <Layout title="Awards" description="The South Brunswick Robotics trophy case: team awards by season and team, with dates and links to official VEX event results.">
   <PageHero
-    index="03"
     label="Awards"
     lines={[{ text: 'Trophy', style: 'outline' }, { text: 'Case', style: 'gold' }]}
     intro="Every team award from 2023–24 through 2025–26, checked against each team’s VEX Events page and linked to the official results. Seasons before 2023–24 are not in the archive yet."
@@ -252,11 +251,11 @@ const groups = awardSeasons.map((season) => ({
       });
 
       const scope = [
-        state.team === 'all' ? '' : state.team,
-        state.season === 'all' ? '' : seasonLabels[state.season],
-      ].filter(Boolean).join(', ');
+        state.team === 'all' ? '' : `for ${state.team}`,
+        state.season === 'all' ? '' : `in ${seasonLabels[state.season]}`,
+      ].filter(Boolean).join(' ');
       if (status) {
-        status.textContent = `Showing ${awardsN} team ${awardsN === 1 ? 'award' : 'awards'} from ${eventsN} ${eventsN === 1 ? 'event' : 'events'}${scope ? ` · ${scope}` : ''}`;
+        status.textContent = `Showing ${awardsN} team ${awardsN === 1 ? 'award' : 'awards'} from ${eventsN} ${eventsN === 1 ? 'event' : 'events'}${scope ? ` ${scope}` : ''}`;
       }
       if (empty) empty.hidden = awardsN > 0 || eventsEls.some((e) => !e.hidden);
 

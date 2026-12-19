@@ -9,7 +9,7 @@ import Icon from '../components/Icon.astro';
 import ClosingCTA from '../components/ClosingCTA.astro';
 import pitsPhoto from '../assets/photos/sbhs-tournament-pits.jpeg';
 import { eventUrl, mailto, site } from '../data/site';
-import { allEvents, awardKind, formatDate, hostedEvents } from '../lib/data';
+import { allEvents, awardKind, formatDate, hostedEvents, seasonLabel } from '../lib/data';
 import { eventPhotos } from '../data/photos';
 
 const sorted = [...hostedEvents].sort((a, b) => b.date.localeCompare(a.date));
@@ -24,12 +24,11 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'U
 // Status is worked out when the site is built. Rebuild after an event to flip it to "past".
 const isPast = new Date(`${latest.date}T23:59:59-05:00`).getTime() < Date.now();
 const intro = isPast
-  ? `South Brunswick Robotics has hosted a VEX tournament at South Brunswick High School in ${sorted.length} recorded seasons. The most recent was the ${latest.game} tournament on ${formatDate(latest.date)}. No upcoming SBHS tournament is listed yet.`
+  ? `South Brunswick Robotics hosted a VEX tournament at South Brunswick High School each season from ${seasonLabel(sorted[sorted.length - 1].season)} to ${seasonLabel(latest.season)}. The most recent was the ${latest.game} tournament on ${formatDate(latest.date)}. No upcoming SBHS tournament is listed yet.`
   : `South Brunswick Robotics is hosting the ${latest.name} at South Brunswick High School on ${formatDate(latest.date)}. Registration and official details are on VEX Events.`;
 ---
 <Layout title="Competition" description={`The VEX V5 tournament South Brunswick Robotics hosts at South Brunswick High School: the ${formatDate(latest.date)} ${latest.game} event, its schedule and awards, and earlier tournaments.`}>
   <PageHero
-    index="04"
     label="Competition"
     lines={[{ text: 'Our home', style: 'outline' }, { text: 'tournament' }]}
     intro={intro}
@@ -38,7 +37,6 @@ const intro = isPast
       { k: 'Status', v: isPast ? 'Completed' : 'Upcoming' },
       { k: 'Venue', v: 'SBHS' },
     ]}
-    ghost="VEX"
   />
 
   <!-- Latest event -->
@@ -48,16 +46,15 @@ const intro = isPast
         <div class="ev__date" data-reveal>
           <span class="ev__month">{month}</span>
           <span class="ev__day display display--italic">{day}</span>
-          <span class="label">{weekday} · {d.getUTCFullYear()}</span>
+          <span class="label">{weekday}, {d.getUTCFullYear()}</span>
         </div>
         <div class="ev__intro">
           <p class="ev__status" data-reveal="fade">
-            <span class:list={['status-dot', !isPast && 'status-dot--live']} aria-hidden="true"></span>
-            <span class="label">{isPast ? 'Past event' : 'Upcoming event'} · {latest.game} season</span>
+            <span class="label">{isPast ? 'Past event' : 'Upcoming event'}, {latest.game} season</span>
           </p>
           <h2 class="h2 ev__name" id="ev-title" data-reveal>{latest.name}</h2>
           <p class="mute" data-reveal style="--d:1">
-            A {latest.gradeLevel.toLowerCase()} {latest.program} tournament with room for {latest.capacity} teams, qualification matches, alliance selection, eliminations, a skills challenge, and judged awards. Details below are from the official event listing.
+            A {latest.gradeLevel.toLowerCase()} {latest.program} tournament for up to {latest.capacity} teams, with qualification matches, alliance selection, eliminations, a skills challenge, and judged awards. Details below are from the official event listing.
           </p>
           <a class="btn" href={eventUrl(latest.eventCode)} target="_blank" rel="noopener noreferrer" data-reveal style="--d:2">
             Official event page
@@ -101,7 +98,7 @@ const intro = isPast
   <section class="section day" aria-labelledby="day-title">
     <div class="wrap day__grid">
       <div>
-        <SectionHead num="01" label={`Schedule · ${formatDate(latest.date)}`} id="day-title" title={isPast ? `How the day <span class="gold">ran.</span>` : `How the day <span class="gold">runs.</span>`} />
+        <SectionHead label={`Schedule for ${formatDate(latest.date)}`} id="day-title" title={isPast ? `How the day <span class="gold">ran</span>` : `How the day <span class="gold">runs</span>`} />
         <ol class="sched">
           {latest.schedule.map((s, i) => (
             <li data-reveal style={`--d:${Math.min(i, 4)}`}>
@@ -112,7 +109,7 @@ const intro = isPast
         </ol>
       </div>
       <div>
-        <SectionHead num="02" label="Awards offered" id="awards-title" title={`What teams <span class="gold">played for.</span>`} as="h2" />
+        <SectionHead label="Awards offered" id="awards-title" title={`Awards and <span class="gold">qualifying spots</span>`} as="h2" />
         <table class="atable">
           <caption class="sr-only-sb">Awards offered at the {latest.name} and what they qualified for</caption>
           <thead><tr><th scope="col">Award</th><th scope="col">Qualifies for</th></tr></thead>
@@ -134,7 +131,7 @@ const intro = isPast
     <section class="section home" aria-labelledby="home-title">
       <div class="wrap home__grid">
         <div>
-          <SectionHead num="03" label="On home turf" id="home-title" title={`SB teams <span class="gold">at our event.</span>`} />
+          <SectionHead label="Results at our tournament" id="home-title" title={`SB team awards <span class="gold">at home</span>`} />
           <p class="mute home__note" data-reveal>Awards won by South Brunswick teams at our own tournament, from the official results.</p>
           {latestPhotos.results && (
             <figure class="home__photo">
@@ -170,7 +167,7 @@ const intro = isPast
   <section class="section past" aria-labelledby="past-title">
     <div class="wrap">
       <div class="past__head">
-        <SectionHead num="04" label="Archive" id="past-title" title={`Earlier <span class="gold">tournaments.</span>`} />
+        <SectionHead label="Archive" id="past-title" title={`Earlier <span class="gold">tournaments</span>`} />
         <figure class="past__photo" data-reveal>
           <div class="frame">
             <Picture src={pitsPhoto} formats={['avif', 'webp']} widths={[259]} sizes="259px" alt="Teams working at their pit tables in the South Brunswick High School commons during a tournament." />
@@ -187,7 +184,7 @@ const intro = isPast
               <summary>
                 <span class="past__date label label--gold">{formatDate(ev.date)}</span>
                 <span class="past__name">{ev.name}</span>
-                <span class="chip">Past · {ev.game}</span>
+                <span class="chip">{ev.game} season</span>
                 <span class="past__toggle" aria-hidden="true"></span>
               </summary>
               <div class="past__body">
@@ -280,8 +277,6 @@ const intro = isPast
   .ev__day { font-size: clamp(8rem, 16vw, 12rem); line-height: 0.8; margin: 0.5rem 0 1rem; }
   .ev__intro { display: grid; gap: 1.25rem; justify-items: start; }
   .ev__status { display: flex; align-items: center; gap: 0.6rem; }
-  .status-dot { width: 10px; height: 10px; background: var(--color-dim); border-radius: 50%; }
-  .status-dot--live { background: var(--color-gold); }
   .ev__name { max-width: 18ch; }
   .ev__intro .mute { max-width: 56ch; }
 
