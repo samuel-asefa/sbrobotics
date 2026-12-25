@@ -129,7 +129,7 @@
           },
           {
             "name": "Anushree Chidambaram",
-            "role": "Member"
+            "role": "VLA Representative"
           },
           {
             "name": "Nicholas Keller",
@@ -244,36 +244,6 @@
     }
   },
   "2026": {
-    "leadership": [
-      {
-        "name": "Aayush Chebolu",
-        "role": "President"
-      },
-      {
-        "name": "Sanskaar Srivastava",
-        "role": "President"
-      },
-      {
-        "name": "Blossom Patel",
-        "role": "President"
-      },
-      {
-        "name": "Yegna Bodepudi",
-        "role": "VLA Representative"
-      },
-      {
-        "name": "Samuel Asefa",
-        "role": "Build Workshop Lead"
-      },
-      {
-        "name": "Sahas Maduri",
-        "role": "Programming Workshop Lead"
-      },
-      {
-        "name": "Aishi Chell",
-        "role": "Notebook Workshop Lead"
-      }
-    ],
     "High School": {
       "750S": {
         "members": [
@@ -284,6 +254,22 @@
           {
             "name": "Suhita Allareddy",
             "role": "Vice-Captain"
+          },
+          {
+            "name": "Sanskaar Srivastava",
+            "role": "President"
+          },
+          {
+            "name": "Rohan Kumar",
+            "role": "Member"
+          },
+          {
+            "name": "Nitish Pendyala",
+            "role": "Member"
+          },
+          {
+            "name": "Devesh Bodepudi",
+            "role": "Member"
           },
           {
             "name": "Nikhil Gowda",
@@ -310,6 +296,22 @@
             "role": "Vice-Captain"
           },
           {
+            "name": "Aayush Chebolu",
+            "role": "President"
+          },
+          {
+            "name": "Aarush Sinha",
+            "role": "Member"
+          },
+          {
+            "name": "Praj Amin",
+            "role": "Member"
+          },
+          {
+            "name": "Pranav Halaharvi Virupaksha",
+            "role": "Member"
+          },
+          {
             "name": "Arnav Hegde",
             "role": "Member"
           },
@@ -328,6 +330,26 @@
           {
             "name": "Arjun Tyagi",
             "role": "Vice-Captain"
+          },
+          {
+            "name": "Bhavya Darji",
+            "role": "Member"
+          },
+          {
+            "name": "Eshaan Revankar",
+            "role": "Member"
+          },
+          {
+            "name": "Varun Chirravuri",
+            "role": "Member"
+          },
+          {
+            "name": "Arnav Rastogi",
+            "role": "Member"
+          },
+          {
+            "name": "Sanjit Aita",
+            "role": "Member"
           },
           {
             "name": "Nithin Lakshmanan",
@@ -350,6 +372,30 @@
             "role": "Vice-Captain"
           },
           {
+            "name": "Yegna Bodepudi",
+            "role": "VLA Representative"
+          },
+          {
+            "name": "Nicholas Keller",
+            "role": "Member"
+          },
+          {
+            "name": "Anushree Chidambaram",
+            "role": "Member"
+          },
+          {
+            "name": "Shrish Karthikeyan",
+            "role": "Member"
+          },
+          {
+            "name": "Arjun Gilhotra",
+            "role": "Member"
+          },
+          {
+            "name": "Aarya Dalvi",
+            "role": "Member"
+          },
+          {
             "name": "Moksh Badgujar",
             "role": "Member"
           },
@@ -370,6 +416,34 @@
             "role": "Vice-Captain"
           },
           {
+            "name": "Blossom Patel",
+            "role": "President"
+          },
+          {
+            "name": "Daksh Patel",
+            "role": "Member"
+          },
+          {
+            "name": "Omar Palislamovic",
+            "role": "Member"
+          },
+          {
+            "name": "Aamani Yelishetti",
+            "role": "Member"
+          },
+          {
+            "name": "Shubh Kulkarni",
+            "role": "Member"
+          },
+          {
+            "name": "Heera Chinthapatla",
+            "role": "Member"
+          },
+          {
+            "name": "Vivek Banker",
+            "role": "Member"
+          },
+          {
             "name": "Sanjay Revanth Josyula",
             "role": "Member"
           },
@@ -388,6 +462,34 @@
           {
             "name": "Daksh Gupta",
             "role": "Vice-Captain"
+          },
+          {
+            "name": "Samuel Asefa",
+            "role": "Build Workshop Lead"
+          },
+          {
+            "name": "Aishi Chell",
+            "role": "Notebook Workshop Lead"
+          },
+          {
+            "name": "Sahas Maduri",
+            "role": "Programming Workshop Lead"
+          },
+          {
+            "name": "Aiden Cheng",
+            "role": "Member"
+          },
+          {
+            "name": "Samyuktha Raja",
+            "role": "Member"
+          },
+          {
+            "name": "Piya Sadana",
+            "role": "Member"
+          },
+          {
+            "name": "Ram Viswanathan",
+            "role": "Member"
           },
           {
             "name": "Abhiram Duvvuri",
@@ -587,7 +689,7 @@
           },
           {
             "name": "Sahil Narsinghani",
-            "role": "Member"
+            "role": "Notebook Workshop Lead"
           },
           {
             "name": "Shrish Karthikeyan",
@@ -607,7 +709,7 @@
           },
           {
             "name": "Sreeram Vuppala",
-            "role": "Member"
+            "role": "Programming Workshop Lead"
           },
           {
             "name": "Daksh Patel",
@@ -663,7 +765,7 @@
           },
           {
             "name": "Adish Rout",
-            "role": "Member"
+            "role": "Build Workshop Lead"
           },
           {
             "name": "Aiden Cheng",
@@ -687,7 +789,7 @@
           },
           {
             "name": "Prisha Inamdar",
-            "role": "Member"
+            "role": "VLA Representative"
           },
           {
             "name": "Daksh Gupta",
@@ -706,6 +808,14 @@
       "750S": {
         "members": [
           {
+            "name": "Rahul Agrawal",
+            "role": "Build Workshop Lead"
+          },
+          {
+            "name": "Varun Mannam",
+            "role": "Captain"
+          },
+          {
             "name": "Zahin Chowdhury",
             "role": "Member"
           },
@@ -722,16 +832,12 @@
             "role": "Member"
           },
           {
-            "name": "Rohan Kunala",
-            "role": "Member"
-          },
-          {
             "name": "Suhita Allareddy",
             "role": "Member"
           },
           {
             "name": "Suha Mallepeddi",
-            "role": "Member"
+            "role": "Vice-Captain"
           },
           {
             "name": "Irenov Joel",
@@ -744,15 +850,15 @@
           {
             "name": "Vidur Jain",
             "role": "Member"
-          },
-          {
-            "name": "Devesh Bodepudi",
-            "role": "Member"
           }
         ]
       },
       "750B": {
         "members": [
+          {
+            "name": "Nithin Sankar",
+            "role": "Captain"
+          },
           {
             "name": "Aditya Prabhu",
             "role": "Vice-Captain"
@@ -771,14 +877,6 @@
           },
           {
             "name": "Mohammad Sadiq",
-            "role": "Member"
-          },
-          {
-            "name": "Aarush Sinha",
-            "role": "Member"
-          },
-          {
-            "name": "Praj Amin",
             "role": "Member"
           },
           {
@@ -801,6 +899,14 @@
       },
       "750C": {
         "members": [
+          {
+            "name": "Rehan Shah",
+            "role": "Vice-President"
+          },
+          {
+            "name": "Rohan Raman",
+            "role": "Captain"
+          },
           {
             "name": "Shaunak Bhangale",
             "role": "Vice-Captain"
@@ -842,6 +948,14 @@
       "750R": {
         "members": [
           {
+            "name": "Esha Vigneswaran",
+            "role": "President"
+          },
+          {
+            "name": "Vignesh Saravanakumar",
+            "role": "Captain"
+          },
+          {
             "name": "Anika Thakur",
             "role": "Vice-Captain"
           },
@@ -880,15 +994,15 @@
           {
             "name": "Sahil Narsinghani",
             "role": "Member"
-          },
-          {
-            "name": "Shrish Karthikeyan",
-            "role": "Member"
           }
         ]
       },
       "750E": {
         "members": [
+          {
+            "name": "Tarun Atreya",
+            "role": "Captain"
+          },
           {
             "name": "Vivaan Shah",
             "role": "Vice-Captain"
@@ -899,7 +1013,7 @@
           },
           {
             "name": "Sreeram Vuppala",
-            "role": "Member"
+            "role": "Programming Workshop Lead"
           },
           {
             "name": "Daksh Patel",
@@ -971,7 +1085,7 @@
           },
           {
             "name": "Rahi Thaker",
-            "role": "Member"
+            "role": "VLA Representative"
           },
           {
             "name": "Prisha Inamdar",

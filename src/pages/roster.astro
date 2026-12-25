@@ -88,7 +88,7 @@ const dialogData = JSON.stringify({ people, teamAwards });
             <h2 class="h2 season__title" id={`season-${s.key}-title`}>{s.label} <span class="outline">{s.game}</span></h2>
           </div>
           <dl class="season__stats">
-            <div><dt class="label label--sm">Students listed</dt><dd>{s.members + (s.partial ? seasonLeadership(s.key).filter((m) => !s.teams.some((t) => t.members.some((x) => x.name === m.name))).length : 0)}</dd></div>
+            <div><dt class="label label--sm">Students listed</dt><dd>{s.members}</dd></div>
             <div><dt class="label label--sm">Teams</dt><dd>{s.teams.length}</dd></div>
           </dl>
         </header>
@@ -130,8 +130,7 @@ const dialogData = JSON.stringify({ people, teamAwards });
                 <div class="team__meta">
                   {name && <p class="team__name">“{name}”</p>}
                   <p class="label label--sm">
-                    {t.members.length} {s.partial ? 'listed' : 'members'}
-                    {count > 0 && `, ${count} team ${count === 1 ? 'award' : 'awards'} on record in ${s.label}`}
+                    {`${t.members.length} ${s.partial ? 'listed' : 'members'}${count > 0 ? `, ${count} team ${count === 1 ? 'award' : 'awards'} on record in ${s.label}` : ''}`}
                   </p>
                 </div>
                 {instagram.teams[t.id] && (

@@ -111,11 +111,11 @@ const ROLE_ORDER = [
   'Captain',
   'Co-Captain',
   'Vice-Captain',
-  'VLA Representative',
   'Overall Workshop Lead',
   'Build Workshop Lead',
   'Notebook Workshop Lead',
   'Programming Workshop Lead',
+  'VLA Representative',
 ];
 const roleRank = (role: string) => {
   if (role === 'Member') return ROLE_ORDER.length + 1;
@@ -153,8 +153,10 @@ export function teamsForSeason(season: string): Team[] {
   return teams.sort((a, b) => sortTeams(a.id, b.id));
 }
 
+/** Everyone listed in a season, including club officers without a team. */
 export function memberCount(season: string): number {
-  return teamsForSeason(season).reduce((n, t) => n + t.members.length, 0);
+  const names = [...teamsForSeason(season).flatMap((t) => t.members), ...seasonLeadership(season)].map((m) => m.name);
+  return new Set(names).size;
 }
 
 /** Club roles announced without a team in a season. */
