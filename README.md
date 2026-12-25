@@ -77,7 +77,7 @@ Seasons are keyed by the year the season **ends** (`"2026"` = the 2025–26 seas
    }
    ```
    Any role text works. `Captain`/`Co-Captain` show as captains on the homepage. Presidents, workshop leads, and the VLA Representative are treated as club leadership. Anyone who is not a `Member` is highlighted.
-2. Club roles announced **without** a team go in a season-level `leadership` list (see `"2026"` in `roster.json`):
+2. Club roles announced **without** a team go in a season-level `leadership` list:
    ```json
    "leadership": [ { "name": "First Last", "role": "President" } ]
    ```
@@ -86,7 +86,12 @@ Seasons are keyed by the year the season **ends** (`"2026"` = the 2025–26 seas
 
 The newest full roster becomes the default on `/roster` and on the homepage teams section automatically. Older seasons stay available as an archive.
 
-Rosters were last imported from `SB-Robotics-Rosters-2023-2027.xlsx` (Roster Data sheet). Only named people with a roster or leadership source were imported. Unnamed slots and event-volunteer-only names were left out, and two spellings were normalized ("Sammy Asefa" → "Samuel Asefa", "Pranavkirthik Vijayakumaar" → "Pranavkirthik Vijayakumar"). The workbook also listed Aarush Sinha on 750S for 2026–27; the team confirmed he is only on 750B (Vice-Captain).
+Rosters were last imported from `SB-Robotics-Rosters-2023-2027.xlsx` (Roster Data sheet). Only named people with a roster or leadership source were imported. Unnamed slots were left out, and two spellings were normalized ("Sammy Asefa" → "Samuel Asefa", "Pranavkirthik Vijayakumaar" → "Pranavkirthik Vijayakumar"). The workbook also listed Aarush Sinha on 750S for 2026–27; the team confirmed 750B (Vice-Captain) only.
+
+Changes the team approved on December 25, 2026:
+
+- **2025–26:** built from the June 27, 2025 leadership announcement, workshop attendance, the 2026 tournament volunteer sheet, and the teams each person was on the season before and after. The team confirmed Sahas Maduri was on 750W.
+- **2023–24:** removed Aarush Sinha, Praj Amin, Devesh Bodepudi, and Shrish Karthikeyan (in 8th grade that year, going by current grades) and Rohan Kunala (joined 750S in 2024–25).
 
 ### Awards
 
@@ -163,16 +168,17 @@ Checked against official VEX event pages (events.vex.com) in October 2026:
 
 Fixed during the redesign: the Camden Catholic 2024 event pointed to the Sparta Blitz page (now `RE-VRC-23-1564`), one award was spelled "Tournament Champion", and event links moved from robotevents.com to events.vex.com.
 
+Anushree Chidambaram's 2026–27 VLA Representative role comes from the @sbhs750 [leadership post of September 7, 2026](https://www.instagram.com/p/DdAH5kgjvyL/). Leadership for 2023–24 and 2024–25 comes from the @sbhs750 board posts of [September 15, 2023](https://www.instagram.com/p/CxOZce8Og-9/) and [June 11, 2024](https://www.instagram.com/p/C8GNixIOmbT/). The team supplied the 2023–24 teams for Esha Vigneswaran (750R), Rehan Shah (750C), and Rahul Agrawal (750S).
+
 Removed from public copy because they could not be verified: "50+ awards", "~5+ Worlds qualifications", "all 6 teams qualified for States", "Global Skills Ranking of 25th", "800 of 13,000 teams", and 750B's Round of 16 finish at Worlds. Add them back with a source if one turns up.
 
 The founding year (2012) comes from the previous About page.
 
 ## Still needed
 
-- 2026–27 roster questions from the roster workbook:
-  - One 750S member slot and one 750R member slot have no name, so they are not shown.
-  - Anushree Chidambaram's role is marked unconfirmed ("VLA Representative?"), so the site shows her as a Member for now.
-- 2025–26: full team lists (only leadership was announced) and the 750B captain.
+- 2026–27: names for one 750S member and one 750R member (both juniors). Their slots were blank in the roster workbook, so they are not shown.
+- 2025–26: the 750B captain.
+- 2023–24: any other graduating seniors, and team names.
 - Award history before 2023–24 (each team's VEX Events page lists it back to 2018–19).
 - Current-season photos: robots on the field, build sessions, programming, and each team. Landscape originals at 2000px or wider would make the strongest heroes.
 - Meeting information or a join process the team is happy to publish.
