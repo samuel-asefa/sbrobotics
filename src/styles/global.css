@@ -21,9 +21,10 @@
   --color-gold-deep: #c99300;
   --color-gold-soft: #ffd966;
 
-  --font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
-  --font-sans: "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* Two families. Chakra Petch (cut corners, like our boxes) is for titles,
+     team numbers, figures, and labels. Instrument Sans is for anything you read. */
+  --font-display: "Chakra Petch", "Eurostile", "Bahnschrift", ui-sans-serif, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
@@ -36,11 +37,34 @@
   --space-head: clamp(1.75rem, 3vw, 2.75rem);
   --header-h: 72px;
 
-  --text-mega: clamp(4.25rem, 14.2vw, 14.5rem);
-  --text-giant: clamp(3rem, 7vw, 6.25rem);
-  --text-h2: clamp(2.25rem, 4.6vw, 4rem);
-  --text-h3: clamp(1.75rem, 3vw, 2.5rem);
-  --text-lead: clamp(1.125rem, 1.5vw, 1.375rem);
+  /* Type scale. Pick from here before adding a new size. */
+  --text-hero: clamp(3.25rem, min(7.2vw, 13.5svh), 7.25rem);
+  --text-title: clamp(2.25rem, 5.4vw, 4.75rem);
+  --text-h2: clamp(1.75rem, 3.4vw, 2.875rem);
+  --text-h3: clamp(1.1875rem, 1.6vw, 1.375rem);
+  --text-h4: 1.0625rem;
+  --text-lead: clamp(1.0625rem, 1.4vw, 1.25rem);
+  --text-body: 1rem;
+  --text-small: 0.9375rem;
+  --text-note: 0.875rem;
+  --text-label: 0.75rem;
+  --text-micro: 0.6875rem;
+
+  /* Figures and team numbers */
+  --num-xl: clamp(3.4rem, 5.6vw, 5rem);
+  --num-lg: clamp(2.6rem, 4vw, 3.5rem);
+  --num-md: 2.125rem;
+  --num-sm: 1.375rem;
+  --num-xs: 1.125rem;
+
+  --type-h3: 600 var(--text-h3)/1.25 var(--font-sans);
+  --type-h4: 600 var(--text-h4)/1.3 var(--font-sans);
+  --type-label: 500 var(--text-label)/1.4 var(--font-display);
+  --type-micro: 500 var(--text-micro)/1.4 var(--font-display);
+
+  --track-display: -0.025em;
+  --track-heading: -0.012em;
+  --track-label: 0.14em;
 
   --dur-fast: 180ms;
   --dur: 450ms;
@@ -67,8 +91,8 @@
     background: var(--color-ink);
     color: var(--color-paper);
     font-family: var(--font-sans);
-    font-size: 1.0625rem;
-    line-height: 1.65;
+    font-size: var(--text-body);
+    line-height: 1.6;
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -108,58 +132,49 @@
   .section { padding-block: var(--space-section); position: relative; }
 
   .label {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1.4;
-    letter-spacing: 0.16em;
+    font: var(--type-label);
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--color-mute);
   }
   .label--gold { color: var(--color-gold); }
-  .label--sm { font-size: 0.6875rem; letter-spacing: 0.14em; }
+  .label--sm { font: var(--type-micro); letter-spacing: 0.12em; }
 
   .display {
     font-family: var(--font-display);
-    font-weight: 800;
+    font-weight: 700;
     text-transform: uppercase;
-    line-height: 0.86;
-    letter-spacing: -0.005em;
+    line-height: 0.92;
+    letter-spacing: var(--track-display);
   }
   .display--italic { font-style: italic; }
 
-  .outline {
-    color: var(--color-paper);
-  }
+  /* Hollow letters, only on the big name in the footer */
   @supports (-webkit-text-stroke: 1px black) {
-    .outline {
+    .hollow {
       color: transparent;
-      -webkit-text-stroke: max(1.5px, 0.014em) var(--color-paper);
+      -webkit-text-stroke: max(1.25px, 0.011em) rgb(243 239 230 / 0.55);
     }
-    .outline--gold { -webkit-text-stroke-color: var(--color-gold); }
   }
 
   .h2 {
     font-family: var(--font-display);
-    font-weight: 800;
-    font-size: var(--text-h2);
-    line-height: 0.9;
-    text-transform: uppercase;
-    letter-spacing: -0.005em;
-  }
-  .h3 {
-    font-family: var(--font-display);
     font-weight: 700;
-    font-size: var(--text-h3);
+    font-size: var(--text-h2);
     line-height: 1;
     text-transform: uppercase;
+    letter-spacing: var(--track-display);
+  }
+  .h3 {
+    font: var(--type-h3);
+    letter-spacing: var(--track-heading);
   }
 
   .lead {
     font-size: var(--text-lead);
     line-height: 1.55;
     color: var(--color-paper);
-    max-width: 38ch;
+    max-width: 40ch;
   }
 
   .prose-sb { color: var(--color-mute); max-width: 62ch; }
@@ -214,12 +229,9 @@
     border: 1px solid var(--btn-bd);
     background: var(--btn-bg);
     color: var(--btn-fg);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    font: 600 var(--text-note)/1 var(--font-display);
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    line-height: 1;
     overflow: hidden;
     isolation: isolate;
     transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
@@ -249,7 +261,7 @@
   .btn--gold::before { background: var(--color-paper); }
   .btn--gold:hover, .btn--gold:focus-visible { border-color: var(--color-paper); }
 
-  .btn--sm { min-height: 2.75rem; padding: 0 1.1rem; font-size: 0.9375rem; }
+  .btn--sm { min-height: 2.75rem; padding: 0 1.1rem; font-size: 0.8125rem; }
 
   /* Text link with arrow ---------------------------------------- */
   .link-arrow {
@@ -257,10 +269,8 @@
     align-items: center;
     gap: 0.6rem;
     min-height: 44px;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1rem;
-    letter-spacing: 0.1em;
+    font: 600 var(--text-note)/1.4 var(--font-display);
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-paper);
     background-image: linear-gradient(var(--color-gold), var(--color-gold));
@@ -274,7 +284,7 @@
   .link-arrow:hover svg, .link-arrow:focus-visible svg { transform: translateX(4px); }
 
   /* Team identifier: 750 + gold letter -------------------------- */
-  .team-id { font-family: var(--font-display); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: -0.01em; line-height: 0.85; }
+  .team-id { font-family: var(--font-display); font-weight: 700; font-style: italic; text-transform: uppercase; letter-spacing: var(--track-display); line-height: 0.9; }
   .team-id b { color: var(--color-gold); font-weight: inherit; }
 
   .chip {
@@ -283,13 +293,10 @@
     gap: 0.4rem;
     padding: 0.3rem 0.55rem;
     border: 1px solid var(--color-line-strong);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
+    font: var(--type-micro);
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-paper);
-    line-height: 1.2;
     white-space: nowrap;
   }
   .chip--gold { border-color: rgb(255 188 0 / 0.45); color: var(--color-gold); }
@@ -327,12 +334,8 @@
     margin-top: 0.85rem;
     display: flex;
     gap: 0.75rem;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font: 400 0.8125rem/1.45 var(--font-sans);
     color: var(--color-dim);
-    line-height: 1.5;
   }
   .caption::before { content: "↳"; color: var(--color-gold); }
 }

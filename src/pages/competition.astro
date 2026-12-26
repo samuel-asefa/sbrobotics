@@ -10,6 +10,7 @@ import ClosingCTA from '../components/ClosingCTA.astro';
 import { eventUrl, mailto, site } from '../data/site';
 import { allEvents, awardKind, formatDate, hostedEvents } from '../lib/data';
 import { eventPhotos, tournamentPhotos } from '../data/photos';
+import { shareImage, tournamentNode } from '../lib/seo';
 
 const sorted = [...hostedEvents].sort((a, b) => b.date.localeCompare(a.date));
 const [latest, ...archive] = sorted;
@@ -31,19 +32,31 @@ const isPast = new Date(`${latest.date}T23:59:59-05:00`).getTime() < Date.now();
 // Countdown to the first thing on the schedule (doors open). February is always Eastern Standard Time.
 const [, hh = '7', mm = '00', ap = 'AM'] = latest.schedule[0]?.time.match(/(\d+):(\d+)\s*(AM|PM)/) ?? [];
 const startsAt = `${latest.date}T${String((Number(hh) % 12) + (ap === 'PM' ? 12 : 0)).padStart(2, '0')}:${mm}:00-05:00`;
-const minutesLeft = Math.max(0, Math.floor((new Date(startsAt).getTime() - Date.now()) / 60000));
+const secondsLeft = Math.max(0, Math.floor((new Date(startsAt).getTime() - Date.now()) / 1000));
 const countdown = [
-  { unit: 'day', n: Math.floor(minutesLeft / 1440) },
-  { unit: 'hour', n: Math.floor(minutesLeft / 60) % 24 },
-  { unit: 'minute', n: minutesLeft % 60 },
+  { unit: 'day', n: Math.floor(secondsLeft / 86400) },
+  { unit: 'hour', n: Math.floor(secondsLeft / 3600) % 24 },
+  { unit: 'minute', n: Math.floor(secondsLeft / 60) % 60 },
+  { unit: 'second', n: secondsLeft % 60 },
 ];
+const [endH = '6', endM = '00', endAp = 'PM'] = [...(latest.schedule.at(-1)?.time.matchAll(/(\d+):(\d+)\s*(AM|PM)/g) ?? [])].at(-1)?.slice(1) ?? [];
+const endsAt = `${latest.date}T${String((Number(endH) % 12) + (endAp === 'PM' ? 12 : 0)).padStart(2, '0')}:${endM}:00-05:00`;
+const shareImages = await Promise.all([latestPhotos.hero ?? tournamentPhotos.crowd2024, tournamentPhotos.match2024, tournamentPhotos.commons2024].map((p) => shareImage(p)));
 const intro = isPast
   ? `We host a VEX tournament at SBHS every year. The last one was ${formatDate(latest.date)}, for ${latest.game}. We’ll put the next one here once it’s set.`
-  : `We host a VEX tournament at SBHS every year. The next one is ${formatDate(latest.date)}, for ${latest.game}.`;
+  : `We host a VEX robotics tournament at SBHS in New Jersey every year. The next one is ${formatDate(latest.date)}, for ${latest.game}.`;
 ---
-<Layout title="Competition" description={`Our VEX tournament at South Brunswick High School. ${isPast ? 'Last one' : 'Next one'}: ${formatDate(latest.date)}.`}>
+<Layout
+  title="Competition"
+  description={isPast
+    ? `The VEX V5 robotics tournament we host at South Brunswick High School in New Jersey. The last one was ${formatDate(latest.date)}. Results, schedule, and photos.`
+    : `Our VEX V5 robotics tournament in New Jersey is ${formatDate(latest.date)} at South Brunswick High School. Schedule, awards that qualify for states, and team sign-ups.`}
+  image={shareImages[0]}
+  imageAlt={latestPhotos.hero?.alt}
+  schema={isPast ? [] : [tournamentNode(latest, startsAt, endsAt, shareImages.map((i) => i.url))]}
+>
   <PageHero
-    lines={[{ text: 'Our home', style: 'outline' }, { text: 'tournament' }]}
+    lines={[{ text: 'Our home' }, { text: 'tournament', gold: true }]}
     intro={intro}
   />
 
@@ -318,7 +331,7 @@ const intro = isPast
 </Layout>
 
 <script>
-  // Counts down in whole minutes. Says so on the day, and goes away after it.
+  // Ticks every second. Says so on the day, and goes away after it.
   const el = document.querySelector<HTMLElement>('[data-countdown]');
   if (el) {
     const start = new Date(el.dataset.countdown!).getTime();
@@ -331,15 +344,20 @@ const intro = isPast
         el.querySelector('[data-left-label]')!.textContent = 'It’s today';
         return;
       }
-      const left = Math.ceil((start - now) / 60000);
-      const parts: Record<string, number> = { day: Math.floor(left / 1440), hour: Math.floor(left / 60) % 24, minute: left % 60 };
+      const left = Math.ceil((start - now) / 1000);
+      const parts: Record<string, number> = {
+        day: Math.floor(left / 86400),
+        hour: Math.floor(left / 3600) % 24,
+        minute: Math.floor(left / 60) % 60,
+        second: left % 60,
+      };
       for (const [unit, n] of Object.entries(parts)) {
         el.querySelector(`[data-left="${unit}"]`)!.textContent = String(n);
         el.querySelector(`[data-left-unit="${unit}"]`)!.textContent = n === 1 ? unit : `${unit}s`;
       }
     };
     tick();
-    setInterval(tick, 15000);
+    setInterval(tick, 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   }
 </script>
@@ -359,8 +377,8 @@ const intro = isPast
     background: var(--color-coal);
     justify-self: start;
   }
-  .ev__month { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; text-transform: uppercase; color: var(--color-gold); line-height: 1; }
-  .ev__day { font-size: clamp(5.5rem, 9vw, 7.5rem); line-height: 0.8; margin: 0.5rem 0 0.8rem; }
+  .ev__month { font: 700 1.3125rem/1 var(--font-display); text-transform: uppercase; color: var(--color-gold); }
+  .ev__day { font-size: clamp(4.25rem, 7vw, 5.75rem); line-height: 0.82; margin: 0.5rem 0 0.8rem; }
   .ev__intro { display: grid; gap: 1.35rem; justify-items: start; }
 
   .count { display: grid; gap: 0.7rem; }
@@ -368,21 +386,21 @@ const intro = isPast
   .count__row { display: flex; font-variant-numeric: tabular-nums; }
   .count__unit { display: grid; gap: 0.35rem; }
   .count__unit + .count__unit { margin-left: 1.25rem; padding-left: 1.25rem; border-left: 1px solid var(--color-line-strong); }
-  .count__n { min-width: 1.05em; font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; line-height: 0.85; }
+  .count__n { font: 700 2.4rem/0.92 var(--font-display); letter-spacing: var(--track-display); min-width: 1.05em; }
   .ev__intro .mute { max-width: 56ch; }
   /* Phones: the date sits beside the title */
   @media (max-width: 639px) {
     .ev__main { grid-template-columns: auto minmax(0, 1fr); gap: 1rem; }
     .ev__intro { display: contents; }
-    .ev__intro .h2 { align-self: center; font-size: 1.85rem; }
+    .ev__intro .h2 { font-size: 1.375rem; align-self: center; }
     .ev__intro > :not(.h2) { grid-column: 1 / -1; justify-self: start; }
     .count { margin-block: 0.4rem 0.35rem; }
+    .count__unit + .count__unit { margin-left: 0.95rem; padding-left: 0.95rem; }
     .ev__date { padding: 0.75rem 0.9rem 0.7rem 0.8rem; }
-    .ev__month { font-size: 1.25rem; }
-    .ev__day { font-size: 4rem; margin: 0.35rem 0 0.55rem; }
+    .ev__month { font-size: 1.0625rem; }
+    .ev__day { font-size: 3.1rem; margin: 0.35rem 0 0.55rem; }
     .details:not(.details--compact) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .details:not(.details--compact) div { padding: 1rem 0.95rem 1.1rem; }
-    .details:not(.details--compact) dd { font-size: 1.2rem; }
   }
 
   .details {
@@ -393,25 +411,24 @@ const intro = isPast
     border-left: 1px solid var(--color-line);
   }
   .details div { padding: 1.3rem 1.4rem 1.4rem; border-right: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
-  .details dd { margin: 0.55rem 0 0; font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; text-transform: uppercase; line-height: 1.1; }
-  .details dd span { display: block; margin-top: 0.45rem; font-family: var(--font-sans); font-weight: 400; font-size: 0.9375rem; line-height: 1.4; text-transform: none; color: var(--color-mute); }
+  .details dd { font: var(--type-h4); letter-spacing: var(--track-heading); margin: 0.55rem 0 0; }
+  .details dd span { font: 400 var(--text-small)/1.45 var(--font-sans); letter-spacing: 0; display: block; margin-top: 0.45rem; color: var(--color-mute); }
   @media (min-width: 960px) { .details:not(.details--compact) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .details--compact { margin-top: 0; }
-  .details--compact dd { font-size: 1.1rem; }
 
   .day { background: var(--color-coal); border-block: 1px solid var(--color-line); }
   .day__grid { display: grid; gap: 3.5rem; }
   @media (min-width: 1024px) { .day__grid { grid-template-columns: 7fr 5fr; gap: 4rem; } }
   .sched { list-style: none; margin: var(--space-head) 0 0; padding: 0; border-top: 1px solid var(--color-line); }
   .sched li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--color-line); }
-  .sched__time { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--color-gold); letter-spacing: 0.04em; padding-top: 0.15rem; }
+  .sched__time { font: 600 var(--text-note)/1.65 var(--font-display); letter-spacing: 0.02em; color: var(--color-gold); padding-top: 0.15rem; }
   .sched__item { color: var(--color-paper); }
   .sched--compact { margin-top: 0.75rem; }
   .sched--compact li { padding: 0.6rem 0; }
   @media (max-width: 479px) {
     .sched li { grid-template-columns: 8.2rem minmax(0, 1fr); gap: 0.75rem; }
-    .sched__time { font-size: 0.75rem; letter-spacing: 0; }
-    .sched__item { font-size: 0.975rem; line-height: 1.45; }
+    .sched__time { font-size: 0.8125rem; }
+    .sched__item { font-size: var(--text-small); line-height: 1.5; }
   }
 
   .atable { width: 100%; margin-top: var(--space-head); border-collapse: collapse; }
@@ -419,11 +436,11 @@ const intro = isPast
   .atable thead th { padding-top: 0; }
   .atable :is(th, td):last-child { width: 1%; padding-right: 0; white-space: nowrap; }
   .atable tr > :only-child { width: auto; }
-  .atable thead th { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-mute); border-bottom-color: var(--color-line-strong); }
+  .atable thead th { font: var(--type-micro); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-mute); border-bottom-color: var(--color-line-strong); }
   .atable tbody th { font-weight: 500; }
   .atable__name { display: flex; align-items: center; gap: 0.75rem; }
   .atable :global(.atable__icon) { color: var(--color-gold); flex: none; }
-  .atable td { color: var(--color-dim); font-size: 0.95rem; }
+  .atable td { font-size: var(--text-small); color: var(--color-dim); }
   .atable td.q { color: var(--color-paper); }
   .atable td.q::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--color-gold); margin-right: 0.55rem; transform: rotate(45deg); vertical-align: 0.1em; }
   .atable--compact { margin-top: 0.5rem; }
@@ -434,7 +451,7 @@ const intro = isPast
   .home__photo { margin-top: var(--space-head); }
   .home__frame { aspect-ratio: 4 / 3; }
   .home__frame :global(picture), .ev__frame :global(picture) { display: block; height: 100%; }
-  .atable__note { margin-top: 1rem; font-size: 0.875rem; }
+  .atable__note { font-size: var(--text-note); margin-top: 1rem; }
   .atable__note a { color: var(--color-paper); text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 0.2em; }
   .shots { border-top: 1px solid var(--color-line); }
   .ev__frame { aspect-ratio: 3 / 2; }
@@ -452,12 +469,12 @@ const intro = isPast
   .wins { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
   .wins li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--color-line); }
   .wins :global(.wins__icon) { color: var(--color-gold); }
-  .wins__award { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.3rem, 2.2vw, 1.75rem); text-transform: uppercase; line-height: 1.05; }
-  .wins :global(.wins__team) { font-size: clamp(2rem, 3.5vw, 2.75rem); }
+  .wins__award { font: var(--type-h3); letter-spacing: var(--track-heading); }
+  .wins :global(.wins__team) { font-size: var(--num-md); }
   .wins--compact { margin-top: 0.5rem; }
   .wins--compact li { padding: 0.65rem 0; }
-  .wins--compact .wins__award { font-size: 1.15rem; }
-  .wins--compact :global(.wins__team) { font-size: 1.5rem; }
+  .wins--compact .wins__award { font-size: var(--text-h4); }
+  .wins--compact :global(.wins__team) { font-size: var(--num-sm); }
 
   .past { border-top: 1px solid var(--color-line); }
   .past__list { margin-top: var(--space-head); border-top: 1px solid var(--color-line); }
@@ -476,7 +493,7 @@ const intro = isPast
   @media (min-width: 900px) { .past__item summary { grid-template-columns: 10rem 1fr auto auto; } }
   .past__date { grid-column: 1 / -1; }
   @media (min-width: 900px) { .past__date { grid-column: auto; } }
-  .past__name { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.35rem, 2.4vw, 1.9rem); text-transform: uppercase; line-height: 1.05; }
+  .past__name { font: var(--type-h3); letter-spacing: var(--track-heading); }
   .past__item .chip { display: none; }
   @media (min-width: 900px) { .past__item .chip { display: inline-flex; } }
   .past__toggle { position: relative; width: 44px; height: 44px; border: 1px solid var(--color-line-strong); border-radius: 50%; transition: transform var(--dur) var(--ease-out-expo), background-color var(--dur-fast), border-color var(--dur-fast); }

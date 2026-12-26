@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+---
+<Layout title="Page not found" description="That page isn’t on our site." noindex>
+  <PageHero
+    lines={[{ text: 'Page' }, { text: 'not found', gold: true }]}
+    intro="That page isn’t here. The link might be old, or there’s a typo in it."
+  />
+  <section class="section" aria-label="Other pages">
+    <div class="wrap links">
+      <a class="btn btn--gold" href="/">Go to the homepage</a>
+      <a class="btn" href="/roster">See the roster</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+</style>

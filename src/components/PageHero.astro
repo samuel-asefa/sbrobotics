@@ -2,18 +2,25 @@
 // Header for interior pages: headline, intro, and an optional panel on the
 // right (`aside` slot). Kept short so the page's own content shows on the
 // first screen.
-interface Line { text: string; style?: 'solid' | 'outline' | 'gold' }
+interface Line { text: string; gold?: boolean }
 interface Props {
   lines: Line[];
   intro?: string;
+  /** Pages above this one, e.g. the roster for a member's page. */
+  parents?: { label: string; href: string }[];
 }
-const { lines, intro } = Astro.props;
+const { lines, intro, parents = [] } = Astro.props;
 ---
 <section class="ph">
   <div class:list={['wrap ph__wrap', Astro.slots.has('aside') && 'ph__wrap--aside']}>
+    {parents.length > 0 && (
+      <nav class="ph__up label hero-in" style="--h:0" aria-label="Breadcrumb">
+        <ol>{parents.map((p) => <li><a href={p.href}>{p.label}</a></li>)}</ol>
+      </nav>
+    )}
     <h1 class="ph__title display display--italic">
       {lines.map((l, i) => (
-        <Fragment><span class="ph__line"><span class:list={['ph__text', l.style === 'outline' && 'outline', l.style === 'gold' && 'gold']} style={`--h:${i + 1}`}>{l.text}</span></span>{' '}</Fragment>
+        <Fragment><span class="ph__line"><span class:list={['ph__text', l.gold && 'gold']} style={`--h:${i + 1}`}>{l.text}</span></span>{' '}</Fragment>
       ))}
     </h1>
     {intro && <p class="ph__intro hero-in" style={`--h:${lines.length + 1}`}>{intro}</p>}
@@ -31,7 +38,11 @@ const { lines, intro } = Astro.props;
       var(--color-ink);
   }
   .ph__wrap { display: grid; gap: 1.25rem 3rem; }
-  .ph__title { font-size: var(--text-giant); }
+  .ph__up ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; }
+  .ph__up li::after { content: "/"; margin: 0 0.7em; color: var(--color-gold); }
+  .ph__up a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -0.8rem; transition: color var(--dur-fast); }
+  .ph__up a:hover { color: var(--color-gold); }
+  .ph__title { font-size: var(--text-title); }
   .ph__line { display: inline-block; vertical-align: top; overflow: hidden; padding: 0.04em 0.08em 0.06em 0; margin: 0 -0.08em -0.02em 0; }
   .ph__text { display: inline-block; }
   .ph__intro { max-width: 62ch; font-size: var(--text-lead); line-height: 1.5; color: var(--color-mute); }

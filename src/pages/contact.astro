@@ -12,9 +12,9 @@ const reasons = [
 ];
 const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.school}, ${site.address.street}, ${site.address.city}, ${site.address.state} ${site.address.zip}`)}`;
 ---
-<Layout title="Contact" description="Email us at robotics@sbschools.org.">
+<Layout title="Contact" description="Email South Brunswick Robotics at robotics@sbschools.org about joining, mentoring, sponsoring, or our VEX tournament. We’re at South Brunswick High School, NJ." pageType="ContactPage">
   <PageHero
-    lines={[{ text: 'Get in', style: 'outline' }, { text: 'touch', style: 'gold' }]}
+    lines={[{ text: 'Get in' }, { text: 'touch', gold: true }]}
     intro="Email is the best way to reach us."
   />
 
@@ -104,7 +104,7 @@ const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURICompo
   .mail__big {
     display: inline-flex;
     flex-wrap: wrap;
-    font-size: clamp(2.5rem, 7.4vw, 6.75rem);
+    font-size: clamp(1.75rem, 5.8vw, 5.25rem);
     line-height: 0.9;
     overflow-wrap: anywhere;
     background-image: linear-gradient(var(--color-gold), var(--color-gold));
@@ -119,7 +119,7 @@ const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURICompo
   .mail__row { margin-top: 2.25rem; display: grid; gap: 1.5rem 4rem; align-items: center; }
   @media (min-width: 1024px) { .mail__row { grid-template-columns: 7fr 5fr; } }
   .mail__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
-  @media (max-width: 479px) { .mail__actions { flex-wrap: nowrap; gap: 0.6rem; } .mail__actions :global(.btn) { padding-inline: 1.1rem; white-space: nowrap; } }
+  @media (max-width: 479px) { .mail__actions { gap: 0.6rem; } .mail__actions :global(.btn) { padding-inline: 0.8rem; letter-spacing: 0.05em; } }
   .mail__status { color: var(--color-gold); min-height: 1em; }
   .mail__ig { color: var(--color-mute); max-width: 60ch; }
   .mail__ig a { color: var(--color-paper); text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 0.2em; }
@@ -141,7 +141,7 @@ const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURICompo
   }
   .reason:hover, .reason:focus-visible { background: var(--color-graphite); }
   .reason:focus-visible { outline-offset: -3px; }
-  .reason__who { font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: 1.9rem; text-transform: uppercase; line-height: 1; transition: color var(--dur-fast); }
+  .reason__who { font: var(--type-h3); letter-spacing: var(--track-heading); transition: color var(--dur-fast); }
   .reason:hover .reason__who, .reason:focus-visible .reason__who { color: var(--color-gold); }
   .reason__text { color: var(--color-mute); }
   .reason__go { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; color: var(--color-paper); }
@@ -150,6 +150,7 @@ const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURICompo
   .visit__grid { display: grid; gap: 1.25rem 4rem; align-items: start; }
   @media (min-width: 1024px) { .visit__grid { grid-template-columns: 7fr 5fr; } }
   .visit__info { display: grid; gap: 0.8rem; justify-items: start; }
-  address { font-style: normal; font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; text-transform: uppercase; line-height: 1.1; }
-  .visit__note { max-width: 40ch; font-size: 0.95rem; }
+  address { font-style: normal; font: var(--type-h3); letter-spacing: var(--track-heading); }
+  .visit__note { font-size: var(--text-small); max-width: 40ch; }
+  @media (max-width: 639px) { .mail__big { font-size: 8.4vw; } }
 </style>

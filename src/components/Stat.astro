@@ -18,7 +18,7 @@ const shown = String(value).padStart(pad, '0');
     <span aria-hidden="true"><span data-count={value} data-pad={pad || undefined}>{shown}</span>{suffix && <span class="stat__suffix">{suffix}</span>}</span>
   </p>
   <p class="stat__label">{label}</p>
-  <p class="stat__scope label label--sm">{scope}</p>
+  <p class="stat__scope">{scope}</p>
 </div>
 
 <style>
@@ -37,23 +37,16 @@ const shown = String(value).padStart(pad, '0');
     background: var(--color-gold);
   }
   .stat__num {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-style: italic;
-    font-size: clamp(4.25rem, 7vw, 6.25rem);
-    line-height: 0.82;
+    font: italic 700 var(--num-xl)/0.85 var(--font-display);
+    letter-spacing: var(--track-display);
     color: var(--color-gold);
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
   }
   .stat__suffix { font-size: 0.5em; vertical-align: 0.7em; margin-left: 0.05em; }
   .stat__label {
+    font: var(--type-h3);
+    letter-spacing: var(--track-heading);
     margin-top: 0.9rem;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(1.25rem, 1.8vw, 1.6rem);
-    text-transform: uppercase;
-    line-height: 1.05;
   }
-  .stat__scope { margin-top: 0.55rem; color: var(--color-dim); max-width: 28ch; }
+  .stat__scope { margin-top: 0.35rem; font-size: var(--text-note); line-height: 1.45; color: var(--color-dim); max-width: 28ch; }
 </style>

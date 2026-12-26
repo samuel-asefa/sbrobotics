@@ -29,11 +29,11 @@ const summary = seasons.filter((s) => s.count).map((s) => `${seasonLabel(s.seaso
 <style>
   .ay { --plot: 40px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; }
   .ay__slot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
-  .ay__n { font-family: var(--font-display); font-weight: 700; font-size: 0.9375rem; line-height: 1; margin-bottom: 3px; color: var(--color-paper); }
+  .ay__n { font: 700 var(--text-note)/1 var(--font-display); margin-bottom: 3px; color: var(--color-paper); }
   .ay__bar { width: min(20px, 100% - 3px); height: 1px; background: var(--color-line-strong); }
   .has .ay__bar { height: max(4px, calc(var(--v) * var(--plot))); background: var(--color-past); border-radius: 2px 2px 0 0; }
   .has.now .ay__bar { background: var(--color-gold); }
-  .ay__y { margin-top: 5px; font-family: var(--font-mono); font-size: 0.625rem; line-height: 1; letter-spacing: 0; color: var(--color-dim); }
+  .ay__y { font: 500 0.625rem/1 var(--font-display); margin-top: 5px; color: var(--color-dim); }
   .has .ay__y { color: var(--color-mute); }
   .ay--sm { --plot: 30px; }
   .ay--sm .ay__slot { min-height: calc(var(--plot) + 15px); align-content: end; }

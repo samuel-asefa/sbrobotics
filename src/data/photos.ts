@@ -25,7 +25,8 @@ import tournament750STeam2026 from '../assets/photos/2026-sbhs-tournament-750s-t
 import gpLibrary from '../assets/photos/girl-powered-library.png';
 import gpWorkshop from '../assets/photos/girl-powered-workshop.png';
 
-type Photo = { src: ImageMetadata; alt: string; caption: string; position?: string; source?: string };
+/** `share` is the crop for link previews: 'top', 'center', 'bottom', or leave it out to let the image library pick. */
+type Photo = { src: ImageMetadata; alt: string; caption: string; position?: string; share?: string; source?: string };
 
 /** One photo per team for the homepage team tiles. */
 export const teamPhotos: Record<string, Photo> = {
@@ -41,6 +42,7 @@ export const teamPhotos: Record<string, Photo> = {
     alt: 'Members of 750C standing together in a school gym in front of championship banners.',
     caption: '750C, Feb 2026',
     position: '50% 40%',
+    share: 'center',
     source: 'https://www.instagram.com/750cobras/p/DVFtS6JjWgs/',
   },
   '750E': {
@@ -48,6 +50,7 @@ export const teamPhotos: Record<string, Photo> = {
     alt: 'Members of 750E posing arm in arm in a school gym.',
     caption: '750E, Feb 2026',
     position: '50% 35%',
+    share: 'top',
     source: 'https://www.instagram.com/750ember_vex/p/DVC3ZbEDK_U/',
   },
   '750R': {
@@ -69,6 +72,7 @@ export const teamPhotos: Record<string, Photo> = {
     alt: 'Members of 750W holding their Amaze Award certificate in a gym.',
     caption: '750W, Feb 2026',
     position: '50% 40%',
+    share: 'center',
     source: 'https://www.instagram.com/750wolves/p/DVEJvzPEfe7/',
   },
 };
@@ -135,6 +139,7 @@ export const photos = {
     alt: '750C’s robot next to its Excellence Award certificate.',
     caption: '750C’s robot and Excellence Award, Feb 21, 2026',
     position: '50% 55%',
+    share: 'center',
     source: 'https://www.instagram.com/750cobras/p/DVFtS6JjWgs/',
   },
 } satisfies Record<string, Photo>;

@@ -6,7 +6,7 @@ import { nav, contactNav, site, mailto } from '../data/site';
 import { pad2 } from '../lib/data';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
+const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/') || (href === '/roster' && path.startsWith('/teams/')));
 const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', href: '/contact' }];
 ---
 <header class="site-header" data-header>
@@ -153,17 +153,13 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
   .brand:hover :global(.brand__logo) { transform: rotate(-8deg); }
   .brand__text { display: flex; flex-direction: column; line-height: 1; gap: 0.3rem; }
   .brand__name {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-style: italic;
+    font: italic 700 1.125rem/1 var(--font-display);
+    letter-spacing: -0.01em;
     text-transform: uppercase;
-    font-size: 1.3rem;
-    letter-spacing: 0.01em;
   }
   .brand__sub {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.16em;
+    font: 500 0.625rem/1 var(--font-display);
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--color-mute);
   }
@@ -171,16 +167,14 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
   .nav { display: none; }
   .nav ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
   .nav a {
+    font: var(--type-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
     position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     padding: 0 0.85rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
     color: var(--color-mute);
     transition: color var(--dur-fast) ease;
   }
@@ -204,6 +198,9 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
   .header-cta { display: none; }
 
   .menu-btn {
+    font: var(--type-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
     display: inline-flex;
     align-items: center;
     gap: 0.7rem;
@@ -214,10 +211,6 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
     border: 0;
     color: var(--color-paper);
     cursor: pointer;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
   }
   .menu-btn__lines { display: grid; gap: 6px; width: 26px; }
   .menu-btn__lines span { display: block; height: 2px; background: currentColor; transition: transform var(--dur) var(--ease-out-expo); }
@@ -299,14 +292,11 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
     padding: 0.7rem 0;
     min-height: 52px;
   }
-  .menu__num { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-dim); letter-spacing: 0.1em; width: 2.2rem; }
+  .menu__num { font: var(--type-label); letter-spacing: 0.1em; color: var(--color-dim); width: 2.2rem; }
   .menu__label {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-style: italic;
+    font: italic 700 clamp(1.9rem, 8.4vw, 3.25rem)/1 var(--font-display);
+    letter-spacing: var(--track-display);
     text-transform: uppercase;
-    font-size: clamp(2.4rem, 10.5vw, 4rem);
-    line-height: 0.95;
     transition: color var(--dur-fast) ease, transform var(--dur) var(--ease-out-expo);
   }
   .menu__nav :global(.menu__arrow) { margin-left: auto; align-self: center; color: var(--color-gold); opacity: 0; transform: translateX(-8px); transition: opacity var(--dur-fast), transform var(--dur) var(--ease-out-expo); }
@@ -316,7 +306,7 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
   .menu__nav a[aria-current="page"] .menu__num { color: var(--color-gold); }
 
   .menu__foot { padding-block: 1.25rem 2rem; display: grid; gap: 0.5rem; border-top: 1px solid var(--color-line); }
-  .menu__mail { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; text-transform: uppercase; letter-spacing: 0.02em; min-height: 44px; display: inline-flex; align-items: center; }
+  .menu__mail { font: var(--type-h4); letter-spacing: var(--track-heading); min-height: 44px; display: inline-flex; align-items: center; }
   .menu__mail:hover { color: var(--color-gold); }
 
   @media (prefers-reduced-motion: reduce) {

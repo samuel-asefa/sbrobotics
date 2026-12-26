@@ -1,0 +1,153 @@
+---
+// One page per person in roster.json. To leave someone out, add their name to
+// noMemberPage in src/data/site.ts.
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import AwardIcon from '../../components/AwardIcon.astro';
+import MemberGrid from '../../components/MemberGrid.astro';
+import TeamId from '../../components/TeamId.astro';
+import Icon from '../../components/Icon.astro';
+import ClosingCTA from '../../components/ClosingCTA.astro';
+import { eventUrl, site } from '../../data/site';
+import { isClubRole, latestRosterSeason, memberHistory, memberNames, memberPath, seasonAwards, seasonGame, seasonLabel, teamName, teamPath, teamsForSeason, wentToWorlds } from '../../lib/data';
+import { personNode } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return memberNames().map((name) => ({ params: { name: memberPath(name)!.split('/').pop() }, props: { name } }));
+}
+const { name } = Astro.props;
+const path = memberPath(name)!;
+
+const seasons = memberHistory(name).map((h) => ({
+  ...h,
+  teamName: h.team && teamName(h.season, h.team),
+  won: h.team ? seasonAwards(h.season, h.team) : [],
+  worlds: wentToWorlds(h.season, h.team),
+}));
+const last = seasons[0];
+const now = last.season === latestRosterSeason;
+const lastTeam = [last.team, last.teamName].filter(Boolean).join(' ');
+
+// "Rohan Kumar is Co-President of South Brunswick Robotics and is on 750S Sentinels, one of …"
+const be = now ? 'is' : 'was';
+const club = isClubRole(last.role) ? `${last.role} ${/President/.test(last.role) ? 'of' : 'for'} ${site.name}` : '';
+const onTeam = /Captain$/.test(last.role) ? `${last.role.toLowerCase()} of ${lastTeam}` : `on ${lastTeam}`;
+const doing = [club, last.team && onTeam].filter(Boolean).join(` and ${be} `);
+const intro = `${name} ${be} ${doing}${last.team ? `, one of our six VEX robotics teams at ${site.school}` : ''}${now ? '' : `${last.team ? ',' : ''} in ${seasonLabel(last.season)}`}.`;
+
+const title = isClubRole(last.role) ? `${last.role}${last.team ? ` and ${lastTeam} member` : ''}` : `${last.role.toLowerCase()} of ${lastTeam}`;
+const description = `${name}, ${title}${now ? '' : ` in ${seasonLabel(last.season)}`}, ${site.school} (SBHS), NJ. VEX robotics seasons, roles, and team awards.`;
+
+const awards = seasons.reduce((n, s) => n + s.won.reduce((k, a) => k + a.events.length, 0), 0);
+const stats = [
+  { k: 'Team awards', v: awards },
+  { k: 'Seasons', v: new Set(seasons.map((s) => s.season)).size },
+  { k: 'Worlds', v: seasons.filter((s) => s.worlds).length },
+].filter((s) => s.v > 0);
+const teammates = teamsForSeason(last.season).find((t) => t.id === last.team)?.members.filter((m) => m.name !== name) ?? [];
+const [first, ...rest] = name.split(' ');
+---
+<Layout
+  title={name}
+  description={description}
+  image="logo"
+  pageType="ProfilePage"
+  trail={[{ name: 'Roster', path: '/roster' }, { name, path }]}
+  mainEntity={personNode(name, path, last.team ? { id: last.team, season: last.season } : undefined)}
+>
+  <PageHero
+    parents={[{ label: 'Roster', href: '/roster' }, ...(last.team ? [{ label: last.team, href: teamPath(last.team) }] : [])]}
+    lines={[{ text: first }, { text: rest.join(' '), gold: true }]}
+    intro={intro}
+  />
+
+  <section class="section" aria-labelledby="seasons-title">
+    <div class="wrap">
+      <dl class="stats">
+        {stats.map((s) => <div><dt class="label label--sm">{s.k}</dt><dd>{s.v}</dd></div>)}
+      </dl>
+
+      <h2 class="h2 seasons__title" id="seasons-title">Every <span class="gold">season</span></h2>
+      <ol class="seasons">
+        {seasons.map((s) => (
+          <li class="sn">
+            <div class="sn__when">
+              <h3 class="sn__year">{seasonLabel(s.season)}</h3>
+              <p class="sn__game">{seasonGame(s.season)}</p>
+            </div>
+            <div class="sn__who">
+              {s.team ? (
+                <a class="sn__team" href={teamPath(s.team)}><TeamId id={s.team} />{s.teamName && <span>{s.teamName}</span>}</a>
+              ) : (
+                <p class="sn__team">Club</p>
+              )}
+              <p class="sn__role">{s.role}</p>
+            </div>
+            {s.won.length || s.worlds ? (
+              <ul class="sn__won" aria-label="What the team won">
+                {s.worlds && <li><span class="sn__award gold">Qualified for Worlds</span></li>}
+                {s.won.map((a) => (
+                  <li>
+                    <span class="sn__award"><AwardIcon kind={a.kind} size={20} class="sn__icon" />{a.award}</span>
+                    <span class="sn__events">
+                      {a.events.map((e, i) => (
+                        <Fragment>{i > 0 && ', '}<a href={eventUrl(e.code)} target="_blank" rel="noopener noreferrer">{e.name}<span class="sr-only-sb"> (opens in a new tab)</span></a></Fragment>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="sn__none">{s.season === latestRosterSeason ? 'No awards yet' : 'No awards'}</p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {teammates.length > 0 && (
+    <section class="section mates" aria-labelledby="mates-title">
+      <div class="wrap">
+        <div class="mates__head">
+          <h2 class="h2" id="mates-title">{last.team} <span class="gold">{now ? 'teammates' : seasonLabel(last.season)}</span></h2>
+          <a class="link-arrow" href={teamPath(last.team)}>{last.team} team page <Icon name="arrow-right" size={16} /></a>
+        </div>
+        <MemberGrid members={teammates} season={last.season} />
+      </div>
+    </section>
+  )}
+
+  <ClosingCTA />
+</Layout>
+
+<style>
+  .stats { margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 14.5rem); gap: 1px; width: fit-content; max-width: 100%; border: 1px solid var(--color-line); background: var(--color-line); }
+  .stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.7rem; padding: 1.3rem clamp(0.8rem, 2vw, 1.5rem) 1.2rem; background: var(--color-coal); }
+  .stats dd { font: italic 700 var(--num-lg)/0.85 var(--font-display); letter-spacing: var(--track-display); margin: 0; color: var(--color-gold); font-variant-numeric: tabular-nums; }
+  @media (max-width: 479px) { .stats dt { font-size: 0.625rem; letter-spacing: 0.04em; white-space: nowrap; } }
+
+  .seasons__title { margin-top: clamp(2.75rem, 5vw, 4.5rem); }
+  .seasons { list-style: none; margin: var(--space-head) 0 0; padding: 0; border-top: 1px solid var(--color-line-strong); }
+  .sn { display: grid; gap: 1rem 2.5rem; padding: 1.6rem 0; border-bottom: 1px solid var(--color-line); }
+  @media (max-width: 899px) { .sn { grid-template-columns: 1fr 1fr; } .sn__won, .sn__none { grid-column: 1 / -1; } }
+  @media (min-width: 900px) { .sn { grid-template-columns: 9rem 15rem minmax(0, 1fr); } }
+  .sn__year { font: 700 var(--num-sm)/1 var(--font-display); letter-spacing: -0.01em; }
+  .sn__game { font-size: var(--text-small); line-height: 1.35; margin-top: 0.4rem; color: var(--color-mute); }
+  .sn__team { font: var(--type-h4); letter-spacing: var(--track-heading); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; transition: color var(--dur-fast); }
+  a.sn__team:hover { color: var(--color-gold); }
+  .sn__team :global(.team-id) { font-size: 1.5rem; line-height: 0.9; }
+  .sn__role { font-size: var(--text-small); line-height: 1.35; margin-top: 0.4rem; color: var(--color-mute); }
+  .sn__won { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+  .sn__won li { display: grid; gap: 0.2rem; }
+  .sn__award { font: var(--type-h4); letter-spacing: var(--track-heading); display: inline-flex; align-items: center; gap: 0.6rem; }
+  .sn :global(.sn__icon) { flex: none; color: var(--color-gold); }
+  .sn__events { font-size: var(--text-small); line-height: 1.55; color: var(--color-mute); }
+  .sn__events a { text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 0.25em; transition: color var(--dur-fast); }
+  .sn__events a:hover { color: var(--color-gold); }
+  .sn__none { color: var(--color-dim); }
+
+  .mates { background: var(--color-coal); border-top: 1px solid var(--color-line); }
+  .mates__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.75rem 2rem; margin-bottom: var(--space-head); padding-bottom: 1.25rem; border-bottom: 1px solid var(--color-line-strong); }
+  .mates :global(.members) { margin-top: calc(-1 * var(--space-head) - 1px); }
+</style>

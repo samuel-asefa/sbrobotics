@@ -71,7 +71,7 @@ const teamAccounts = Object.entries(instagram.teams).map(([team, href]) => ({ te
   </div>
 
   <div class="footer__mark" aria-hidden="true">
-    <span class="display display--italic outline">South Brunswick</span>
+    <span class="display display--italic hollow">South Brunswick</span>
     <span class="display display--italic">750</span>
   </div>
 
@@ -101,36 +101,38 @@ const teamAccounts = Object.entries(instagram.teams).map(([team, href]) => ({ te
   .footer__id { display: flex; align-items: flex-start; gap: 1.25rem; }
   .footer__logo { flex: none; }
   @media (min-width: 1024px) and (max-width: 1279px) {
-    .footer__grid { column-gap: 2.5rem; }
+    .footer__grid { column-gap: 2rem; }
+    .footer__col .footer__two { column-gap: 0.75rem; }
+    .footer__col a { font-size: var(--text-note); }
     .footer__id { display: grid; gap: 0.75rem; }
   }
   .footer__logo :global(img) { width: 72px; height: 72px; border-radius: 50%; }
-  address { font-style: normal; color: var(--color-mute); font-size: 0.975rem; line-height: 1.55; }
+  address { font-style: normal; font-size: var(--text-small); line-height: 1.6; color: var(--color-mute); }
   .footer__col h2 { margin-bottom: 0.6rem; }
   .footer__col ul { list-style: none; margin: 0; padding: 0; }
   .footer__col .footer__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; }
   .footer__reach { list-style: none; margin: 0.35rem 0 0; padding: 0; }
   .footer__col a, .footer__reach a {
+    font-size: var(--text-small);
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
     min-height: 40px;
     color: var(--color-paper);
-    font-size: 0.975rem;
     transition: color var(--dur-fast) ease;
   }
   .footer__reach :global(svg) { flex: none; color: var(--color-gold); }
   .footer a:hover, .footer a:focus-visible { color: var(--color-gold); }
 
   .footer__mark {
+    font-size: min(8.5vw, 8.8rem);
+    line-height: 0.8;
     margin-top: clamp(1.75rem, 3vw, 2.5rem);
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
     gap: 2vw;
     padding-inline: var(--gutter);
-    font-size: min(10.6vw, 11rem);
-    line-height: 0.78;
     white-space: nowrap;
     user-select: none;
     margin-bottom: 0.03em;
@@ -138,6 +140,9 @@ const teamAccounts = Object.entries(instagram.teams).map(([team, href]) => ({ te
   .footer__mark span:last-child { color: var(--color-gold); }
 
   .footer__base {
+    font: var(--type-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
     position: relative;
     display: flex;
     flex-wrap: wrap;
@@ -145,10 +150,6 @@ const teamAccounts = Object.entries(instagram.teams).map(([team, href]) => ({ te
     gap: 0.5rem 2rem;
     padding-block: 1.4rem 1.8rem;
     border-top: 1px solid var(--color-line);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: var(--color-dim);
   }
   .footer__base a { color: var(--color-mute); text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 0.25em; display: inline-block; padding-block: 0.6rem; margin-block: -0.6rem; }
@@ -156,6 +157,6 @@ const teamAccounts = Object.entries(instagram.teams).map(([team, href]) => ({ te
   @media (max-width: 639px) {
     .footer__col h2 { margin-bottom: 0.25rem; }
     .footer__col--vex ul { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
-    .footer__mark { flex-direction: column; align-items: flex-start; gap: 0.1em; font-size: 13.6vw; }
+    .footer__mark { font-size: 9.9vw; flex-direction: column; align-items: flex-start; gap: 0.1em; }
   }
 </style>

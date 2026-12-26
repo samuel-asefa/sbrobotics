@@ -8,8 +8,9 @@ import TeamId from '../components/TeamId.astro';
 import Icon from '../components/Icon.astro';
 import ClosingCTA from '../components/ClosingCTA.astro';
 import { site, mailto, eventUrl } from '../data/site';
+import { faqNode, shareImage } from '../lib/seo';
 import { milestones } from '../data/milestones';
-import { latestRosterSeason, memberCount, officers, seasonLabel, teamName, teamsForSeason } from '../lib/data';
+import { latestRosterSeason, memberCount, officers, seasonLabel, teamName, teamPath, teamsForSeason } from '../lib/data';
 
 const season = latestRosterSeason;
 const teams = teamsForSeason(season);
@@ -26,12 +27,22 @@ const questions = [
   { q: 'Do I need experience?', a: 'No. You’ll pick up CAD, coding, and tools once you’re on a team.' },
   { q: 'How much time does it take?', a: 'A lot. There’s work outside of school, and around tournaments that can mean weekends and some breaks.' },
   { q: 'What if I don’t want to code?', a: 'Then don’t. Teams also need people who build, drive, do CAD, and run the notebook.' },
+  { q: 'Is it VEX or FIRST?', a: 'VEX. All six of our teams do VEX V5, the high school competition.' },
+  { q: 'What does 750S mean?', a: '750 is the number all our VEX teams share, and the letter is the team. So 750S is Sentinels and 750B is Blitz.' },
+  { q: 'Where are the tournaments?', a: 'Almost all in New Jersey. We’ve been to Cherry Hill East, Monroe, Sparta, and a lot of other high schools, and we host one at SBHS every year.' },
 ];
 ---
-<Layout title="About" description="How VEX works, how our six teams are set up, every year we’ve made states or Worlds, and how to join.">
+<Layout
+  title="About"
+  description="How the robotics club at South Brunswick High School works: what VEX is, our six teams, every year we won at states or made Worlds, and how to join. SBHS, NJ."
+  image={await shareImage(photos.robot750B)}
+  imageAlt={photos.robot750B.alt}
+  pageType="AboutPage"
+  schema={[faqNode(questions)]}
+>
   <PageHero
-    lines={[{ text: 'Built by', style: 'outline' }, { text: 'students' }, { text: 'since 2012', style: 'gold' }]}
-    intro={`We’re the robotics club at South Brunswick High School. There are ${memberCount(season)} of us this year, and we compete in VEX as six teams: 750S, B, C, R, E, and W.`}
+    lines={[{ text: 'Built by' }, { text: 'students' }, { text: 'since 2012', gold: true }]}
+    intro={`We’re the robotics club at South Brunswick High School (SBHS) in New Jersey. There are ${memberCount(season)} of us this year, and we compete in VEX as six teams: 750S, B, C, R, E, and W.`}
   />
 
   <!-- What is VEX -->
@@ -83,7 +94,7 @@ const questions = [
       <ul class="org__teams" data-reveal>
         {teams.map((t) => (
           <li>
-            <a href={`/roster?season=${season}#team-${season}-${t.id}`}>
+            <a href={teamPath(t.id)}>
               <TeamId id={t.id} />
               <span class="org__team">{teamName(season, t.id)}</span>
               <span class="label label--sm">{t.members.length} members</span>
@@ -185,14 +196,14 @@ const questions = [
   @media (min-width: 720px) { .vex { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 1100px) { .vex { grid-template-columns: repeat(3, 1fr); } }
   .fact { background: var(--color-ink); padding: clamp(1.6rem, 2.4vw, 2.25rem) clamp(1.5rem, 2.2vw, 2.1rem) clamp(1.8rem, 2.6vw, 2.5rem); display: grid; gap: 0.85rem; align-content: start; }
-  .fact__title { font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; text-transform: uppercase; line-height: 1.05; }
-  .fact p { color: var(--color-mute); font-size: 1.03rem; line-height: 1.6; }
+  .fact__title { font: var(--type-h3); letter-spacing: var(--track-heading); }
+  .fact p { font-size: var(--text-small); line-height: 1.6; color: var(--color-mute); }
   .fact:nth-child(5) { background: var(--color-gold); color: var(--color-ink); }
   .fact:nth-child(5) p { color: rgb(10 10 11 / 0.8); }
   .robot { position: relative; margin: 0; min-height: 14rem; background: var(--color-ink); }
   .robot .frame { position: absolute; inset: 0; }
   .robot :global(picture), .robot :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .robot__cap { position: absolute; left: 0; bottom: 0; padding: 0.35rem 0.6rem; background: rgb(10 10 11 / 0.75); font-size: 0.8125rem; line-height: 1.3; color: var(--color-paper); }
+  .robot__cap { font-size: var(--text-note); line-height: 1.35; position: absolute; left: 0; bottom: 0; padding: 0.35rem 0.6rem; background: rgb(10 10 11 / 0.75); color: var(--color-paper); }
 
   .org { background: var(--color-coal); border-block: 1px solid var(--color-line); }
   .org ul { list-style: none; padding: 0; }
@@ -202,20 +213,20 @@ const questions = [
   .org__teams a { height: 100%; display: grid; gap: 0.5rem; align-content: start; padding: 1.6rem 1.35rem 1.5rem; background: var(--color-coal); transition: background-color var(--dur-fast); }
   .org__teams a:hover, .org__teams a:focus-visible { background: var(--color-graphite); }
   .org__teams a:focus-visible { outline-offset: -3px; }
-  .org__teams :global(.team-id) { font-size: clamp(2.75rem, 4.2vw, 3.6rem); }
-  .org__team { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; text-transform: uppercase; line-height: 1; }
+  .org__teams :global(.team-id) { font-size: var(--num-lg); }
+  .org__team { font: var(--type-h4); letter-spacing: var(--track-heading); }
   .org__sub { margin: clamp(2.25rem, 3.6vw, 3.25rem) 0 1rem; }
   .org__officers { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1rem, 3vw, 2rem); border-top: 1px solid var(--color-line-strong); }
   @media (min-width: 1100px) { .org__officers { grid-template-columns: repeat(4, 1fr); } }
   .org__officers li { display: grid; gap: 0.35rem; align-content: center; padding: 1.2rem 0; border-bottom: 1px solid var(--color-line); }
-  .org__name { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; text-transform: uppercase; line-height: 1.1; }
-  .org__role { color: var(--color-mute); font-size: 0.9375rem; line-height: 1.3; }
+  .org__name { font: var(--type-h4); letter-spacing: var(--track-heading); }
+  .org__role { font-size: var(--text-small); line-height: 1.4; color: var(--color-mute); }
   .org__role :global(.team-id) { font-size: 1.1em; }
 
   .milestones { list-style: none; margin: 0; padding: 0; }
   .ms { display: grid; gap: 0.75rem 2.5rem; align-items: start; padding: 1.5rem 0; border-bottom: 1px solid var(--color-line); }
   .ms--head { display: none; }
-  .ms__year { font-size: clamp(2.4rem, 3.4vw, 2.9rem); line-height: 0.85; color: var(--color-gold); }
+  .ms__year { font-size: var(--num-md); line-height: 0.95; color: var(--color-gold); }
   .ms__col { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 1rem; align-items: start; }
   .ms__k { grid-column: 1 / -1; }
   @media (min-width: 900px) {
@@ -226,20 +237,20 @@ const questions = [
   /* Phones: year on the left, event link next to each label */
   @media (max-width: 899px) {
     .milestones { margin-top: var(--space-head); border-top: 1px solid var(--color-line); }
-    .ms { grid-template-columns: 3.9rem minmax(0, 1fr); gap: 1.1rem 1rem; }
-    .ms__year { grid-row: span 2; font-size: 2.1rem; }
+    .ms { grid-template-columns: 4.25rem minmax(0, 1fr); gap: 1.1rem 1rem; }
+    .ms__year { grid-row: span 2; font-size: 1.75rem; }
     .ms__col { grid-column: 2; align-items: center; }
     .ms__col .ms__k { grid-area: 1 / 1; }
     .ms__col .ms__src { grid-area: 1 / 2; }
     .ms__col > :is(.ms__awards, .ms__worlds) { grid-area: 2 / 1 / 3 / 3; }
   }
   .ms__awards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
-  .ms__awards li { display: grid; grid-template-columns: 3.75rem 1fr; align-items: baseline; }
+  .ms__awards li { display: grid; grid-template-columns: 4.35rem 1fr; align-items: baseline; }
   .ms__col span { line-height: 1.35; }
-  .ms :global(.team-id) { font-size: 1.5rem; line-height: 1; }
-  .ms__worlds :global(.team-id) { margin-right: 0.35rem; }
-  .ms__note { color: var(--color-mute); font-size: 0.95rem; line-height: 1.35; }
-  .ms__src { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; margin-block: -0.55rem; font-size: 0.875rem; color: var(--color-dim); white-space: nowrap; }
+  .ms :global(.team-id) { font-size: var(--num-sm); line-height: 1; }
+  .ms__worlds :global(.team-id) { margin-right: 0.55rem; }
+  .ms__note { font-size: var(--text-small); line-height: 1.4; color: var(--color-mute); }
+  .ms__src { font-size: var(--text-note); display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; margin-block: -0.55rem; color: var(--color-dim); white-space: nowrap; }
   .ms__src:hover, .ms__src:focus-visible { color: var(--color-gold); }
 
   .join { border-top: 1px solid var(--color-line); }
@@ -248,6 +259,6 @@ const questions = [
   .faq { margin: var(--space-head) 0 0; display: grid; gap: 2.25rem 2.5rem; }
   @media (min-width: 768px) { .faq { grid-template-columns: repeat(3, 1fr); } }
   .faq div { border-top: 2px solid var(--color-gold); padding-top: 1.35rem; }
-  .faq dt { font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: clamp(1.7rem, 2.3vw, 2rem); text-transform: uppercase; line-height: 1; }
+  .faq dt { font: var(--type-h3); letter-spacing: var(--track-heading); }
   .faq dd { margin: 0.8rem 0 0; color: var(--color-mute); max-width: 40ch; }
 </style>

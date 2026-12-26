@@ -9,7 +9,7 @@ const { text = 'Want to join, mentor, sponsor a team, or help out at our tournam
   <div class="wrap cta__wrap">
     <div>
       <h2 id="cta-title" class="cta__title display display--italic" data-reveal>
-        <span class="outline">Join the</span> <span class="gold">SB Crew</span>
+        <span>Join the</span> <span class="gold">SB Crew</span>
       </h2>
       <p class="cta__text" data-reveal style="--d:1">{text}</p>
     </div>
@@ -37,12 +37,12 @@ const { text = 'Want to join, mentor, sponsor a team, or help out at our tournam
   }
   .cta__wrap { display: grid; gap: 1.75rem 3rem; align-items: end; }
   @media (min-width: 960px) { .cta__wrap { grid-template-columns: minmax(0, 1fr) auto; } }
-  .cta__title { font-size: var(--text-giant); }
+  .cta__title { font-size: var(--text-title); }
   .cta__title span { display: inline-block; }
-  .cta__text { margin-top: 1rem; color: var(--color-mute); font-size: 1.125rem; max-width: 60ch; }
+  .cta__text { font-size: var(--text-lead); line-height: 1.5; margin-top: 1rem; color: var(--color-mute); max-width: 60ch; }
   .cta__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .cta__actions .btn:first-child { text-transform: none; letter-spacing: 0.02em; }
+  .cta__actions .btn:first-child { text-transform: none; letter-spacing: 0.01em; }
   @media (max-width: 420px) {
-    .cta__actions .btn { width: 100%; font-size: 0.95rem; }
+    .cta__actions .btn { width: 100%; }
   }
 </style>

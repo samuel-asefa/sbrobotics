@@ -9,6 +9,7 @@ import ClosingCTA from '../components/ClosingCTA.astro';
 import { Picture } from 'astro:assets';
 import { eventUrl } from '../data/site';
 import { photos } from '../data/photos';
+import { shareImage } from '../lib/seo';
 import {
   AWARD_KINDS,
   allAwards,
@@ -58,9 +59,9 @@ const log = allEvents().flatMap((e) =>
 );
 const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
 ---
-<Layout title="Awards" description={`${awards.length} awards since ${firstYear}. Every award South Brunswick’s VEX teams have won, by season and team.`}>
+<Layout title="Awards" description={`${awards.length} VEX robotics awards since ${firstYear}. Every award the 750 teams at South Brunswick High School, NJ have won, by season, team, and tournament.`} image={await shareImage(photos.excellence750C)} imageAlt={photos.excellence750C.alt} pageType="CollectionPage">
   <PageHero
-    lines={[{ text: 'Trophy', style: 'outline' }, { text: 'Case', style: 'gold' }]}
+    lines={[{ text: 'Trophy' }, { text: 'Case', gold: true }]}
     intro={`Everything our teams have won at VEX tournaments since ${firstYear}.`}
   >
     <p class="total cut" slot="aside">
@@ -281,8 +282,8 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
     gap: 1.1rem;
     padding: 1.2rem 2.25rem 1.2rem 1.4rem;
   }
-  .total__n { font-size: clamp(4.25rem, 7vw, 6.5rem); line-height: 0.78; color: var(--color-gold); }
-  .total__k { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 1; text-transform: uppercase; }
+  .total__n { font-size: var(--num-xl); line-height: 0.82; color: var(--color-gold); }
+  .total__k { font: var(--type-h3); letter-spacing: var(--track-heading); }
 
   /* Mostly tables and cards, so this page runs tighter than the others */
   .case, .byteam, .log { --space-section: clamp(3rem, 5vw, 4.5rem); --space-head: clamp(1.5rem, 2.6vw, 2.25rem); }
@@ -296,18 +297,18 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
   .trophy:hover { background-color: rgb(255 188 0 / 0.55); }
   .trophy__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.7rem; }
   .trophy :global(.trophy__icon) { color: var(--color-gold); }
-  .trophy__count { font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: 4rem; line-height: 0.75; font-variant-numeric: tabular-nums; }
+  .trophy__count { font: italic 700 var(--num-lg)/0.8 var(--font-display); letter-spacing: var(--track-display); font-variant-numeric: tabular-nums; }
   .trophy__count span { color: var(--color-gold); font-size: 0.55em; margin-right: 0.05em; vertical-align: 0.2em; }
-  .trophy__name { font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; text-transform: uppercase; line-height: 1; }
-  .trophy__blurb { color: var(--color-mute); font-size: 0.95rem; line-height: 1.45; }
+  .trophy__name { font: var(--type-h3); letter-spacing: var(--track-heading); }
+  .trophy__blurb { font-size: var(--text-small); line-height: 1.5; color: var(--color-mute); }
   @media (max-width: 639px) {
     .trophies { gap: 0.6rem; }
     .trophy { padding: 0.9rem 0.9rem 1.1rem; }
     .trophy__top { margin-bottom: 0.4rem; }
     .trophy :global(.trophy__icon) { width: 30px; height: 30px; }
-    .trophy__count { font-size: 2.9rem; }
-    .trophy__name { font-size: 1.2rem; }
-    .trophy__blurb { font-size: 0.875rem; }
+    .trophy__count { font-size: var(--num-md); }
+    .trophy__name { font-size: var(--text-h4); }
+    .trophy__blurb { font-size: var(--text-note); }
   }
   .also { margin-top: 1.25rem; color: var(--color-mute); }
 
@@ -337,15 +338,15 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
   .ttable th, .ttable td { padding: 0.7rem 1.75rem 0.7rem 0; text-align: left; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
   .ttable :is(th, td):last-child { padding-right: 0; }
   .ttable .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .ttable thead th, .ltable thead th { padding-top: 0; font-family: var(--font-mono); font-weight: 500; font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-dim); border-bottom-color: var(--color-line-strong); }
-  .ttable tbody td { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 1; }
+  .ttable thead th, .ltable thead th { font: var(--type-micro); letter-spacing: var(--track-label); text-transform: uppercase; padding-top: 0; color: var(--color-dim); border-bottom-color: var(--color-line-strong); }
+  .ttable tbody td { font: 600 1.25rem/1 var(--font-display); }
   .ttable tbody th { font-weight: 400; }
   .ttable tbody a { display: inline-flex; align-items: baseline; gap: 0.7rem; min-height: 44px; padding-top: 0.4rem; }
-  .ttable tbody a :global(.team-id) { font-size: 2.25rem; }
+  .ttable tbody a :global(.team-id) { font-size: 1.875rem; }
   .ttable tbody a:hover .ttable__name { color: var(--color-gold); }
   .ttable__name { color: var(--color-mute); transition: color var(--dur-fast); }
-  .ttable tbody .ttable__total { font-weight: 800; font-size: 2.25rem; }
-  .ttable tbody .ttable__worlds { font-size: 1.25rem; }
+  .ttable tbody .ttable__total { font-weight: 700; font-size: 1.875rem; letter-spacing: var(--track-display); }
+  .ttable tbody .ttable__worlds { font-size: 1.0625rem; }
   .ttable__k { display: none; }
   .ttable__years { width: 36%; }
   /* Narrow screens: numbers on one line, the bars underneath */
@@ -356,7 +357,7 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
     .ttable thead tr { padding-bottom: 0.6rem; border-bottom-color: var(--color-line-strong); }
     .ttable thead :is(.ttable__worlds, .ttable__years) { display: none; }
     .ttable tbody tr { padding: 0.8rem 0 0.9rem; row-gap: 0.35rem; }
-    .ttable tbody .ttable__worlds { grid-column: 1 / -1; font-family: var(--font-sans); font-weight: 400; font-size: 0.9375rem; line-height: 1.4; color: var(--color-mute); }
+    .ttable tbody .ttable__worlds { font: 400 var(--text-small)/1.4 var(--font-sans); grid-column: 1 / -1; color: var(--color-mute); }
     .ttable__k { display: inline; }
     .ttable__years { grid-column: 1 / -1; width: auto; margin-top: 0.35rem; }
   }
@@ -364,8 +365,8 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
     .ttable tr { grid-template-columns: minmax(0, 1fr) 2.9rem 4.4rem 4.3rem 2.7rem; }
     .ttable thead th { font-size: 0.625rem; letter-spacing: 0; }
     .ttable__name { display: none; }
-    .ttable tbody a :global(.team-id), .ttable tbody .ttable__total { font-size: 1.85rem; }
-    .ttable tbody td { font-size: 1.3rem; }
+    .ttable tbody a :global(.team-id), .ttable tbody .ttable__total { font-size: 1.5rem; }
+    .ttable tbody td { font-size: 1.0625rem; }
   }
   .byteam__more { margin-top: 1.25rem; }
 
@@ -373,21 +374,19 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
   .filters { margin-top: 1.5rem; display: grid; gap: 0.6rem; }
   .filters__row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
   .fbtn {
+    font: 600 var(--text-note)/1 var(--font-display);
+    letter-spacing: 0;
     min-height: 44px;
-    padding: 0 0.62rem;
+    padding: 0 0.56rem;
     border: 1px solid var(--color-line-strong);
     background: transparent;
     color: var(--color-paper);
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1rem;
-    letter-spacing: 0.01em;
     white-space: nowrap;
     cursor: pointer;
     transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
   }
   .fbtn span { margin-left: 0.2rem; color: var(--color-gold); }
-  .fbtn--team { padding-inline: 0.85rem; font-size: 1.1rem; font-style: italic; font-weight: 800; }
+  .fbtn--team { font-style: italic; font-weight: 700; font-size: 1rem; padding-inline: 0.85rem; }
   .fbtn:hover { border-color: var(--color-gold); }
   .fbtn[aria-pressed="true"] { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
   .fbtn[aria-pressed="true"] span { color: inherit; }
@@ -395,20 +394,20 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
     .filters__row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
   }
 
-  .log__status { margin: 1.5rem 0 0.75rem; font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; text-transform: uppercase; }
+  .log__status { font: var(--type-h3); letter-spacing: var(--track-heading); margin: 1.5rem 0 0.75rem; }
   .ltable { width: 100%; border-collapse: collapse; }
   .ltable[hidden] { display: none; }
   .ltable th, .ltable td { padding: 0.6rem 1.5rem 0.6rem 0; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--color-line); }
   .ltable :is(th, td):last-child { padding-right: 0; }
   .ltable tbody tr { transition: background-color var(--dur-fast); }
   .ltable tbody tr:hover { background: rgb(255 255 255 / 0.03); }
-  .ltable__date { color: var(--color-mute); font-size: 0.95rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .ltable__team :global(.team-id) { font-size: 1.6rem; }
-  .ltable__award > span { display: inline-flex; align-items: center; gap: 0.7rem; font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; line-height: 1; }
+  .ltable__date { font-size: var(--text-small); color: var(--color-mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ltable__team :global(.team-id) { font-size: var(--num-sm); }
+  .ltable__award > span { font: var(--type-h4); letter-spacing: var(--track-heading); display: inline-flex; align-items: center; gap: 0.7rem; }
   .ltable :global(.ltable__icon) { flex: none; color: var(--color-gold); }
   .ltable__event a { text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 0.25em; transition: color var(--dur-fast), text-decoration-color var(--dur-fast); }
   .ltable__event a:hover { color: var(--color-gold); text-decoration-color: var(--color-gold); }
-  .ltable__loc { display: block; margin-top: 0.2rem; font-size: 0.875rem; color: var(--color-dim); }
+  .ltable__loc { font-size: var(--text-note); display: block; margin-top: 0.2rem; color: var(--color-dim); }
   @media (max-width: 767px) {
     .ltable, .ltable tbody { display: block; }
     .ltable[hidden] { display: none; }
@@ -420,11 +419,11 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
     .ltable__team { grid-area: 1 / 2; justify-self: end; }
     .ltable tbody tr { gap: 0.3rem 1rem; }
     .ltable__event { display: contents; }
-    .ltable__event a { grid-area: 2 / 1 / 3 / 3; font-size: 0.975rem; }
+    .ltable__event a { font-size: var(--text-small); grid-area: 2 / 1 / 3 / 3; }
     .ltable__loc { grid-area: 3 / 1; margin: 0; }
-    .ltable__date { grid-area: 3 / 2; justify-self: end; font-size: 0.875rem; }
+    .ltable__date { font-size: var(--text-note); grid-area: 3 / 2; justify-self: end; }
   }
 
-  .empty { padding: 1rem 0 2rem; display: grid; gap: 1rem; justify-items: start; font-size: 1.1rem; }
+  .empty { font-size: var(--text-lead); padding: 1rem 0 2rem; display: grid; gap: 1rem; justify-items: start; }
   .empty[hidden] { display: none; }
 </style>

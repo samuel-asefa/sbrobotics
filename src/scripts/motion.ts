@@ -137,16 +137,7 @@ function initMarquees() {
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) (e.target as HTMLElement).dataset.offscreen = String(!e.isIntersecting);
   });
-  els.forEach((el) => {
-    io.observe(el);
-    const btn = el.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
-    btn?.addEventListener('click', () => {
-      const paused = el.dataset.userPaused === 'true';
-      el.dataset.userPaused = String(!paused);
-      btn.setAttribute('aria-pressed', String(!paused));
-      btn.setAttribute('aria-label', !paused ? 'Play scrolling list' : 'Pause scrolling list');
-    });
-  });
+  els.forEach((el) => io.observe(el));
 }
 
 /* ---------- Scroll progress + header state ---------- */

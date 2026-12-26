@@ -6,7 +6,7 @@ import rosterJson from '../data/roster.json';
 import achievementsJson from '../data/achievements.json';
 import seasonsJson from '../data/seasons.json';
 import hostedJson from '../data/hostedEvents.json';
-import { eventUrl } from '../data/site';
+import { eventUrl, noMemberPage } from '../data/site';
 import { milestones } from '../data/milestones';
 
 export type Member = { name: string; role: string };
@@ -186,6 +186,23 @@ export function memberHistory(name: string) {
   return out;
 }
 
+/* ---------- Page addresses ---------- */
+
+const slug = (text: string) =>
+  text
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+export const teamPath = (team: string) => `/teams/${team.toLowerCase()}`;
+/** "Samuel Asefa" → "/roster/samuel-asefa", or undefined if they have no page. */
+export const memberPath = (name: string) => (noMemberPage.includes(name) ? undefined : `/roster/${slug(name)}`);
+/** Everyone in roster.json who has a page, newest season first. */
+export const memberNames = () => [
+  ...new Set(rosterSeasons.flatMap((s) => [...teamsForSeason(s).flatMap((t) => t.members), ...seasonLeadership(s)].map((m) => m.name))),
+].filter((n) => memberPath(n));
+
 export const initials = (name: string) =>
   name
     .split(/\s+/)
@@ -305,6 +322,19 @@ export function countByKind(records: AwardRecord[]) {
 
 export function awardsForTeam(team: string, season?: string) {
   return allAwards().filter((a) => a.team === team && (!season || a.season === season));
+}
+
+/** What one team won in one season, in trophy-case order, with repeat wins of an award grouped. */
+export function seasonAwards(season: string, team: string) {
+  const order = AWARD_KINDS.map((k) => k.kind);
+  const out: { award: string; kind: AwardKind; events: { name: string; code: string; date: string }[] }[] = [];
+  for (const a of awardsForTeam(team, season).sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind))) {
+    const event = { name: a.eventName, code: a.eventCode, date: a.date };
+    const same = out.find((x) => x.award === a.award);
+    if (same) same.events.push(event);
+    else out.push({ award: a.award, kind: a.kind, events: [event] });
+  }
+  return out;
 }
 
 /** Years a team earned a spot at Worlds, newest first. */

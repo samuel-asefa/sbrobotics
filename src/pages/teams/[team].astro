@@ -1,0 +1,202 @@
+---
+// One page per team: this year's roster, everything it has won, and past rosters.
+import { Picture } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import AwardIcon from '../../components/AwardIcon.astro';
+import AwardYears from '../../components/AwardYears.astro';
+import MemberGrid from '../../components/MemberGrid.astro';
+import TeamId from '../../components/TeamId.astro';
+import Icon from '../../components/Icon.astro';
+import ClosingCTA from '../../components/ClosingCTA.astro';
+import { eventUrl, instagram, instagramHandle, site, vexTeamUrl } from '../../data/site';
+import { teamPhotos } from '../../data/photos';
+import { awardSeasons, awardsForTeam, isCaptainRole, latestRosterSeason, memberPath, rosterSeasons, seasonAwards, seasonGame, seasonLabel, teamName, teamPath, teamsForSeason, wentToWorlds, worldsFor } from '../../lib/data';
+import { shareImage, teamNode } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return teamsForSeason(latestRosterSeason).map((t) => ({ params: { team: t.id.toLowerCase() }, props: { id: t.id } }));
+}
+const { id } = Astro.props;
+const all = teamsForSeason(latestRosterSeason);
+const team = all.find((t) => t.id === id)!;
+const name = teamName(latestRosterSeason, id);
+const path = teamPath(id);
+const photo = teamPhotos[id];
+const awards = awardsForTeam(id);
+const worlds = worldsFor(id).reverse();
+const captains = team.members.filter((m) => isCaptainRole(m.role)).map((m) => m.name);
+
+const wins = awardSeasons
+  .map((s) => ({ season: s, won: seasonAwards(s, id), worlds: wentToWorlds(s, id) }))
+  .filter((s) => s.won.length || s.worlds);
+const past = rosterSeasons
+  .filter((s) => s !== latestRosterSeason)
+  .map((s) => ({ season: s, name: teamName(s, id), members: teamsForSeason(s).find((t) => t.id === id)?.members ?? [] }))
+  .filter((s) => s.members.length);
+
+const captainLine = captains.length ? ` ${captains.join(' and ')} ${captains.length > 1 ? 'are the captains' : 'is captain'} this year.` : '';
+const intro = `${id} ${name} is one of our six VEX robotics teams at ${site.school}.${captainLine} The team has won ${awards.length} awards since ${awards.at(-1)!.season}${worlds.length ? ` and qualified for Worlds in ${worlds.length > 1 ? `${worlds.slice(0, -1).join(', ')} and ${worlds.at(-1)}` : worlds[0]}` : ''}.`;
+const image = photo && (await shareImage(photo));
+---
+<Layout
+  title={`${id} ${name}`}
+  description={`${id} ${name}, a VEX V5 robotics team at ${site.school} (SBHS), NJ. ${seasonLabel(latestRosterSeason)} roster, ${awards.length} awards since ${awards.at(-1)!.season}, and past members.`}
+  image={image}
+  imageAlt={photo?.alt}
+  trail={[{ name: 'Roster', path: '/roster' }, { name: `${id} ${name}`, path }]}
+  mainEntity={teamNode(id, image?.url, awards.map((a) => `${a.award}, ${a.eventName}`))}
+>
+  <PageHero
+    parents={[{ label: 'Roster', href: '/roster' }]}
+    lines={[{ text: id }, { text: name, gold: true }]}
+    intro={intro}
+  />
+
+  <section class="section" aria-labelledby="now-title">
+    <div class="wrap">
+      <div class="head">
+        <SectionHead id="now-title" title={`${seasonLabel(latestRosterSeason)} <span class="gold">roster</span>`} />
+        <div class="head__links">
+          {instagram.teams[id] && (
+            <a class="btn btn--sm links__plain" href={instagram.teams[id]} target="_blank" rel="noopener noreferrer">
+              <Icon name="instagram" size={16} /> {instagramHandle(instagram.teams[id])}
+              <span class="sr-only-sb">on Instagram (opens in a new tab)</span>
+            </a>
+          )}
+          <a class="btn btn--sm" href={vexTeamUrl(id)} target="_blank" rel="noopener noreferrer">
+            VEX Events <Icon name="arrow-up-right" size={16} />
+            <span class="sr-only-sb">page for {id} (opens in a new tab)</span>
+          </a>
+        </div>
+      </div>
+      <div class="grid"><MemberGrid members={team.members} season={latestRosterSeason} /></div>
+    </div>
+  </section>
+
+  <section class="section won" aria-labelledby="won-title">
+    <div class="wrap won__wrap">
+      <div class="won__side">
+        <SectionHead id="won-title" title={`${awards.length} <span class="gold">awards</span>`} />
+        <AwardYears team={id} class="won__years" />
+        {photo && (
+          <figure class="won__photo">
+            <div class="frame won__frame" data-reveal="mask">
+              <Picture
+                src={photo.src}
+                formats={['avif', 'webp']}
+                fallbackFormat="jpg"
+                widths={[480, 800, 1100]}
+                sizes="(min-width: 1024px) 40vw, 92vw"
+                alt={photo.alt}
+                style={`object-position:${photo.position}`}
+              />
+            </div>
+            <figcaption class="caption">{photo.caption}</figcaption>
+          </figure>
+        )}
+      </div>
+      <ol class="wins">
+        {wins.map((s) => (
+          <li class="win">
+            <div>
+              <h3 class="win__year">{seasonLabel(s.season)}</h3>
+              <p class="win__game">{seasonGame(s.season)}</p>
+            </div>
+            <ul class="win__list">
+              {s.worlds && <li><span class="win__award gold">Qualified for Worlds</span></li>}
+              {s.won.map((a) => (
+                <li>
+                  <span class="win__award"><AwardIcon kind={a.kind} size={20} class="win__icon" />{a.award}</span>
+                  <span class="win__events">
+                    {a.events.map((e, i) => (
+                      <Fragment>{i > 0 && ', '}<a href={eventUrl(e.code)} target="_blank" rel="noopener noreferrer">{e.name}<span class="sr-only-sb"> (opens in a new tab)</span></a></Fragment>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {past.length > 0 && (
+    <section class="section" aria-labelledby="past-title">
+      <div class="wrap">
+        <SectionHead id="past-title" title={`Past <span class="gold">rosters</span>`} />
+        <div class="past">
+          {past.map((s) => (
+            <div class="past__col">
+              <h3 class="past__year">{seasonLabel(s.season)} {s.name && <span>{s.name}</span>}</h3>
+              <ul>
+                {s.members.map((m) => {
+                  const href = memberPath(m.name);
+                  return <li>{href ? <a href={href}>{m.name}</a> : m.name}{m.role !== 'Member' && <span class="past__role">{m.role}</span>}</li>;
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <nav class="others" aria-label="Other teams">
+    <div class="wrap others__in">
+      <p class="label">Other teams</p>
+      <ul>
+        {all.filter((t) => t.id !== id).map((t) => (
+          <li><a href={teamPath(t.id)}><TeamId id={t.id} /> <span>{teamName(latestRosterSeason, t.id)}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+
+  <ClosingCTA />
+</Layout>
+
+<style>
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.25rem 2rem; }
+  .head__links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .links__plain { text-transform: none; letter-spacing: 0.01em; }
+  .grid { margin-top: var(--space-head); border-top: 1px solid var(--color-line-strong); }
+
+  .won { background: var(--color-coal); border-block: 1px solid var(--color-line); }
+  .won__wrap { display: grid; gap: 3rem; }
+  @media (min-width: 1024px) { .won__wrap { grid-template-columns: 5fr 6fr; gap: clamp(3rem, 6vw, 6rem); align-items: start; } }
+  .won__side { display: grid; gap: 2rem; }
+  .won__photo { margin: 0; display: grid; gap: 0.75rem; }
+  .won__frame { aspect-ratio: 3 / 2; }
+  .won__frame :global(picture) { display: block; height: 100%; }
+  .wins { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line-strong); }
+  .win { display: grid; gap: 0.9rem 2rem; padding: 1.4rem 0; border-bottom: 1px solid var(--color-line); }
+  @media (min-width: 560px) { .win { grid-template-columns: 8rem minmax(0, 1fr); } }
+  .win__year { font: 700 var(--num-sm)/1 var(--font-display); letter-spacing: -0.01em; }
+  .win__game { font-size: var(--text-small); line-height: 1.35; margin-top: 0.35rem; color: var(--color-mute); }
+  .win__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+  .win__list li { display: grid; gap: 0.2rem; }
+  .win__award { font: var(--type-h4); letter-spacing: var(--track-heading); display: inline-flex; align-items: center; gap: 0.6rem; }
+  .win :global(.win__icon) { flex: none; color: var(--color-gold); }
+  .win__events { font-size: var(--text-small); line-height: 1.55; color: var(--color-mute); }
+  .win__events a { text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 0.25em; transition: color var(--dur-fast); }
+  .win__events a:hover { color: var(--color-gold); }
+
+  .past { margin-top: var(--space-head); display: grid; gap: 2.5rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .past__year { font: 700 var(--num-sm)/1 var(--font-display); letter-spacing: -0.01em; padding-bottom: 0.8rem; border-bottom: 1px solid var(--color-line-strong); }
+  .past__year span { font: 500 var(--text-small)/1 var(--font-sans); letter-spacing: 0; color: var(--color-mute); }
+  .past ul { list-style: none; margin: 0; padding: 0; }
+  .past li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 44px; border-bottom: 1px solid var(--color-line); line-height: 1.3; }
+  .past a { flex: 1; padding-block: 0.6rem; transition: color var(--dur-fast); }
+  .past a:hover { color: var(--color-gold); }
+  .past__role { font-size: var(--text-note); flex: none; max-width: 9rem; text-align: right; color: var(--color-dim); }
+
+  .others { border-top: 1px solid var(--color-line); }
+  .others__in { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; padding-block: 1.5rem; }
+  .others ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 2rem; }
+  .others a { font: var(--type-h4); letter-spacing: var(--track-heading); display: inline-flex; align-items: baseline; gap: 0.45rem; min-height: 44px; padding-top: 0.6rem; transition: color var(--dur-fast); }
+  .others a:hover { color: var(--color-gold); }
+  .others :global(.team-id) { font-size: var(--num-sm); }
+</style>
