@@ -1,7 +1,6 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../assets/brand/sb-robotics-logo.png';
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 import { nav, site, externalLinks, mailto, instagram, instagramHandle } from '../data/site';
 
 const year = new Date().getFullYear();
@@ -13,7 +12,7 @@ const teamAccounts = Object.entries(instagram.teams).map(([team, href]) => ({ te
     <div class="footer__grid">
       <div class="footer__id">
         <a href="/" class="footer__logo" aria-label={`${site.name}, home`}>
-          <Image src={logo} alt="" width={72} height={72} densities={[1, 2]} />
+          <Logo height={144} />
         </a>
         <div>
           <address>
@@ -70,9 +69,10 @@ const teamAccounts = Object.entries(instagram.teams).map(([team, href]) => ({ te
     </div>
   </div>
 
-  <div class="footer__mark" aria-hidden="true">
-    <span class="display display--italic hollow">South Brunswick</span>
-    <span class="display display--italic">750</span>
+  <div class="wrap" aria-hidden="true">
+    <div class="footer__fit">
+      <p class="footer__mark display display--italic"><span class="hollow">South Brunswick</span> <span class="gold">750</span></p>
+    </div>
   </div>
 
   <div class="wrap footer__base">
@@ -106,7 +106,6 @@ const teamAccounts = Object.entries(instagram.teams).map(([team, href]) => ({ te
     .footer__col a { font-size: var(--text-note); }
     .footer__id { display: grid; gap: 0.75rem; }
   }
-  .footer__logo :global(img) { width: 72px; height: 72px; border-radius: 50%; }
   address { font-style: normal; font-size: var(--text-small); line-height: 1.6; color: var(--color-mute); }
   .footer__col h2 { margin-bottom: 0.6rem; }
   .footer__col ul { list-style: none; margin: 0; padding: 0; }
@@ -125,19 +124,14 @@ const teamAccounts = Object.entries(instagram.teams).map(([team, href]) => ({ te
   .footer a:hover, .footer a:focus-visible { color: var(--color-gold); }
 
   .footer__mark {
-    font-size: min(8.5vw, 8.8rem);
+    /* Fills the content width, like the name at the top of the homepage */
+    font-size: calc(100cqi / 11.04);
     line-height: 0.8;
-    margin-top: clamp(1.75rem, 3vw, 2.5rem);
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 2vw;
-    padding-inline: var(--gutter);
+    margin-bottom: 0.1em;
     white-space: nowrap;
     user-select: none;
-    margin-bottom: 0.03em;
   }
-  .footer__mark span:last-child { color: var(--color-gold); }
+  .footer__fit { container-type: inline-size; margin-top: clamp(1.75rem, 3vw, 2.5rem); }
 
   .footer__base {
     font: var(--type-micro);
@@ -157,6 +151,5 @@ const teamAccounts = Object.entries(instagram.teams).map(([team, href]) => ({ te
   @media (max-width: 639px) {
     .footer__col h2 { margin-bottom: 0.25rem; }
     .footer__col--vex ul { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
-    .footer__mark { font-size: 9.9vw; flex-direction: column; align-items: flex-start; gap: 0.1em; }
   }
 </style>

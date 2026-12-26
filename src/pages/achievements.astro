@@ -57,6 +57,7 @@ const teams = awardTeams().map((id) => {
 const log = allEvents().flatMap((e) =>
   AWARD_KINDS.flatMap((k) => awards.filter((a) => a.eventCode === e.eventCode && a.kind === k.kind).map((a) => ({ ...a, event: e }))),
 );
+const logSeasons = awardSeasons.map((s) => ({ season: s, rows: log.filter((a) => a.season === s) })).filter((g) => g.rows.length);
 const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
 ---
 <Layout title="Awards" description={`${awards.length} VEX robotics awards since ${firstYear}. Every award the 750 teams at South Brunswick High School, NJ have won, by season, team, and tournament.`} image={await shareImage(photos.excellence750C)} imageAlt={photos.excellence750C.alt} pageType="CollectionPage">
@@ -72,7 +73,7 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
 
   <section class="section case" aria-labelledby="top-title">
     <div class="wrap">
-      <h2 class="ruled label label--gold" id="top-title">Top awards</h2>
+      <h2 class="sr-only-sb" id="top-title">Top awards</h2>
       <ul class="trophies">
         {top.map((k, i) => (
           <li class="trophy cut" data-reveal style={`--d:${i % 4}`}>
@@ -117,7 +118,7 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
       <div class="byteam__head">
         <h2 class="h2" id="teams-title">By <span class="gold">team</span></h2>
         <p class="mute">
-          <span class="key key--now">Gold bars</span> are from the last {words[currentCount] ?? currentCount} seasons. <span class="key">Gray ones</span> are older, and everyone who won those has graduated.
+          <span class="key key--now">Gold</span> is the last {words[currentCount] ?? currentCount} seasons. Everyone who won the <span class="key">gray</span> ones has graduated.
         </p>
       </div>
       <table class="ttable" role="table">
@@ -184,8 +185,12 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
             <th role="columnheader" scope="col">Event</th>
           </tr>
         </thead>
-        <tbody role="rowgroup">
-          {log.map((a) => (
+        {logSeasons.map(({ season, rows }) => (
+        <tbody role="rowgroup" data-group>
+          <tr role="row" class="ltable__season" data-group-title>
+            <th role="rowheader" scope="rowgroup" colspan="4">{seasonLabel(season)} <span class="gold">{seasonGame(season)}</span></th>
+          </tr>
+          {rows.map((a) => (
             <tr role="row" data-row data-season={a.season} data-team={a.team}>
               <td role="cell" class="ltable__date"><time datetime={a.event.date}>{formatRange(a.event.date, a.event.endDate)}</time></td>
               <td role="cell" class="ltable__team"><TeamId id={a.team} /></td>
@@ -197,6 +202,7 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
             </tr>
           ))}
         </tbody>
+        ))}
       </table>
 
       <div class="empty" data-empty hidden>
@@ -214,6 +220,7 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
     const state: Record<Key, string> = { season: newest, team: 'all' };
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
     const rows = [...document.querySelectorAll<HTMLElement>('[data-row]')];
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
     const table = document.querySelector<HTMLElement>('.ltable')!;
     const status = document.querySelector<HTMLElement>('[data-status]')!;
     const empty = document.querySelector<HTMLElement>('[data-empty]')!;
@@ -224,6 +231,11 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
         const show = (state.season === 'all' || r.dataset.season === state.season) && (state.team === 'all' || r.dataset.team === state.team);
         r.hidden = !show;
         if (show) n++;
+      });
+      // Season headings are for the full list. With one season picked, its button already says which.
+      groups.forEach((g) => {
+        g.hidden = !g.querySelector('[data-row]:not([hidden])');
+        g.querySelector<HTMLElement>('[data-group-title]')!.hidden = state.season !== 'all';
       });
       const who = state.team === 'all' ? '' : ` for ${state.team}`;
       status.textContent = `${n} ${n === 1 ? 'award' : 'awards'}${who}`;
@@ -288,8 +300,6 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
   /* Mostly tables and cards, so this page runs tighter than the others */
   .case, .byteam, .log { --space-section: clamp(3rem, 5vw, 4.5rem); --space-head: clamp(1.5rem, 2.6vw, 2.25rem); }
   .case { padding-top: clamp(1.75rem, 3vw, 2.5rem); }
-  .ruled { display: flex; align-items: center; gap: 1.25rem; }
-  .ruled::after { content: ""; flex: 1; height: 1px; background: var(--color-line-strong); }
   .trophies { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (min-width: 768px) { .trophies { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (min-width: 1024px) { .trophies { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -400,7 +410,9 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
   .ltable th, .ltable td { padding: 0.6rem 1.5rem 0.6rem 0; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--color-line); }
   .ltable :is(th, td):last-child { padding-right: 0; }
   .ltable tbody tr { transition: background-color var(--dur-fast); }
-  .ltable tbody tr:hover { background: rgb(255 255 255 / 0.03); }
+  .ltable .ltable__season th { font: var(--type-h3); letter-spacing: var(--track-heading); padding: 2.5rem 0 0.75rem; border-bottom-color: var(--color-line-strong); }
+  .ltable [data-group]:first-of-type .ltable__season th { padding-top: 1.25rem; }
+  .ltable tbody tr:not(.ltable__season):hover { background: rgb(255 255 255 / 0.03); }
   .ltable__date { font-size: var(--text-small); color: var(--color-mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .ltable__team :global(.team-id) { font-size: var(--num-sm); }
   .ltable__award > span { font: var(--type-h4); letter-spacing: var(--track-heading); display: inline-flex; align-items: center; gap: 0.7rem; }
@@ -415,6 +427,8 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
     .ltable tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 0.45rem 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--color-line); }
     .ltable tbody tr[hidden] { display: none; }
     .ltable td { padding: 0; border: 0; }
+    .ltable tbody .ltable__season { display: block; padding: 0; border: 0; }
+    .ltable .ltable__season th { display: block; }
     .ltable__award { grid-area: 1 / 1; }
     .ltable__team { grid-area: 1 / 2; justify-self: end; }
     .ltable tbody tr { gap: 0.3rem 1rem; }

@@ -20,7 +20,7 @@ const { lines, intro, parents = [] } = Astro.props;
     )}
     <h1 class="ph__title display display--italic">
       {lines.map((l, i) => (
-        <Fragment><span class="ph__line"><span class:list={['ph__text', l.gold && 'gold']} style={`--h:${i + 1}`}>{l.text}</span></span>{' '}</Fragment>
+        <span class="ph__line"><span class:list={['ph__text', l.gold && 'gold']} style={`--h:${i + 1}`}>{l.text + (i < lines.length - 1 ? ' ' : '')}</span></span>
       ))}
     </h1>
     {intro && <p class="ph__intro hero-in" style={`--h:${lines.length + 1}`}>{intro}</p>}
@@ -44,7 +44,8 @@ const { lines, intro, parents = [] } = Astro.props;
   .ph__up a:hover { color: var(--color-gold); }
   .ph__title { font-size: var(--text-title); }
   .ph__line { display: inline-block; vertical-align: top; overflow: hidden; padding: 0.04em 0.08em 0.06em 0; margin: 0 -0.08em -0.02em 0; }
-  .ph__text { display: inline-block; }
+  /* The space between parts is inside the box, so highlighting the title is one even bar */
+  .ph__text { display: inline-block; white-space: pre-wrap; }
   .ph__intro { max-width: 62ch; font-size: var(--text-lead); line-height: 1.5; color: var(--color-mute); }
   .ph__side { margin-top: 0.5rem; }
   @media (min-width: 1024px) {

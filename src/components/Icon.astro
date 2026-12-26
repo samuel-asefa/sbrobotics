@@ -1,7 +1,7 @@
 ---
 // Small line icons used across the site. Decorative by default.
 interface Props {
-  name: 'arrow-right' | 'arrow-up-right' | 'arrow-down' | 'arrow-left' | 'mail' | 'pin' | 'close' | 'pause' | 'play' | 'instagram';
+  name: 'arrow-right' | 'arrow-up-right' | 'arrow-down' | 'arrow-left' | 'mail' | 'pin' | 'close' | 'pause' | 'play' | 'instagram' | 'search';
   size?: number;
   class?: string;
 }
@@ -26,6 +26,7 @@ const { name, size = 18, class: cls } = Astro.props;
   {name === 'mail' && <><path d="M3 6h18v12H3z" /><path d="m3 7 9 6 9-6" /></>}
   {name === 'pin' && <><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>}
   {name === 'instagram' && <><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" /><circle cx="12" cy="12" r="4" /><path d="M17 7h.01" /></>}
+  {name === 'search' && <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></>}
   {name === 'close' && <path d="M5 5l14 14M19 5 5 19" />}
   {name === 'pause' && <path d="M8 5v14M16 5v14" />}
   {name === 'play' && <path d="M7 5l12 7-12 7z" />}

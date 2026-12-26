@@ -8,8 +8,6 @@ import MemberGrid from '../components/MemberGrid.astro';
 import ClosingCTA from '../components/ClosingCTA.astro';
 import { instagram, instagramHandle } from '../data/site';
 import {
-  isPartialRoster,
-  memberCount,
   memberHistory,
   memberPath,
   officers,
@@ -34,11 +32,8 @@ const seasons = rosterSeasons.map((s) => ({
   label: seasonLabel(s),
   game: seasonGame(s),
   teams: teamsForSeason(s),
-  members: memberCount(s),
   officers: officers(s),
-  partial: isPartialRoster(s),
   note: rosterNote(s),
-  status: s === currentSeason ? 'This season' : isPartialRoster(s) ? 'Leadership only' : 'Past season',
 }));
 
 // Data for the member card, computed at build time.
@@ -60,7 +55,6 @@ for (const s of seasons)
     const won = seasonAwards(s.key, t.id).map((a) => ({ ...a, events: a.events.map((e) => e.name) }));
     if (won.length) teamAwards[`${s.key}|${t.id}`] = won;
   }
-const awardCountFor = (season: string, team: string) => (teamAwards[`${season}|${team}`] ?? []).reduce((n, a) => n + a.events.length, 0);
 const kindsUsed = [...new Set(Object.values(teamAwards).flat().map((a) => a.kind))];
 const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason });
 ---
@@ -76,8 +70,7 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
 
   <div class="season-bar" data-season-bar>
     <div class="wrap season-bar__inner">
-      <p class="label season-bar__label" id="season-picker-label">Season</p>
-      <div class="season-tabs" role="group" aria-labelledby="season-picker-label">
+      <div class="season-tabs" role="group" aria-label="Season">
         {seasons.map((s, i) => (
           <a class="pick season-tab" href={`#season-${s.key}`} data-season={s.key} aria-current={i === 0 ? 'true' : undefined}>
             <span class="season-tab__year">{s.label}</span>
@@ -85,17 +78,29 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
           </a>
         ))}
       </div>
+      <form class="find" role="search" data-find>
+        <label class="sr-only-sb" for="find-name">Search every season by name</label>
+        <Icon name="search" size={18} class="find__icon" />
+        <input class="find__input" id="find-name" type="search" placeholder="Search by name" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+        <button class="find__clear" type="button" data-find-clear aria-label="Clear search" hidden><Icon name="close" size={16} /></button>
+      </form>
+      <noscript><style>.find { display: none !important; }</style></noscript>
     </div>
   </div>
+
+  <section class="season found" data-found aria-label="Search results" hidden>
+    <div class="wrap">
+      <p class="h2" role="status"><span data-found-count></span> <span class="gold" data-found-word></span></p>
+      <p class="found__none" data-found-none hidden>Nobody with that name is on our rosters, which go back to {seasons.at(-1)!.label}.</p>
+      <ul class="found__list" data-found-list></ul>
+    </div>
+  </section>
 
   {seasons.map((s, i) => (
     <section class="season" id={`season-${s.key}`} data-season-panel={s.key} aria-labelledby={`season-${s.key}-title`}>
       <div class="wrap">
         <header class="season__head">
-          <div>
-            <p class="label label--gold">{s.status}, {s.members} {s.partial ? 'people' : 'students'}</p>
-            <h2 class="h2 season__title" id={`season-${s.key}-title`}>{s.label} <span class="gold">{s.game}</span></h2>
-          </div>
+          <h2 class="h2 season__title" id={`season-${s.key}-title`}>{s.label} <span class="gold">{s.game}</span></h2>
           <nav class="jump" aria-label={`Jump to a ${s.label} team`}>
             {s.teams.map((t) => (
               <a href={`#team-${s.key}-${t.id}`}><TeamId id={t.id} /></a>
@@ -127,7 +132,6 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
 
         {s.teams.map((t) => {
           const name = teamName(s.key, t.id);
-          const count = awardCountFor(s.key, t.id);
           return (
             <article class="team" id={`team-${s.key}-${t.id}`} aria-labelledby={`team-${s.key}-${t.id}-title`}>
               <header class="team__head">
@@ -135,12 +139,7 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
                   <a href={teamPath(t.id)}><TeamId id={t.id} /></a>
                   <span class="sr-only-sb">, {s.label}</span>
                 </h3>
-                <div class="team__meta">
-                  {name && <p class="team__name">“{name}”</p>}
-                  <p class="label label--sm">
-                    {`${t.members.length} members${count > 0 ? `, ${count} ${count === 1 ? 'award' : 'awards'}` : ''}`}
-                  </p>
-                </div>
+                {name && <p class="team__name">{name}</p>}
                 {instagram.teams[t.id] && (
                   <a class="team__ig" href={instagram.teams[t.id]} target="_blank" rel="noopener noreferrer">
                     {instagramHandle(instagram.teams[t.id])}
@@ -179,7 +178,6 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
             <th role="columnheader" scope="col">Team</th>
             <th role="columnheader" scope="col">Role</th>
             <th role="columnheader" scope="col">What the team won</th>
-            <th role="columnheader" scope="col"><span class="sr-only-sb">Total</span></th>
           </tr>
         </thead>
         <tbody role="rowgroup" data-rows></tbody>
@@ -205,9 +203,11 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
   const tabs = [...document.querySelectorAll<HTMLAnchorElement>('[data-season]')].filter((a) => a.matches('.season-tab'));
   const panels = [...document.querySelectorAll<HTMLElement>('[data-season-panel]')];
   const valid = new Set(panels.map((p) => p.dataset.seasonPanel));
+  let current = '';
 
   function show(season: string, updateUrl = true) {
     if (!valid.has(season)) return;
+    current = season;
     panels.forEach((p) => (p.hidden = p.dataset.seasonPanel !== season));
     tabs.forEach((t) => (t.dataset.season === season ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
     if (updateUrl) {
@@ -221,7 +221,9 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
   tabs.forEach((t) =>
     t.addEventListener('click', (e) => {
       e.preventDefault();
-      show(t.dataset.season!);
+      current = t.dataset.season!;
+      if (input.value) clearSearch();
+      show(current);
     }),
   );
 
@@ -234,6 +236,87 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
     const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
     target?.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'start' });
   }
+
+  /* ---------- Search: everyone, every season ---------- */
+  const bar = document.querySelector<HTMLElement>('[data-season-bar]')!;
+  const form = document.querySelector<HTMLFormElement>('[data-find]')!;
+  const input = form.querySelector('input')!;
+  const clearBtn = form.querySelector<HTMLElement>('[data-find-clear]')!;
+  const found = document.querySelector<HTMLElement>('[data-found]')!;
+  const foundList = found.querySelector('[data-found-list]')!;
+
+  const plain = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  // Newest season first, so the first card on the page for a name is their latest one.
+  const cards = new Map<string, HTMLElement>();
+  document.querySelectorAll<HTMLElement>('.members [data-member]').forEach((c) => {
+    if (!cards.has(c.dataset.member!)) cards.set(c.dataset.member!, c);
+  });
+  const everyone = [...cards.keys()].map((name) => ({ name, words: plain(name).split(/\s+/) }));
+
+  /** 2 if every typed word starts a name, 1 if it's somewhere inside one, 0 for no match. */
+  function match(words: string[], typed: string[]) {
+    if (typed.every((q) => words.some((w) => w.startsWith(q)))) return 2;
+    return typed.every((q) => q.length > 2 && words.some((w) => w.includes(q))) ? 1 : 0;
+  }
+
+  /** The person's card from the roster, with their latest team and season under the name. */
+  function resultCard(name: string) {
+    const li = cards.get(name)!.closest('li')!.cloneNode(true) as HTMLElement;
+    const latest = data.people[name][0];
+    li.querySelector('.member')!.classList.remove('member--lead');
+    li.querySelector('.member__role')?.remove();
+    const note = document.createElement('span');
+    note.className = 'found__note';
+    note.textContent = `${latest.team || latest.role}, ${latest.label}`;
+    li.querySelector('.member__name')!.after(note);
+    return li;
+  }
+
+  function search() {
+    const typed = plain(input.value).split(/\s+/).filter(Boolean);
+    const on = typed.length > 0;
+    clearBtn.hidden = !input.value;
+    found.hidden = !on;
+    if (on) {
+      panels.forEach((p) => (p.hidden = true));
+      tabs.forEach((t) => t.removeAttribute('aria-current'));
+      const hits = everyone
+        .map((p) => ({ name: p.name, score: match(p.words, typed) }))
+        .filter((p) => p.score)
+        .sort((a, b) => b.score - a.score);
+      foundList.replaceChildren(...hits.map((p) => resultCard(p.name)));
+      found.querySelector('[data-found-count]')!.textContent = String(hits.length || 'No');
+      found.querySelector('[data-found-word]')!.textContent = hits.length === 1 ? 'match' : 'matches';
+      found.querySelector<HTMLElement>('[data-found-none]')!.hidden = hits.length > 0;
+    } else {
+      show(current, false);
+    }
+    // If the page was scrolled down, bring the new content up to just under the bar.
+    const top = on ? found : panels.find((p) => !p.hidden)!;
+    const gap = top.getBoundingClientRect().top - bar.getBoundingClientRect().bottom;
+    if (gap < 0) window.scrollBy({ top: gap, behavior: 'instant' as ScrollBehavior });
+  }
+  function clearSearch() {
+    input.value = '';
+    search();
+  }
+
+  input.addEventListener('input', search);
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !input.value) return;
+    e.preventDefault();
+    clearSearch();
+  });
+  clearBtn.addEventListener('click', () => {
+    clearSearch();
+    input.focus();
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const hits = foundList.querySelectorAll<HTMLElement>('[data-member]');
+    if (input.value && hits.length === 1) openMember(hits[0]);
+    else if (window.matchMedia('(pointer: coarse)').matches) input.blur(); // puts the phone keyboard away
+  });
 
   /* ---------- Member card (one delegated listener) ---------- */
   const dlg = document.getElementById('member-dialog') as HTMLDialogElement;
@@ -274,7 +357,6 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
       cell('mdl__team', ...(h.team ? [h.team.slice(0, -1), el('b', '', h.team.slice(-1))] : ['Club'])),
       cell('mdl__role', h.role),
       cell('mdl__won', chips.length ? el('ul', '', ...chips) : el('span', 'mdl__none', h.season === data.current ? 'No awards yet' : 'None')),
-      cell('mdl__total', won.length ? String(total(won)) : ''),
     );
     tr.setAttribute('role', 'row');
     return tr;
@@ -339,9 +421,65 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
     border-bottom: 1px solid var(--color-line);
   }
   .season-bar__inner { display: flex; align-items: center; gap: 1.5rem; padding-block: 0.9rem; }
-  .season-bar__label { display: none; }
-  @media (min-width: 640px) { .season-bar__label { display: block; } }
   .season-tabs { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; }
+
+  .find { position: relative; flex: 0 1 19rem; margin-left: auto; }
+  .find :global(.find__icon) { position: absolute; left: 1rem; top: 50%; translate: 0 -50%; color: var(--color-mute); pointer-events: none; }
+  .find__input {
+    width: 100%;
+    height: 56px;
+    padding: 0 3rem 0 2.75rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font: 400 1rem/1.2 var(--font-sans);
+    appearance: none;
+    transition: border-color var(--dur-fast);
+  }
+  .find__input::placeholder { color: var(--color-mute); opacity: 1; }
+  .find__input::-webkit-search-cancel-button { display: none; }
+  .find__input:hover { border-color: var(--color-gold); }
+  .find__input:focus-visible { border-color: var(--color-gold); outline: 1px solid var(--color-gold); outline-offset: 0; border-radius: 0; }
+  .find__clear {
+    position: absolute;
+    right: 0.4rem;
+    top: 50%;
+    translate: 0 -50%;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: none;
+    color: var(--color-mute);
+    cursor: pointer;
+    transition: color var(--dur-fast);
+  }
+  .find__clear:hover { color: var(--color-gold); }
+  @media (max-width: 899px) {
+    /* The search sits above the seasons and scrolls away under the header, so only the seasons stay */
+    .season-bar { --find-h: 48px; --find-gap: 0.7rem; top: calc(var(--header-h) - var(--find-h) - 0.9rem - 1px); }
+    .season-bar__inner { flex-direction: column; align-items: stretch; gap: var(--find-gap); }
+    .find { flex: none; order: -1; margin: 0; }
+    .find__input { height: var(--find-h); }
+  }
+
+  .found { min-height: 70vh; }
+  .found__none { margin-top: 1rem; color: var(--color-mute); }
+  .found__list {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+    border-left: 1px solid var(--color-line);
+  }
+  .found__list:not(:empty) { border-top: 1px solid var(--color-line); }
+  .found__list :global(li) { display: flex; border-right: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
+  .found__list :global(.member__name) { grid-row: auto; align-self: end; }
+  .found__list :global(.found__note) { font-size: var(--text-note); line-height: 1.35; color: var(--color-mute); align-self: start; }
+  @media (max-width: 639px) { .found__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .season-tab {
     display: flex;
     flex-direction: column;
@@ -405,7 +543,6 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
   .team__id a { display: block; transition: opacity var(--dur-fast); }
   .team__id a:hover { opacity: 0.8; }
   .team__id :global(.team-id) { font-size: var(--num-lg); display: block; }
-  .team__meta { padding-bottom: 0.2rem; display: grid; gap: 0.45rem; }
   .team__ig {
     font: 500 var(--text-note)/1.4 var(--font-sans);
     margin-left: auto;
@@ -514,7 +651,6 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
   .mdl :global(.mdl__chip--gold) { padding-left: 0.65rem; background: rgb(255 188 0 / 0.12); border-color: rgb(255 188 0 / 0.45); color: var(--color-gold); }
   .mdl :global(.mdl__icon) { flex: none; color: var(--color-gold); }
   .mdl :global(.mdl__none) { font-size: var(--text-small); color: var(--color-dim); }
-  .mdl :global(td.mdl__total) { font: italic 700 2.75rem/0.8 var(--font-display); letter-spacing: var(--track-display); padding-right: 0; text-align: right; color: rgb(255 188 0 / 0.32); font-variant-numeric: tabular-nums; }
 
   /* Phones: each season becomes its own block */
   @media (max-width: 719px) {
@@ -539,6 +675,5 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
     .mdl :global(.mdl__team) { font-size: 1.25rem; grid-area: team; }
     .mdl :global(.mdl__role) { grid-area: role; color: var(--color-mute); }
     .mdl :global(.mdl__won) { grid-area: won; width: auto; }
-    .mdl :global(td.mdl__total) { font-size: 2.4rem; grid-area: total; align-self: center; }
   }
 </style>

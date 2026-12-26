@@ -73,7 +73,7 @@ export const teamPhotos: Record<string, Photo> = {
     caption: '750W, Feb 2026',
     position: '50% 40%',
     share: 'center',
-    source: 'https://www.instagram.com/750wolves/p/DVEJvzPEfe7/',
+    source: 'https://750w.github.io/',
   },
 };
 
@@ -89,7 +89,6 @@ export const girlPowered = {
       alt: 'Middle school students working on designs at tables in a school library during a Girl Powered workshop, with slides projected at the front of the room.',
     },
   ] as [{ src: ImageMetadata; alt: string }, { src: ImageMetadata; alt: string }],
-  caption: 'Girl Powered workshops at South Brunswick middle schools',
 };
 
 export const photos = {
@@ -194,7 +193,7 @@ export const tournamentPhotos = {
  * and `light` brightens dark ones (1 = no change).
  */
 export const heroPhotos: (Photo & { team: string; zoom?: number; light?: number })[] = [
-  { team: '750S', ...tournamentPhotos.team750S2026, position: '50% 62%', light: 1.35 },
+  { team: '750S', ...tournamentPhotos.team750S2026, position: '50% 40%', light: 1.35 },
   {
     team: '750B',
     src: states750B,
@@ -203,9 +202,9 @@ export const heroPhotos: (Photo & { team: string; zoom?: number; light?: number 
     position: '50% 14%',
   },
   { team: '750C', ...tournamentPhotos.team750C2026, position: '50% 60%', light: 1.3 },
-  { team: '750R', ...teamPhotos['750R'], caption: '750R at a tournament, Jan 2025', position: '44% 72%', zoom: 1.4, light: 1.15 },
+  { team: '750R', ...teamPhotos['750R'], caption: '750R at a tournament, Jan 2025', position: '44% 58%', zoom: 1.4, light: 1.15 },
   { team: '750E', ...teamPhotos['750E'], position: '50% 0%', light: 1.75 },
-  { team: '750W', ...teamPhotos['750W'], caption: '750W with the Amaze Award, Feb 2026', position: '50% 85%' },
+  { team: '750W', ...teamPhotos['750W'], caption: '750W with the Amaze Award, Feb 2026', position: '50% 0%' },
 ];
 
 /** Hero and results photos per hosted event, keyed by event code. */

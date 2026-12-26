@@ -82,7 +82,7 @@ const image = photo && (await shareImage(photo));
         <AwardYears team={id} class="won__years" />
         {photo && (
           <figure class="won__photo">
-            <div class="frame won__frame" data-reveal="mask">
+            <div class="frame won__frame" data-reveal="mask" style={`aspect-ratio:${Math.max(1.5, photo.src.width / photo.src.height)}`}>
               <Picture
                 src={photo.src}
                 formats={['avif', 'webp']}
@@ -169,7 +169,6 @@ const image = photo && (await shareImage(photo));
   @media (min-width: 1024px) { .won__wrap { grid-template-columns: 5fr 6fr; gap: clamp(3rem, 6vw, 6rem); align-items: start; } }
   .won__side { display: grid; gap: 2rem; }
   .won__photo { margin: 0; display: grid; gap: 0.75rem; }
-  .won__frame { aspect-ratio: 3 / 2; }
   .won__frame :global(picture) { display: block; height: 100%; }
   .wins { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line-strong); }
   .win { display: grid; gap: 0.9rem 2rem; padding: 1.4rem 0; border-bottom: 1px solid var(--color-line); }

@@ -1,0 +1,91 @@
+---
+// The logo as separate plates, so it can come apart like an exploded CAD view
+// and lock back together when you point at it, ending with 7, 5, 0.
+// Same shapes as src/assets/brand/logo.svg. If the logo changes, change both.
+
+interface Props { height: number }
+const { height } = Astro.props;
+
+const gold = '#FFBC00';
+const goldShade = '#F2AE00';
+const white = '#F3EFE6';
+const whiteShade = '#E6E0D3';
+
+// x, y: how far the plate moves out, in logo units (the logo is 1544 tall). r: degrees.
+// step: the order it locks back in. Plates without one stay put and hold the logo together.
+type Plate = { fills: [string, string][]; x?: number; y?: number; r?: number; step?: number };
+const plates: Plate[] = [
+  // Face plate and eyes
+  { fills: [
+    [gold, 'M0 800L-66 716L-66 610L-88 566L-280 494L-352 456L-256 428L-30 486L0 494L30 486L256 428L352 456L280 494L88 566L66 610L66 716Z'],
+    [goldShade, 'M0 494L30 486L256 428L352 456L280 494L88 566L66 610L66 716L0 800Z'],
+    [white, 'M-130 618L-204 598L-224 548L-108 596ZM108 596L224 548L204 598L130 618Z'],
+  ] },
+  // Helmet
+  { x: -35, y: -95, step: 0, fills: [[gold, 'M-54 449L-246 400L-246 290L-132 176L-54 176Z']] },
+  { x: 35, y: -95, step: 0, fills: [[goldShade, 'M54 176L132 176L246 290L246 400L54 449Z']] },
+  { y: -150, step: 1, fills: [
+    [gold, 'M0 463L-30 455L-30 126L0 40L30 126L30 455Z'],
+    [goldShade, 'M0 40L30 126L30 455L0 463Z'],
+  ] },
+  // Horns
+  { x: -120, y: -55, r: -9, step: 2, fills: [[gold, 'M-272 404L-430 404L-564 270L-604 84L-536 -136L-474 92L-424 200L-338 286L-272 286Z']] },
+  { x: 120, y: -55, r: 9, step: 2, fills: [[goldShade, 'M272 286L338 286L424 200L474 92L536 -136L604 84L564 270L430 404L272 404Z']] },
+  // Cheeks
+  { x: -110, step: 3, fills: [[gold, 'M-220 624L-92 646L-92 712L-168 744L-300 740L-308 574L-280 526Z']] },
+  { x: 110, step: 3, fills: [[goldShade, 'M280 526L308 574L300 740L168 744L92 712L92 646L220 624Z']] },
+  // Mustache
+  { x: -95, y: 40, step: 4, fills: [[gold, 'M-392 762L-166 776L-88 752L-14 854Z']] },
+  { x: 95, y: 40, step: 4, fills: [[goldShade, 'M14 854L88 752L166 776L392 762Z']] },
+  // Beard: 7, 5, 0
+  { x: -100, y: 110, step: 5, fills: [[white, 'M-372 795.6L-140 851.98L-140 966.37L-180 1252.19L-270.2 1174.12L-233.48 913.65L-372 879.99Z']] },
+  { y: 150, step: 6, fills: [
+    [white, 'M-112 858.78L0 886L112 858.78L112 943.17L0 970.39L-30 963.1L-30 1048.71L0 1056L82 1036.07L112 1060.78L112 1311.05L0 1408L-112 1311.05L-112 1215.05L-30 1215.05L-30 1273.58L0 1299.55L30 1273.58L30 1133.1L0 1140.39L-112 1113.17Z'],
+    [whiteShade, 'M0 886L112 858.78L112 943.17L0 970.39ZM0 1056L82 1036.07L112 1060.78L112 1311.05L0 1408L0 1299.55L30 1273.58L30 1133.1L0 1140.39Z'],
+  ] },
+  { x: 100, y: 110, step: 7, fills: [[whiteShade, 'M140 897.98L186 840.8L332 805.32L372 835.6L372 1086L256 1186.41L140 1147.91ZM222 1064.92L252 1081.42L290 1048.53L290 915.92L274 903.8L238 912.55L222 932.44Z']] },
+];
+---
+<svg class="logo" viewBox="-604 -136 1208 1544" width={Math.round((height * 1208) / 1544)} height={height} aria-hidden="true" focusable="false" data-logo>
+  {plates.map(({ fills, x = 0, y = 0, r = 0, step }) => (
+    <g class:list={[step !== undefined && 'plate']} style={step === undefined ? undefined : `--x:${x}px;--y:${y}px;--r:${r}deg;--step:${step}`}>
+      {fills.map(([fill, d]) => <path fill={fill} d={d} />)}
+    </g>
+  ))}
+</svg>
+
+<script>
+  // Plays once per hover and always finishes, so it never jumps if you move away early.
+  document.querySelectorAll<SVGElement>('[data-logo]').forEach((logo) => {
+    const link = logo.closest('a');
+    const build = () => {
+      if (logo.classList.contains('is-building')) return;
+      logo.classList.add('is-building');
+      const parts = logo.getAnimations({ subtree: true }).map((a) => a.finished);
+      Promise.allSettled(parts).then(() => logo.classList.remove('is-building'));
+    };
+    link?.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') build(); });
+    link?.addEventListener('focus', () => { if (link.matches(':focus-visible')) build(); });
+  });
+</script>
+
+<style>
+  .logo { display: block; flex: none; overflow: visible; }
+  .plate { transform-box: fill-box; transform-origin: 50% 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .logo.is-building .plate {
+      animation:
+        logo-apart 200ms var(--ease-out-expo) both,
+        logo-lock 240ms calc(220ms + var(--step) * 45ms) forwards;
+    }
+  }
+  @keyframes logo-apart {
+    to { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+  }
+  /* Speeds up on the way in, goes a hair too far, then sits flush */
+  @keyframes logo-lock {
+    from { transform: translate(var(--x), var(--y)) rotate(var(--r)); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
+    62% { transform: translate(calc(var(--x) * -0.12), calc(var(--y) * -0.12)); animation-timing-function: ease-out; }
+    to { transform: none; }
+  }
+</style>

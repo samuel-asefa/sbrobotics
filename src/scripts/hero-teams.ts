@@ -8,8 +8,6 @@ const hero = document.querySelector<HTMLElement>('[data-hero]');
 if (hero) {
   const slides = [...hero.querySelectorAll<HTMLElement>('[data-hero-slide]')];
   const tabs = [...hero.querySelectorAll<HTMLButtonElement>('[data-hero-tab]')];
-  const captions = [...hero.querySelectorAll<HTMLElement>('[data-hero-caption]')];
-  const letter = hero.querySelector<HTMLElement>('[data-hero-letter]');
   const toggle = hero.querySelector<HTMLButtonElement>('[data-hero-toggle]');
   let current = 0;
   let request = 0;
@@ -27,10 +25,7 @@ if (hero) {
       s.classList.toggle('is-active', i === next);
       s.setAttribute('aria-hidden', String(i !== next));
     });
-    captions.forEach((c, i) => c.classList.toggle('is-active', i === next));
-    captions.forEach((c, i) => c.setAttribute('aria-hidden', String(i !== next)));
     tabs.forEach((t, i) => t.setAttribute('aria-pressed', String(i === next)));
-    if (letter) letter.textContent = tabs[next].dataset.heroTab ?? '';
   };
 
   const setPaused = (paused: boolean) => {

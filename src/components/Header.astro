@@ -1,9 +1,7 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../assets/brand/sb-robotics-logo.png';
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 import { nav, contactNav, site, mailto } from '../data/site';
-import { pad2 } from '../lib/data';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/') || (href === '/roster' && path.startsWith('/teams/')));
@@ -12,10 +10,9 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
 <header class="site-header" data-header>
   <div class="wrap bar">
     <a class="brand" href="/" aria-label={`${site.name}, home`}>
-      <Image src={logo} alt="" width={52} height={52} densities={[1, 2]} loading="eager" class="brand__logo" />
+      <Logo height={56} />
       <span class="brand__text" aria-hidden="true">
         <span class="brand__name">SB Robotics</span>
-        <span class="brand__sub">South Brunswick HS</span>
       </span>
     </a>
 
@@ -45,7 +42,7 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
   <div class="menu__inner">
     <div class="menu__top wrap">
       <a class="brand" href="/" aria-label={`${site.name}, home`}>
-        <Image src={logo} alt="" width={52} height={52} densities={[1, 2]} class="brand__logo" />
+        <Logo height={56} />
       </a>
       <button class="menu-close" type="button" data-menu-close aria-label="Close menu">
         <Icon name="close" size={22} />
@@ -56,7 +53,6 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
         {mobileItems.map((item, i) => (
           <li style={`--i:${i}`}>
             <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
-              <span class="menu__num">{pad2(i + 1)}</span>
               <span class="menu__label">{item.label}</span>
               <Icon name="arrow-right" size={22} class="menu__arrow" />
             </a>
@@ -66,7 +62,6 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
     </nav>
     <div class="menu__foot wrap">
       <a class="menu__mail" href={mailto()}>{site.email}</a>
-      <p class="label label--sm">{site.school}, {site.address.city}, {site.address.state}</p>
     </div>
   </div>
 </dialog>
@@ -143,25 +138,11 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
     min-height: 44px;
     margin-right: auto;
   }
-  .brand :global(.brand__logo) {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    flex: none;
-    transition: transform 600ms var(--ease-out-expo);
-  }
-  .brand:hover :global(.brand__logo) { transform: rotate(-8deg); }
   .brand__text { display: flex; flex-direction: column; line-height: 1; gap: 0.3rem; }
   .brand__name {
     font: italic 700 1.125rem/1 var(--font-display);
     letter-spacing: -0.01em;
     text-transform: uppercase;
-  }
-  .brand__sub {
-    font: 500 0.625rem/1 var(--font-display);
-    letter-spacing: var(--track-label);
-    text-transform: uppercase;
-    color: var(--color-mute);
   }
 
   .nav { display: none; }
@@ -223,7 +204,6 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
     .menu-btn { display: none; }
   }
   @media (max-width: 380px) {
-    .brand__sub { display: none; }
     .menu-btn__label { display: none; }
   }
 
@@ -292,7 +272,6 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
     padding: 0.7rem 0;
     min-height: 52px;
   }
-  .menu__num { font: var(--type-label); letter-spacing: 0.1em; color: var(--color-dim); width: 2.2rem; }
   .menu__label {
     font: italic 700 clamp(1.9rem, 8.4vw, 3.25rem)/1 var(--font-display);
     letter-spacing: var(--track-display);
@@ -303,7 +282,6 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
   .menu__nav a:hover .menu__label, .menu__nav a:focus-visible .menu__label { color: var(--color-gold); transform: translateX(6px); }
   .menu__nav a:hover :global(.menu__arrow), .menu__nav a:focus-visible :global(.menu__arrow) { opacity: 1; transform: none; }
   .menu__nav a[aria-current="page"] .menu__label { color: var(--color-gold); }
-  .menu__nav a[aria-current="page"] .menu__num { color: var(--color-gold); }
 
   .menu__foot { padding-block: 1.25rem 2rem; display: grid; gap: 0.5rem; border-top: 1px solid var(--color-line); }
   .menu__mail { font: var(--type-h4); letter-spacing: var(--track-heading); min-height: 44px; display: inline-flex; align-items: center; }

@@ -4,8 +4,8 @@
 // an alumni win never looks like this year's team earned it.
 import { awardsBySeason, mostInOneSeason, seasonLabel } from '../lib/data';
 
-interface Props { team: string; compact?: boolean; class?: string }
-const { team, compact = false, class: cls } = Astro.props;
+interface Props { team: string; class?: string }
+const { team, class: cls } = Astro.props;
 
 const seasons = awardsBySeason(team).map((s) => {
   const names = [...new Set(s.won.map((a) => a.award))].map((n) => {
@@ -16,10 +16,10 @@ const seasons = awardsBySeason(team).map((s) => {
 });
 const summary = seasons.filter((s) => s.count).map((s) => `${seasonLabel(s.season)}, ${s.count}`).join('; ');
 ---
-<div class:list={['ay', compact && 'ay--sm', cls]} role="img" aria-label={`${team} awards by season: ${summary}`}>
+<div class:list={['ay', cls]} role="img" aria-label={`${team} awards by season: ${summary}`}>
   {seasons.map((s) => (
     <span class:list={['ay__slot', s.count > 0 && 'has', s.current && 'now']} style={`--v:${s.count / mostInOneSeason}`} title={s.tip}>
-      {!compact && <span class="ay__n">{s.count || ''}</span>}
+      <span class="ay__n">{s.count || ''}</span>
       <span class="ay__bar"></span>
       <span class="ay__y">{s.short}</span>
     </span>
@@ -35,10 +35,4 @@ const summary = seasons.filter((s) => s.count).map((s) => `${seasonLabel(s.seaso
   .has.now .ay__bar { background: var(--color-gold); }
   .ay__y { font: 500 0.625rem/1 var(--font-display); margin-top: 5px; color: var(--color-dim); }
   .has .ay__y { color: var(--color-mute); }
-  .ay--sm { --plot: 30px; }
-  .ay--sm .ay__slot { min-height: calc(var(--plot) + 15px); align-content: end; }
-  /* Small version: only the first and last year are written out */
-  .ay--sm .ay__slot:first-child .ay__y { justify-self: start; }
-  .ay--sm .ay__slot:last-child .ay__y { justify-self: end; }
-  .ay--sm .ay__slot:not(:first-child, :last-child) .ay__y { visibility: hidden; }
 </style>

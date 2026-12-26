@@ -97,7 +97,6 @@ const questions = [
             <a href={teamPath(t.id)}>
               <TeamId id={t.id} />
               <span class="org__team">{teamName(season, t.id)}</span>
-              <span class="label label--sm">{t.members.length} members</span>
             </a>
           </li>
         ))}
@@ -119,12 +118,7 @@ const questions = [
   <!-- History -->
   <section class="section history" id="history" aria-labelledby="history-title">
     <div class="wrap">
-      <div class="split">
-        <SectionHead id="history-title" title={`States <span class="gold">and Worlds</span>`} />
-        <p class="mute" data-reveal style="--d:1">
-          The years one of our teams won something at states or made Worlds.
-        </p>
-      </div>
+      <SectionHead id="history-title" title={`States <span class="gold">and Worlds</span>`} />
       <div class="ms ms--head" aria-hidden="true">
         <span class="label label--sm">Year</span><span class="label label--sm">States</span><span class="label label--sm label--gold">Worlds</span>
       </div>
@@ -141,8 +135,8 @@ const questions = [
               </ul>
               {m.state && (
                 <a class="ms__src" href={eventUrl(m.state)} target="_blank" rel="noopener noreferrer">
-                  Event page <Icon name="arrow-up-right" size={13} />
-                  <span class="sr-only-sb">for the {m.year} state championship (opens in a new tab)</span>
+                  <Icon name="arrow-up-right" size={16} />
+                  <span class="sr-only-sb">Event page for the {m.year} state championship (opens in a new tab)</span>
                 </a>
               )}
             </div>
@@ -155,8 +149,8 @@ const questions = [
                 </div>
                 {(m.worlds.event || m.press) && (
                   <a class="ms__src" href={m.worlds.event ? eventUrl(m.worlds.event) : m.press!.href} target="_blank" rel="noopener noreferrer">
-                    {m.worlds.event ? 'Event page' : m.press!.label.split(',')[0]} <Icon name="arrow-up-right" size={13} />
-                    <span class="sr-only-sb">{m.worlds.event && `for the ${m.year} World Championship `}(opens in a new tab)</span>
+                    <Icon name="arrow-up-right" size={16} />
+                    <span class="sr-only-sb">{m.worlds.event ? `Event page for the ${m.year} World Championship` : m.press!.label} (opens in a new tab)</span>
                   </a>
                 )}
               </div>
@@ -250,7 +244,7 @@ const questions = [
   .ms :global(.team-id) { font-size: var(--num-sm); line-height: 1; }
   .ms__worlds :global(.team-id) { margin-right: 0.55rem; }
   .ms__note { font-size: var(--text-small); line-height: 1.4; color: var(--color-mute); }
-  .ms__src { font-size: var(--text-note); display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; margin-block: -0.55rem; color: var(--color-dim); white-space: nowrap; }
+  .ms__src { display: grid; place-items: center; width: 44px; height: 44px; margin: -0.65rem 0; color: var(--color-dim); }
   .ms__src:hover, .ms__src:focus-visible { color: var(--color-gold); }
 
   .join { border-top: 1px solid var(--color-line); }

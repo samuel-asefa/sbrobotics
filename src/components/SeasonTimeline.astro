@@ -1,10 +1,11 @@
 ---
 // A season told event by event. Horizontal, natively scrollable track on
 // wide screens (with buttons + progress); a vertical list on phones.
+// The `head` slot is the section heading, on the same row as the buttons.
 import AwardIcon from './AwardIcon.astro';
 import TeamId from './TeamId.astro';
 import Icon from './Icon.astro';
-import { allEvents, awardKind, formatRange, pad2, seasonLabel, seasonGame, seasonMeta } from '../lib/data';
+import { allEvents, awardKind, formatRange, seasonLabel, seasonGame, seasonMeta } from '../lib/data';
 import { eventUrl } from '../data/site';
 
 interface Props { season: string; id?: string }
@@ -16,14 +17,13 @@ type Stop = {
   name: string;
   location: string;
   url: string;
-  hosted?: boolean;
   awards: { award: string; team: string }[];
   milestone?: { teams: string[]; summary: string };
 };
 
 const events: Stop[] = allEvents()
   .filter((e) => e.season === season)
-  .map((e) => ({ date: e.date, dateLabel: formatRange(e.date, e.endDate), name: e.name, location: e.location, url: e.url, hosted: e.hosted, awards: e.awards }));
+  .map((e) => ({ date: e.date, dateLabel: formatRange(e.date, e.endDate), name: e.name, location: e.location, url: e.url, awards: e.awards }));
 const milestones: Stop[] = (seasonMeta(season)?.milestones ?? []).map((m) => ({
   date: m.date,
   dateLabel: formatRange(m.date, m.endDate),
@@ -37,8 +37,8 @@ const stops = [...events, ...milestones].sort((a, b) => a.date.localeCompare(b.d
 const label = `${seasonLabel(season)} ${seasonGame(season)}`;
 ---
 <div class="tl" data-timeline id={id}>
-  <div class="tl__controls" data-reveal="fade">
-    <p class="label"><span class="gold" data-tl-current>01</span> / {pad2(stops.length)}</p>
+  <div class="tl__controls">
+    <slot name="head" />
     <div class="tl__btns">
       <button type="button" class="tl__btn" data-tl-prev aria-label="Previous event" aria-controls={`${id}-track`}>
         <Icon name="arrow-left" size={20} />
@@ -60,7 +60,6 @@ const label = `${seasonLabel(season)} ${seasonGame(season)}`;
             </header>
             <h3 class="tl__name">{s.name}</h3>
             <p class="tl__loc">{s.location}</p>
-            {s.hosted && <p class="chip chip--gold tl__hosted">Home comp</p>}
 
             {s.awards.length > 0 && (
               <ul class="tl__awards" aria-label="SB Robotics awards at this event">
@@ -100,7 +99,6 @@ const label = `${seasonLabel(season)} ${seasonGame(season)}`;
     const prev = root.querySelector<HTMLButtonElement>('[data-tl-prev]');
     const next = root.querySelector<HTMLButtonElement>('[data-tl-next]');
     const bar = root.querySelector<HTMLElement>('[data-tl-progress]');
-    const current = root.querySelector<HTMLElement>('[data-tl-current]');
     if (!vp) return;
     const stops = [...vp.querySelectorAll<HTMLElement>('.tl__stop')];
 
@@ -136,10 +134,6 @@ const label = `${seasonLabel(season)} ${seasonGame(season)}`;
       if (bar) bar.style.transform = `scaleX(${Math.max(0.04, horizontal ? p : 1)})`;
       if (prev) prev.disabled = !horizontal || vp.scrollLeft <= 2;
       if (next) next.disabled = !horizontal || vp.scrollLeft >= max - 2;
-      if (current && horizontal) {
-        const idx = vp.scrollLeft >= max - 2 ? stops.length - 1 : indexAt(vp.scrollLeft);
-        current.textContent = String(idx + 1).padStart(2, '0');
-      }
     };
     const onScroll = () => {
       window.clearTimeout(settle);
@@ -159,14 +153,14 @@ const label = `${seasonLabel(season)} ${seasonGame(season)}`;
   .tl { position: relative; }
 
   .tl__controls {
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--space-head);
   }
-  .tl.is-scrollable .tl__controls { display: flex; }
-  .tl__btns { display: flex; gap: 0.5rem; }
+  .tl__btns { display: none; gap: 0.5rem; }
+  .tl.is-scrollable .tl__btns { display: flex; }
   .tl__btn {
     width: 52px;
     height: 52px;
@@ -226,7 +220,6 @@ const label = `${seasonLabel(season)} ${seasonGame(season)}`;
     margin-top: 0.5rem;
   }
   .tl__loc { font-size: var(--text-note); line-height: 1.4; color: var(--color-dim); }
-  .tl__hosted { align-self: flex-start; margin-top: 0.25rem; }
 
   .tl__awards { list-style: none; margin: 0.6rem 0 0; padding: 0; border-top: 1px solid var(--color-line); }
   .tl__awards li {

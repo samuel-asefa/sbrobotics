@@ -1,15 +1,14 @@
 ---
-// A large number with a label and an honest scope line.
+// A large number with a label under it.
 // The real value is in the HTML; motion.ts only animates up to it.
 interface Props {
   value: number;
   label: string;
-  scope: string;
   pad?: number;
   suffix?: string;
   d?: number;
 }
-const { value, label, scope, pad = 0, suffix = '', d = 0 } = Astro.props;
+const { value, label, pad = 0, suffix = '', d = 0 } = Astro.props;
 const shown = String(value).padStart(pad, '0');
 ---
 <div class="stat" data-reveal style={`--d:${d}`}>
@@ -18,7 +17,6 @@ const shown = String(value).padStart(pad, '0');
     <span aria-hidden="true"><span data-count={value} data-pad={pad || undefined}>{shown}</span>{suffix && <span class="stat__suffix">{suffix}</span>}</span>
   </p>
   <p class="stat__label">{label}</p>
-  <p class="stat__scope">{scope}</p>
 </div>
 
 <style>
@@ -48,5 +46,4 @@ const shown = String(value).padStart(pad, '0');
     letter-spacing: var(--track-heading);
     margin-top: 0.9rem;
   }
-  .stat__scope { margin-top: 0.35rem; font-size: var(--text-note); line-height: 1.45; color: var(--color-dim); max-width: 28ch; }
 </style>

@@ -126,6 +126,44 @@ const roleRank = (role: string) => {
 export const isClubRole = (role: string) => /President|Workshop Lead|VLA Representative/i.test(role);
 export const isCaptainRole = (role: string) => role === 'Captain' || role === 'Co-Captain';
 
+/** Every season each person is on a team, oldest first. */
+const seasonsOnTeam = new Map<string, number[]>();
+for (const season of [...rosterSeasons].reverse())
+  for (const group of Object.values(roster[season])) {
+    if (!group || Array.isArray(group)) continue;
+    for (const m of Object.values(group).flatMap((t) => t.members)) {
+      const mine = seasonsOnTeam.get(m.name) ?? [];
+      if (!mine.includes(Number(season))) seasonsOnTeam.set(m.name, [...mine, Number(season)]);
+    }
+  }
+const firstRoster = Number(rosterSeasons.at(-1));
+/** People who joined after the rest of their grade, and by how many years, so they're listed with their grade. */
+const joinedLater: Record<string, number> = { 'Ram Viswanathan': 1 };
+
+/**
+ * How many years someone had been on the team in a season, counting that season.
+ * People in our oldest roster may have joined before it, so theirs is counted
+ * back from their last season, which is senior year (year four).
+ */
+function yearsOnTeam(name: string, season: string): number {
+  const mine = seasonsOnTeam.get(name)!;
+  if (mine[0] === firstRoster) return 4 - (mine.at(-1)! - Number(season));
+  return mine.filter((s) => s <= Number(season)).length + (joinedLater[name] ?? 0);
+}
+
+const lastName = (name: string) => name.trim().split(/\s+/).at(-1)!;
+
+/** Leaders first, by role. Then everyone else by years on the team (most first), then last name. */
+const sortMembers = (season: string) => (a: Member, b: Member) => {
+  const byRole = roleRank(a.role) - roleRank(b.role);
+  if (byRole || a.role !== 'Member') return byRole;
+  return (
+    yearsOnTeam(b.name, season) - yearsOnTeam(a.name, season) ||
+    lastName(a.name).localeCompare(lastName(b.name)) ||
+    a.name.localeCompare(b.name)
+  );
+};
+
 export type Team = {
   id: string;
   letter: string;
@@ -140,7 +178,7 @@ export function teamsForSeason(season: string): Team[] {
   for (const [division, group] of Object.entries(divisions)) {
     if (division === 'leadership' || !group || Array.isArray(group)) continue;
     for (const [id, data] of Object.entries(group)) {
-      const members = [...data.members].sort((a, b) => roleRank(a.role) - roleRank(b.role));
+      const members = [...data.members].sort(sortMembers(season));
       teams.push({
         id,
         letter: id.replace(/^\d+/, ''),

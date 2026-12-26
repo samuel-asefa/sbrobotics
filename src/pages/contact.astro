@@ -50,7 +50,7 @@ const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURICompo
             <a class="reason" href={mailto(r.subject)}>
               <span class="reason__who">{r.who}</span>
               <span class="reason__text">{r.text}</span>
-              <span class="reason__go label label--sm">Email us <Icon name="arrow-right" size={14} /></span>
+              <Icon name="arrow-right" size={20} class="reason__go" />
             </a>
           </li>
         ))}
@@ -144,7 +144,8 @@ const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURICompo
   .reason__who { font: var(--type-h3); letter-spacing: var(--track-heading); transition: color var(--dur-fast); }
   .reason:hover .reason__who, .reason:focus-visible .reason__who { color: var(--color-gold); }
   .reason__text { color: var(--color-mute); }
-  .reason__go { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; color: var(--color-paper); }
+  .reason :global(.reason__go) { margin-top: auto; color: var(--color-gold); transition: transform var(--dur) var(--ease-out-expo); }
+  .reason:hover :global(.reason__go), .reason:focus-visible :global(.reason__go) { transform: translateX(6px); }
 
   .visit { border-top: 1px solid var(--color-line); }
   .visit__grid { display: grid; gap: 1.25rem 4rem; align-items: start; }
