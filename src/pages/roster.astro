@@ -1,15 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
+import AwardIcon from '../components/AwardIcon.astro';
 import TeamId from '../components/TeamId.astro';
 import Icon from '../components/Icon.astro';
 import ClosingCTA from '../components/ClosingCTA.astro';
 import { instagram, instagramHandle } from '../data/site';
 import {
+  AWARD_KINDS,
   allAwards,
   initials,
   isPartialRoster,
-  latestRosterSeason,
   memberCount,
   memberHistory,
   officers,
@@ -21,6 +22,7 @@ import {
   teamName,
   seasonLeadership,
   teamsForSeason,
+  wentToWorlds,
 } from '../lib/data';
 
 // The school year the site is built in: Jun 2026 – May 2027 is season "2027".
@@ -36,33 +38,39 @@ const seasons = rosterSeasons.map((s) => ({
   officers: officers(s),
   partial: isPartialRoster(s),
   note: rosterNote(s),
-  status: s === currentSeason && !isPartialRoster(s) ? 'Current season' : isPartialRoster(s) ? 'Partial roster' : s === latestRosterSeason ? 'Most recent roster' : 'Archived roster',
+  status: s === currentSeason ? 'This season' : isPartialRoster(s) ? 'Leadership only' : 'Past season',
 }));
 
-// Data for the member dialog, computed at build time.
+// Data for the member card, computed at build time.
 const awards = allAwards();
-const people: Record<string, { season: string; label: string; team: string; role: string }[]> = {};
+type Season = { season: string; label: string; game: string; team: string; role: string; worlds: boolean };
+const people: Record<string, Season[]> = {};
 const names = seasons.flatMap((s) => [...s.teams.flatMap((t) => t.members), ...seasonLeadership(s.key)].map((m) => m.name));
 for (const name of names) {
-  people[name] ??= memberHistory(name).map((h) => ({ ...h, label: seasonLabel(h.season) }));
+  people[name] ??= memberHistory(name).map((h) => ({
+    ...h,
+    label: seasonLabel(h.season),
+    game: seasonGame(h.season),
+    worlds: wentToWorlds(h.season, h.team),
+  }));
 }
-const teamAwards: Record<string, { award: string; event: string; date: string }[]> = {};
-for (const a of awards) {
-  (teamAwards[`${a.season}|${a.team}`] ??= []).push({ award: a.award, event: a.eventName, date: a.date });
+// Team awards per "season|team", in trophy-case order, with repeat wins grouped.
+const kindOrder = AWARD_KINDS.map((k) => k.kind);
+const teamAwards: Record<string, { award: string; kind: string; events: string[] }[]> = {};
+for (const a of [...awards].sort((x, y) => kindOrder.indexOf(x.kind) - kindOrder.indexOf(y.kind))) {
+  const list = (teamAwards[`${a.season}|${a.team}`] ??= []);
+  const same = list.find((x) => x.award === a.award);
+  if (same) same.events.push(a.eventName);
+  else list.push({ award: a.award, kind: a.kind, events: [a.eventName] });
 }
-const awardCountFor = (season: string, team: string) => teamAwards[`${season}|${team}`]?.length ?? 0;
-const dialogData = JSON.stringify({ people, teamAwards });
+const awardCountFor = (season: string, team: string) => (teamAwards[`${season}|${team}`] ?? []).reduce((n, a) => n + a.events.length, 0);
+const kindsUsed = [...new Set(Object.values(teamAwards).flat().map((a) => a.kind))];
+const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason });
 ---
-<Layout title="Roster" description="South Brunswick Robotics team rosters by season: every member of 750B, 750C, 750E, 750R, 750S, and 750W, with roles and team awards.">
+<Layout title="Roster" description="Everyone on 750S, B, C, R, E, and W, this season and back to 2023–24.">
   <PageHero
-    label="Roster"
     lines={[{ text: 'The', style: 'outline' }, { text: 'Roster' }]}
-    intro={`Every member by team and season, starting with the ${seasonLabel(latestRosterSeason)} ${seasonGame(latestRosterSeason)} roster. Earlier seasons stay available as an archive. Select a name to see that person’s seasons and team awards.`}
-    meta={[
-      { k: 'Latest roster', v: seasonLabel(latestRosterSeason) },
-      { k: 'Students listed', v: String(memberCount(latestRosterSeason)) },
-      { k: 'Teams', v: String(teamsForSeason(latestRosterSeason).length) },
-    ]}
+    intro="Everyone on the team this season, plus the last few years. Tap a name to see which teams they’ve been on and what those teams won."
   />
 
   <div class="season-bar" data-season-bar>
@@ -70,7 +78,7 @@ const dialogData = JSON.stringify({ people, teamAwards });
       <p class="label season-bar__label" id="season-picker-label">Season</p>
       <div class="season-tabs" role="group" aria-labelledby="season-picker-label">
         {seasons.map((s, i) => (
-          <a class="season-tab" href={`#season-${s.key}`} data-season={s.key} aria-current={i === 0 ? 'true' : undefined}>
+          <a class="pick season-tab" href={`#season-${s.key}`} data-season={s.key} aria-current={i === 0 ? 'true' : undefined}>
             <span class="season-tab__year">{s.label}</span>
             <span class="season-tab__game">{s.game}</span>
           </a>
@@ -84,13 +92,14 @@ const dialogData = JSON.stringify({ people, teamAwards });
       <div class="wrap">
         <header class="season__head">
           <div>
-            <p class="label label--gold">{s.status}</p>
+            <p class="label label--gold">{s.status}, {s.members} {s.partial ? 'people' : 'students'}</p>
             <h2 class="h2 season__title" id={`season-${s.key}-title`}>{s.label} <span class="outline">{s.game}</span></h2>
           </div>
-          <dl class="season__stats">
-            <div><dt class="label label--sm">Students listed</dt><dd>{s.members}</dd></div>
-            <div><dt class="label label--sm">Teams</dt><dd>{s.teams.length}</dd></div>
-          </dl>
+          <nav class="jump" aria-label={`Jump to a ${s.label} team`}>
+            {s.teams.map((t) => (
+              <a href={`#team-${s.key}-${t.id}`}><TeamId id={t.id} /></a>
+            ))}
+          </nav>
         </header>
 
         {s.note && <p class="season__note">{s.note}</p>}
@@ -103,19 +112,13 @@ const dialogData = JSON.stringify({ people, teamAwards });
                 <li>
                   <button type="button" class="officer" data-member={o.name} aria-haspopup="dialog">
                     <strong>{o.name}</strong>
-                    <span class="label label--sm">{o.role}{o.team && `, ${o.team}`}</span>
+                    <span class="officer__role">{o.role}{o.team && `, ${o.team}`}</span>
                   </button>
                 </li>
               ))}
             </ul>
           </div>
         )}
-
-        <nav class="jump" aria-label={`Jump to a ${s.label} team`}>
-          {s.teams.map((t) => (
-            <a href={`#team-${s.key}-${t.id}`}><TeamId id={t.id} /></a>
-          ))}
-        </nav>
 
         {s.teams.map((t) => {
           const name = teamName(s.key, t.id);
@@ -130,7 +133,7 @@ const dialogData = JSON.stringify({ people, teamAwards });
                 <div class="team__meta">
                   {name && <p class="team__name">“{name}”</p>}
                   <p class="label label--sm">
-                    {`${t.members.length} ${s.partial ? 'listed' : 'members'}${count > 0 ? `, ${count} team ${count === 1 ? 'award' : 'awards'} on record in ${s.label}` : ''}`}
+                    {`${t.members.length} members${count > 0 ? `, ${count} ${count === 1 ? 'award' : 'awards'}` : ''}`}
                   </p>
                 </div>
                 {instagram.teams[t.id] && (
@@ -168,32 +171,46 @@ const dialogData = JSON.stringify({ people, teamAwards });
 
   <dialog class="mdl" id="member-dialog" aria-labelledby="mdl-name">
     <div class="mdl__panel">
-      <button class="mdl__close" type="button" data-close aria-label="Close member details">
-        <Icon name="close" size={20} />
-      </button>
-      <p class="label label--gold">Member</p>
-      <h2 class="mdl__name" id="mdl-name"></h2>
-      <section class="mdl__sec">
-        <h3 class="label">Seasons on the roster</h3>
-        <ul class="mdl__history" data-history></ul>
-      </section>
-      <section class="mdl__sec">
-        <h3 class="label">Team awards during these seasons</h3>
-        <p class="mdl__note">These awards belong to the whole team.</p>
-        <ul class="mdl__awards" data-awards></ul>
-      </section>
+      <header class="mdl__head">
+        <h2 class="mdl__name" id="mdl-name"></h2>
+        <button class="mdl__close" type="button" data-close aria-label="Close">
+          <Icon name="close" size={20} />
+        </button>
+      </header>
+      <ul class="mdl__badges" data-badges></ul>
+      <dl class="mdl__stats">
+        <div><dt class="label label--sm">Team awards</dt><dd data-n="awards"></dd></div>
+        <div><dt class="label label--sm">Seasons</dt><dd data-n="seasons"></dd></div>
+        <div><dt class="label label--sm">Worlds</dt><dd data-n="worlds"></dd></div>
+      </dl>
+      <table class="mdl__table" role="table">
+        <caption class="sr-only-sb">Seasons, teams, and team awards</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Season</th>
+            <th role="columnheader" scope="col">Team</th>
+            <th role="columnheader" scope="col">Role</th>
+            <th role="columnheader" scope="col">What the team won</th>
+            <th role="columnheader" scope="col"><span class="sr-only-sb">Total</span></th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup" data-rows></tbody>
+      </table>
     </div>
   </dialog>
+  {kindsUsed.map((k) => (
+    <template data-award-icon={k}><AwardIcon kind={k as any} size={18} class="mdl__icon" /></template>
+  ))}
 
   <ClosingCTA />
 
 <script is:inline type="application/json" id="roster-data" set:html={dialogData}></script>
 
 <script>
-  type Hist = { season: string; label: string; team: string; role: string };
-  type Aw = { award: string; event: string; date: string };
+  type Hist = { season: string; label: string; game: string; team: string; role: string; worlds: boolean };
+  type Aw = { award: string; kind: string; events: string[] };
   const raw = document.getElementById('roster-data')?.textContent ?? '{}';
-  const data = JSON.parse(raw) as { people: Record<string, Hist[]>; teamAwards: Record<string, Aw[]> };
+  const data = JSON.parse(raw) as { people: Record<string, Hist[]>; teamAwards: Record<string, Aw[]>; current: string };
 
   /* ---------- Season switching (progressive enhancement) ---------- */
   const tabs = [...document.querySelectorAll<HTMLAnchorElement>('[data-season]')].filter((a) => a.matches('.season-tab'));
@@ -229,46 +246,75 @@ const dialogData = JSON.stringify({ people, teamAwards });
     target?.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'start' });
   }
 
-  /* ---------- Member dialog (one delegated listener) ---------- */
+  /* ---------- Member card (one delegated listener) ---------- */
   const dlg = document.getElementById('member-dialog') as HTMLDialogElement;
   const nameEl = dlg.querySelector('#mdl-name')!;
-  const histEl = dlg.querySelector('[data-history]')!;
-  const awEl = dlg.querySelector('[data-awards]')!;
+  const badgesEl = dlg.querySelector<HTMLElement>('[data-badges]')!;
+  const rowsEl = dlg.querySelector('[data-rows]')!;
   let opener: HTMLElement | null = null;
 
-  const fmt = (iso: string) =>
-    new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
-  const el = (tag: string, cls: string, text: string) => {
+  const el = (tag: string, cls = '', ...kids: (string | Node)[]) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
-    n.textContent = text;
+    n.append(...kids);
     return n;
   };
+  const icon = (kind: string) =>
+    document.querySelector<HTMLTemplateElement>(`template[data-award-icon="${kind}"]`)?.content.cloneNode(true) ?? '';
+  const times = (n: number) => (n > 1 ? ` ×${n}` : '');
+  const total = (list: Aw[]) => list.reduce((n, a) => n + a.events.length, 0);
+
+  function row(h: Hist) {
+    const won = data.teamAwards[`${h.season}|${h.team}`] ?? [];
+    const cell = (cls: string, ...kids: (string | Node)[]) => {
+      const td = el('td', cls, ...kids);
+      td.setAttribute('role', 'cell');
+      return td;
+    };
+    const chips = won.map((a) => {
+      const li = el('li', 'mdl__chip', icon(a.kind), a.award.replace(/ Award$/, ''), el('b', '', times(a.events.length)));
+      li.title = a.events.join('\n');
+      return li;
+    });
+    if (h.worlds) chips.push(el('li', 'mdl__chip mdl__chip--gold', 'Worlds'));
+    const tr = el(
+      'tr',
+      '',
+      cell('mdl__season', h.label, el('span', 'mdl__game', h.game)),
+      cell('mdl__team', ...(h.team ? [h.team.slice(0, -1), el('b', '', h.team.slice(-1))] : ['Club'])),
+      cell('mdl__role', h.role),
+      cell('mdl__won', chips.length ? el('ul', '', ...chips) : el('span', 'mdl__none', h.season === data.current ? 'No awards yet' : 'None')),
+      cell('mdl__total', won.length ? String(total(won)) : ''),
+    );
+    tr.setAttribute('role', 'row');
+    return tr;
+  }
 
   function openMember(btn: HTMLElement) {
     const name = btn.dataset.member!;
     const hist = data.people[name] ?? [];
+    const won = hist.flatMap((h) => data.teamAwards[`${h.season}|${h.team}`] ?? []);
+    const seasons = new Set(hist.map((h) => h.season)).size;
+    const worlds = hist.filter((h) => h.worlds).length;
+    const excellence = total(won.filter((a) => a.kind === 'excellence'));
+    const lead = hist.find((h) => h.role !== 'Member');
+
+    const badges: [string, boolean][] = [];
+    if (lead) badges.push([lead.season === hist[0].season ? lead.role : `${lead.role} ${lead.label}`, true]);
+    if (worlds) badges.push([`Worlds qualifier${times(worlds)}`, false]);
+    if (excellence) badges.push([`Excellence Award${times(excellence)}`, false]);
+    if (seasons > 2) badges.push([`${seasons}-year vet`, false]);
+
     nameEl.textContent = name;
-    histEl.replaceChildren(
-      ...hist.map((h) => {
-        const li = document.createElement('li');
-        li.append(el('span', 'mdl__season', h.label), el('span', 'mdl__team', h.team || 'Club'), el('span', 'mdl__role', h.role));
-        return li;
-      }),
-    );
-    const rows = hist.filter((h) => h.team).flatMap((h) => (data.teamAwards[`${h.season}|${h.team}`] ?? []).map((a) => ({ ...a, team: h.team, label: h.label })));
-    rows.sort((a, b) => b.date.localeCompare(a.date));
-    awEl.replaceChildren(
-      ...(rows.length
-        ? rows.map((r) => {
-            const li = document.createElement('li');
-            li.append(el('span', 'mdl__award', r.award), el('span', 'mdl__team', r.team), el('span', 'mdl__event', `${r.event}, ${fmt(r.date)}`));
-            return li;
-          })
-        : [el('li', 'mdl__empty', 'No team awards on record for these seasons.')]),
-    );
+    badgesEl.hidden = !badges.length;
+    badgesEl.replaceChildren(...badges.map(([text, gold]) => el('li', `mdl__badge${gold ? ' mdl__badge--gold' : ''}`, text)));
+    const n = { awards: total(won), seasons, worlds };
+    dlg.querySelectorAll<HTMLElement>('[data-n]').forEach((d) => (d.textContent = String(n[d.dataset.n as keyof typeof n])));
+    rowsEl.replaceChildren(...hist.map(row));
+
     opener = btn;
     dlg.showModal();
+    dlg.scrollTop = 0;
     document.documentElement.classList.add('menu-open');
   }
 
@@ -298,7 +344,7 @@ const dialogData = JSON.stringify({ people, teamAwards });
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--color-line);
   }
-  .season-bar__inner { display: flex; align-items: center; gap: 1.5rem; padding-block: 0.75rem; }
+  .season-bar__inner { display: flex; align-items: center; gap: 1.5rem; padding-block: 0.9rem; }
   .season-bar__label { display: none; }
   @media (min-width: 640px) { .season-bar__label { display: block; } }
   .season-tabs { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; }
@@ -306,8 +352,8 @@ const dialogData = JSON.stringify({ people, teamAwards });
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: 52px;
-    padding: 0.4rem 1rem;
+    min-height: 56px;
+    padding: 0.45rem 1.25rem;
     border: 1px solid var(--color-line-strong);
     transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
     white-space: nowrap;
@@ -318,21 +364,20 @@ const dialogData = JSON.stringify({ people, teamAwards });
   .season-tab[aria-current="true"] { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
   .season-tab[aria-current="true"] .season-tab__game { color: rgb(10 10 11 / 0.7); }
 
-  .season { padding-block: clamp(3.5rem, 7vw, 6rem); scroll-margin-top: calc(var(--header-h) + 80px); }
+  .season { padding-block: clamp(2.5rem, 4.5vw, 4.25rem) var(--space-section); scroll-margin-top: 70px; }
   .season + .season { border-top: 1px solid var(--color-line); }
-  .season__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 2rem; }
+  .season__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem; }
   .season__title { margin-top: 0.75rem; max-width: none; }
-  .season__stats { display: flex; gap: 2.5rem; margin: 0; }
-  .season__stats dd { margin: 0.3rem 0 0; font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: 3.25rem; line-height: 0.85; color: var(--color-gold); }
 
-  .officers { margin-top: 2.5rem; display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: baseline; padding: 1.25rem 0; border-block: 1px solid var(--color-line); }
-  .officers ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
+  .officers { margin-top: 2rem; display: grid; gap: 0.75rem 2rem; align-items: baseline; padding: 1.5rem 0; border-block: 1px solid var(--color-line); }
+  .officers ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; }
+  @media (min-width: 560px) { .officers ul { gap: 0.9rem 2rem; grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr)); } }
+  @media (min-width: 1024px) { .officers { grid-template-columns: 7.5rem 1fr; } .officers > .label { padding-top: 0.6rem; } }
   .officer {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.45rem;
+    display: grid;
+    gap: 0.2rem;
     min-height: 44px;
-    padding: 0;
+    padding: 0.35rem 0;
     border: 0;
     background: none;
     color: inherit;
@@ -340,8 +385,9 @@ const dialogData = JSON.stringify({ people, teamAwards });
     text-align: left;
     cursor: pointer;
   }
-  .officers strong { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; text-transform: uppercase; transition: color var(--dur-fast); }
+  .officers strong { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; line-height: 1.15; text-transform: uppercase; transition: color var(--dur-fast); }
   .officer:hover strong, .officer:focus-visible strong { color: var(--color-gold); }
+  .officer__role { font-size: 0.9375rem; line-height: 1.3; color: var(--color-mute); }
   .season__note {
     margin-top: 1.5rem;
     padding: 0.9rem 1.1rem;
@@ -352,17 +398,20 @@ const dialogData = JSON.stringify({ people, teamAwards });
     max-width: 62ch;
   }
 
-  .jump { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .jump { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--color-line); font-size: 1.25rem; transition: border-color var(--dur-fast), background-color var(--dur-fast); }
+  @media (max-width: 639px) {
+    .jump { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.35rem; width: 100%; }
+    .jump a { justify-content: center; padding: 0; }
+  }
   .jump a:hover { border-color: var(--color-gold); background: var(--color-coal); }
 
-  .team { margin-top: clamp(3rem, 6vw, 4.5rem); scroll-margin-top: calc(var(--header-h) + 90px); }
-  .team__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 2rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--color-line-strong); }
-  .team__id :global(.team-id) { font-size: clamp(4.5rem, 10vw, 8rem); display: block; }
-  .team__meta { padding-bottom: 0.6rem; display: grid; gap: 0.35rem; }
+  .team { margin-top: clamp(3rem, 5.2vw, 5rem); scroll-margin-top: 100px; }
+  .team__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--color-line-strong); }
+  .team__id :global(.team-id) { font-size: clamp(3.4rem, 5.4vw, 4.75rem); display: block; }
+  .team__meta { padding-bottom: 0.2rem; display: grid; gap: 0.45rem; }
   .team__ig {
     margin-left: auto;
-    margin-bottom: 0.4rem;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -376,7 +425,12 @@ const dialogData = JSON.stringify({ people, teamAwards });
     transition: border-color var(--dur-fast), color var(--dur-fast);
   }
   .team__ig:hover, .team__ig:focus-visible { border-color: var(--color-gold); color: var(--color-gold); }
-  @media (max-width: 639px) { .team__ig { margin-left: 0; } }
+  @media (max-width: 639px) {
+    .team__head { flex-wrap: nowrap; align-items: center; gap: 0.75rem; padding-bottom: 0.9rem; }
+    .team__head .team__name { font-size: 1.3rem; }
+    .team__ig { padding: 0; border: 0; letter-spacing: 0; color: var(--color-mute); }
+    .team__ig :global(svg) { display: none; }
+  }
   .team__name { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; text-transform: uppercase; line-height: 1; }
 
   .members {
@@ -395,9 +449,11 @@ const dialogData = JSON.stringify({ people, teamAwards });
     grid-template-columns: auto 1fr;
     grid-template-rows: auto auto;
     column-gap: 1rem;
+    align-content: center;
     align-items: center;
-    padding: 1.15rem 1.15rem 1.15rem 1rem;
-    min-height: 84px;
+    row-gap: 0.3rem;
+    padding: 1.25rem 1.15rem;
+    min-height: 100px;
     background: transparent;
     border: 0;
     color: inherit;
@@ -408,71 +464,148 @@ const dialogData = JSON.stringify({ people, teamAwards });
   }
   .member:hover, .member:focus-visible { background: var(--color-coal); }
   .member:focus-visible { outline-offset: -3px; }
-  .member__num { position: absolute; top: 0.6rem; right: 0.75rem; font-family: var(--font-mono); font-size: 0.625rem; color: var(--color-dim); letter-spacing: 0.1em; }
+  .member__num { position: absolute; top: 0.8rem; right: 0.9rem; font-family: var(--font-mono); font-size: 0.625rem; color: var(--color-dim); letter-spacing: 0.1em; }
   .member__mono {
     grid-row: span 2;
-    width: 44px;
-    height: 44px;
+    width: 50px;
+    height: 50px;
     display: grid;
     place-items: center;
     border: 1px solid var(--color-line-strong);
     border-radius: 50%;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 1.1rem;
     letter-spacing: 0.04em;
     color: var(--color-mute);
     transition: border-color var(--dur-fast), color var(--dur-fast), background-color var(--dur-fast);
   }
   .member:hover .member__mono, .member:focus-visible .member__mono { border-color: var(--color-gold); color: var(--color-gold); }
-  .member--lead .member__mono { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
-  .member__name { font-weight: 500; font-size: 1.02rem; line-height: 1.25; padding-right: 1.5rem; }
+  .member--lead .member__mono, .member--lead:hover .member__mono, .member--lead:focus-visible .member__mono { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
+  .member__name { align-self: end; font-weight: 500; font-size: 1.0625rem; line-height: 1.25; padding-right: 1.25rem; }
   @media (max-width: 639px) {
-    .member { min-height: 64px; padding: 0.7rem 0.9rem 0.7rem 0.85rem; column-gap: 0.85rem; }
-    .member__mono { width: 38px; height: 38px; font-size: 0.9rem; }
-    .member__num { top: 0.5rem; }
+    /* Two names per row, without the initials */
+    .members { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .member { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0.3rem; min-height: 76px; padding: 0.9rem 0.9rem; }
+    .member__mono, .member__num { display: none; }
+    .member__name { padding-right: 0; font-size: 1rem; }
+    .member__role { letter-spacing: 0.06em; }
   }
   .member__role { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-dim); }
   .member--lead .member__role { color: var(--color-gold); }
 
-  /* Dialog */
+  /* Member card */
   .mdl {
-    width: min(560px, calc(100% - 2rem));
+    width: min(980px, calc(100% - 2rem));
     max-height: calc(100% - 2rem);
     margin: auto;
     padding: 0;
     border: 1px solid var(--color-line-strong);
+    border-top: 3px solid var(--color-gold);
     background: var(--color-coal);
     color: var(--color-paper);
+    overscroll-behavior: contain;
   }
   .mdl::backdrop { background: rgb(5 5 6 / 0.78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .mdl[open] { animation: mdl-in 420ms var(--ease-out-expo); }
   @keyframes mdl-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
-  .mdl__panel { position: relative; padding: 2rem 1.75rem 2rem; border-top: 3px solid var(--color-gold); }
+  .mdl__panel { padding: 0 clamp(1.25rem, 3.5vw, 2.5rem) clamp(1.5rem, 3.5vw, 2.5rem); }
+  .mdl__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: clamp(1.25rem, 3vw, 2rem) 0 0.9rem;
+    background: var(--color-coal);
+  }
+  .mdl__name { font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: clamp(2.3rem, 6.5vw, 4.25rem); text-transform: uppercase; line-height: 0.88; }
   .mdl__close {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
+    flex: none;
+    align-self: flex-start;
     width: 44px;
     height: 44px;
     display: grid;
     place-items: center;
     border: 1px solid var(--color-line-strong);
-    border-radius: 50%;
     background: none;
     color: var(--color-paper);
     cursor: pointer;
+    transition: border-color var(--dur-fast), color var(--dur-fast);
   }
   .mdl__close:hover { border-color: var(--color-gold); color: var(--color-gold); }
-  .mdl__name { margin-top: 0.75rem; padding-right: 3rem; font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: clamp(2.2rem, 7vw, 3.25rem); text-transform: uppercase; line-height: 0.92; }
-  .mdl__sec { margin-top: 1.75rem; }
-  .mdl__sec h3 { margin-bottom: 0.75rem; }
-  .mdl__note { font-size: 0.9rem; color: var(--color-mute); margin-bottom: 0.75rem; }
-  .mdl ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
-  .mdl :global(li) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.9rem; padding: 0.75rem 0; border-bottom: 1px solid var(--color-line); }
-  .mdl :global(.mdl__season), .mdl :global(.mdl__award) { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; text-transform: uppercase; }
-  .mdl :global(.mdl__team) { font-family: var(--font-display); font-weight: 800; font-style: italic; color: var(--color-gold); font-size: 1.2rem; }
-  .mdl :global(.mdl__role) { margin-left: auto; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-mute); }
-  .mdl :global(.mdl__event) { flex-basis: 100%; font-size: 0.875rem; color: var(--color-dim); }
-  .mdl :global(.mdl__empty) { color: var(--color-mute); }
+
+  .mdl__badges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .mdl__badges[hidden] { display: none; }
+  .mdl :global(.mdl__badge) {
+    padding: 0.4rem 0.7rem 0.35rem;
+    border: 1px solid rgb(255 188 0 / 0.45);
+    color: var(--color-gold);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .mdl :global(.mdl__badge--gold) { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
+
+  .mdl__stats {
+    margin: 1.5rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    border: 1px solid var(--color-line);
+    background: var(--color-line);
+  }
+  .mdl__stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.55rem; padding: 1rem clamp(0.8rem, 2vw, 1.4rem) 0.95rem; background: var(--color-ink); }
+  .mdl__stats dd { margin: 0; font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: clamp(2.6rem, 6vw, 3.75rem); line-height: 0.8; color: var(--color-gold); font-variant-numeric: tabular-nums; }
+  .mdl__stats dt { letter-spacing: 0.1em; }
+
+  .mdl__table { width: 100%; margin-top: 1.75rem; border-collapse: collapse; }
+  .mdl__table th { padding: 0 1.25rem 0.7rem 0; text-align: left; font-family: var(--font-mono); font-weight: 500; font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-dim); border-bottom: 1px solid var(--color-line-strong); }
+  .mdl :global(td) { padding: 1.1rem 1.25rem 1.1rem 0; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
+  .mdl :global(tr:last-child td) { border-bottom: 0; padding-bottom: 0; }
+  .mdl :global(.mdl__season) { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1; white-space: nowrap; }
+  .mdl :global(.mdl__game) { display: block; margin-top: 0.35rem; font-family: var(--font-sans); font-weight: 400; font-size: 0.875rem; color: var(--color-mute); }
+  .mdl :global(.mdl__team) { font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: 1.75rem; line-height: 1; white-space: nowrap; }
+  .mdl :global(.mdl__team b) { color: var(--color-gold); font-weight: inherit; }
+  .mdl :global(.mdl__role) { font-size: 0.975rem; line-height: 1.3; }
+  .mdl :global(.mdl__won) { width: 48%; }
+  .mdl :global(.mdl__won ul) { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .mdl :global(.mdl__chip) { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 32px; padding: 0 0.65rem 0 0.5rem; border: 1px solid var(--color-line-strong); background: var(--color-ink); font-size: 0.9rem; line-height: 1.1; white-space: nowrap; }
+  .mdl :global(.mdl__chip b) { margin-left: -0.15rem; font-weight: 500; color: var(--color-gold); }
+  .mdl :global(.mdl__chip b:empty) { display: none; }
+  .mdl :global(.mdl__chip--gold) { padding-left: 0.65rem; background: rgb(255 188 0 / 0.12); border-color: rgb(255 188 0 / 0.45); color: var(--color-gold); }
+  .mdl :global(.mdl__icon) { flex: none; color: var(--color-gold); }
+  .mdl :global(.mdl__none) { font-size: 0.95rem; color: var(--color-dim); }
+  .mdl :global(td.mdl__total) { padding-right: 0; text-align: right; font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: 3.75rem; line-height: 0.75; color: rgb(255 188 0 / 0.32); font-variant-numeric: tabular-nums; }
+
+  /* Phones: each season becomes its own block */
+  @media (max-width: 719px) {
+    .mdl { width: calc(100% - 1rem); max-height: calc(100% - 1rem); }
+    .mdl__stats dt { font-size: 0.625rem; letter-spacing: 0.02em; white-space: nowrap; }
+    .mdl__table { margin-top: 0.5rem; }
+    .mdl__table, .mdl__table tbody { display: block; }
+    .mdl__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .mdl :global(tbody tr) {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: "season season total" "team role total" "won won won";
+      align-items: baseline;
+      gap: 0.55rem 0.7rem;
+      padding: 1.15rem 0;
+      border-bottom: 1px solid var(--color-line);
+    }
+    .mdl :global(tbody tr:last-child) { border-bottom: 0; padding-bottom: 0; }
+    .mdl :global(td), .mdl :global(tr:last-child td) { padding: 0; border: 0; }
+    .mdl :global(.mdl__season) { grid-area: season; }
+    .mdl :global(.mdl__game) { display: inline; margin: 0 0 0 0.5rem; }
+    .mdl :global(.mdl__team) { grid-area: team; font-size: 1.5rem; }
+    .mdl :global(.mdl__role) { grid-area: role; color: var(--color-mute); }
+    .mdl :global(.mdl__won) { grid-area: won; width: auto; }
+    .mdl :global(td.mdl__total) { grid-area: total; align-self: center; font-size: 3.25rem; }
+  }
 </style>

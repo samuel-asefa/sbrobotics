@@ -7,6 +7,7 @@ import achievementsJson from '../data/achievements.json';
 import seasonsJson from '../data/seasons.json';
 import hostedJson from '../data/hostedEvents.json';
 import { eventUrl } from '../data/site';
+import { milestones } from '../data/milestones';
 
 export type Member = { name: string; role: string };
 // A season holds divisions of teams, plus an optional "leadership" list for
@@ -36,7 +37,6 @@ type Milestone = {
 type SeasonMeta = {
   label: string;
   game: string;
-  recordNote?: string;
   teamNames: Record<string, string>;
   milestones: Milestone[];
   /** true when only leadership (not full teams) is on record for the season */
@@ -79,7 +79,6 @@ export function seasonLabel(key: string): string {
   return `${y - 1}–${String(y).slice(2)}`;
 }
 export const seasonGame = (key: string) => seasons[key]?.game ?? '';
-export const seasonNote = (key: string) => seasons[key]?.recordNote ?? '';
 export const seasonMeta = (key: string) => seasons[key];
 export const teamName = (season: string, team: string) => seasons[season]?.teamNames?.[team] ?? '';
 
@@ -92,7 +91,8 @@ export const latestRosterSeason = rosterSeasons.find((s) => !isPartialRoster(s))
 
 /* ---------- Roster ---------- */
 
-const TEAM_ORDER = ['750B', '750C', '750E', '750R', '750S', '750W'];
+// The team letters spell SB CREW, so that's the order everywhere on the site.
+const TEAM_ORDER = ['750S', '750B', '750C', '750R', '750E', '750W'];
 const sortTeams = (a: string, b: string) => {
   const ia = TEAM_ORDER.indexOf(a);
   const ib = TEAM_ORDER.indexOf(b);
@@ -212,14 +212,19 @@ export type AwardKind =
   | 'judges'
   | 'sportsmanship'
   | 'create'
+  | 'build'
+  | 'service'
+  | 'semifinalists'
+  | 'skills2'
   | 'other';
 
 export function awardKind(name: string): AwardKind {
   const n = name.toLowerCase();
   if (n.includes('excellence')) return 'excellence';
   if (n.includes('tournament champion')) return 'champions';
+  if (n.includes('semifinalist')) return 'semifinalists';
   if (n.includes('finalist')) return 'finalists';
-  if (n.includes('skills')) return 'skills';
+  if (n.includes('skills')) return n.includes('champion') ? 'skills' : 'skills2';
   if (n.includes('design')) return 'design';
   if (n.includes('innovate')) return 'innovate';
   if (n.includes('think')) return 'think';
@@ -227,23 +232,29 @@ export function awardKind(name: string): AwardKind {
   if (n.includes('judges')) return 'judges';
   if (n.includes('sportsmanship')) return 'sportsmanship';
   if (n.includes('create')) return 'create';
+  if (n.includes('build')) return 'build';
+  if (n.includes('service')) return 'service';
   return 'other';
 }
 
-/** Display order and short labels for the trophy case. */
-export const AWARD_KINDS: { kind: AwardKind; label: string; short: string; blurb: string }[] = [
-  { kind: 'excellence', label: 'Excellence Award', short: 'Excellence', blurb: 'The top overall award at a VEX event, judged across robot, notebook, interview, and match performance.' },
-  { kind: 'champions', label: 'Tournament Champions', short: 'Champions', blurb: 'Won the elimination bracket as part of the winning alliance.' },
-  { kind: 'finalists', label: 'Tournament Finalists', short: 'Finalists', blurb: 'Reached the final match of the elimination bracket.' },
-  { kind: 'skills', label: 'Robot Skills Champion', short: 'Skills', blurb: 'Highest combined driver and autonomous skills score at the event.' },
-  { kind: 'design', label: 'Design Award', short: 'Design', blurb: 'Recognizes an organized design process documented in the engineering notebook.' },
-  { kind: 'innovate', label: 'Innovate Award', short: 'Innovate', blurb: 'Recognizes a creative, well-documented engineering solution.' },
-  { kind: 'think', label: 'Think Award', short: 'Think', blurb: 'Recognizes a strong programming effort, including autonomous routines.' },
-  { kind: 'amaze', label: 'Amaze Award', short: 'Amaze', blurb: 'Recognizes a consistently high-performing, competitive robot.' },
-  { kind: 'judges', label: 'Judges Award', short: 'Judges', blurb: 'Chosen by judges for a team that stood out.' },
-  { kind: 'sportsmanship', label: 'Sportsmanship Award', short: 'Sportsmanship', blurb: 'Recognizes enthusiasm, courtesy, and respect throughout the event.' },
-  { kind: 'create', label: 'Create Award', short: 'Create', blurb: 'Recognizes a creative engineering solution.' },
-  { kind: 'other', label: 'Other awards', short: 'Other', blurb: '' },
+/** Display order and one-line descriptions for the trophy case. */
+export const AWARD_KINDS: { kind: AwardKind; label: string; blurb: string }[] = [
+  { kind: 'excellence', label: 'Excellence Award', blurb: 'Best overall team. The top award at any VEX event.' },
+  { kind: 'champions', label: 'Tournament Champions', blurb: 'Won the whole bracket.' },
+  { kind: 'finalists', label: 'Tournament Finalists', blurb: 'Made it to the last match.' },
+  { kind: 'skills', label: 'Robot Skills Champion', blurb: 'Top driver + auton score of the day.' },
+  { kind: 'design', label: 'Design Award', blurb: 'For the notebook and the design process in it.' },
+  { kind: 'innovate', label: 'Innovate Award', blurb: 'For a design idea that stood out.' },
+  { kind: 'think', label: 'Think Award', blurb: 'Best programming at the event.' },
+  { kind: 'amaze', label: 'Amaze Award', blurb: 'A robot that scored a lot and held up all day.' },
+  { kind: 'judges', label: 'Judges Award', blurb: 'The judges’ pick for a team that stood out to them.' },
+  { kind: 'build', label: 'Build Award', blurb: 'A robot that’s really well put together.' },
+  { kind: 'create', label: 'Create Award', blurb: 'A creative way to play that year’s game.' },
+  { kind: 'sportsmanship', label: 'Sportsmanship Award', blurb: 'For how the team treats everyone else there.' },
+  { kind: 'skills2', label: 'Robot Skills 2nd Place', blurb: '' },
+  { kind: 'semifinalists', label: 'Tournament Semifinalists', blurb: '' },
+  { kind: 'service', label: 'Service Award', blurb: '' },
+  { kind: 'other', label: 'Other awards', blurb: '' },
 ];
 
 export type EventRecord = Competition & {
@@ -296,9 +307,35 @@ export function awardsForTeam(team: string, season?: string) {
   return allAwards().filter((a) => a.team === team && (!season || a.season === season));
 }
 
+/** Years a team earned a spot at Worlds, newest first. */
+export const worldsFor = (team: string) =>
+  milestones.filter((m) => m.worlds?.teams.includes(team)).map((m) => m.year).reverse();
+/** True if the team earned a spot at Worlds in that season. */
+export const wentToWorlds = (season: string, team: string) =>
+  milestones.some((m) => String(m.year) === season && m.worlds?.teams.includes(team));
+
 export const awardTeams = () => [...new Set(allAwards().map((a) => a.team))].sort(sortTeams);
 export const allTeamIds = () =>
   [...new Set([...rosterSeasons.flatMap((s) => teamsForSeason(s).map((t) => t.id)), ...awardTeams()])].sort(sortTeams);
+
+/** Every season from the first award to the newest one, oldest first, with no gaps. */
+export const awardSpan = (() => {
+  const years = awardSeasons.map(Number);
+  const first = Math.min(...years);
+  return Array.from({ length: Math.max(...years) - first + 1 }, (_, i) => String(first + i));
+})();
+/** Oldest season a student on this year's teams could have been here for (four years of high school). */
+export const currentStudentsFrom = String(Number(latestRosterSeason) - 3);
+/** One team's awards in each season of awardSpan. `current` marks seasons today's students could have been part of. */
+export function awardsBySeason(team: string) {
+  const mine = awardsForTeam(team);
+  return awardSpan.map((season) => {
+    const won = mine.filter((a) => a.season === season);
+    return { season, count: won.length, won, current: season >= currentStudentsFrom };
+  });
+}
+/** Most awards any team has won in one season, so every team's bars share a scale. */
+export const mostInOneSeason = Math.max(...awardTeams().flatMap((t) => awardsBySeason(t).map((s) => s.count)));
 
 /* ---------- Dates ---------- */
 

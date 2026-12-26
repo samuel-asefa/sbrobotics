@@ -1,0 +1,44 @@
+---
+// Awards a team won in each season, as small bars. Every team uses the same
+// scale. Gold bars are seasons today's students could have been here for, so
+// an alumni win never looks like this year's team earned it.
+import { awardsBySeason, mostInOneSeason, seasonLabel } from '../lib/data';
+
+interface Props { team: string; compact?: boolean; class?: string }
+const { team, compact = false, class: cls } = Astro.props;
+
+const seasons = awardsBySeason(team).map((s) => {
+  const names = [...new Set(s.won.map((a) => a.award))].map((n) => {
+    const c = s.won.filter((a) => a.award === n).length;
+    return c > 1 ? `${n} ×${c}` : n;
+  });
+  return { ...s, short: `’${s.season.slice(2)}`, tip: `${seasonLabel(s.season)}: ${names.join(', ') || 'no awards'}` };
+});
+const summary = seasons.filter((s) => s.count).map((s) => `${seasonLabel(s.season)}, ${s.count}`).join('; ');
+---
+<div class:list={['ay', compact && 'ay--sm', cls]} role="img" aria-label={`${team} awards by season: ${summary}`}>
+  {seasons.map((s) => (
+    <span class:list={['ay__slot', s.count > 0 && 'has', s.current && 'now']} style={`--v:${s.count / mostInOneSeason}`} title={s.tip}>
+      {!compact && <span class="ay__n">{s.count || ''}</span>}
+      <span class="ay__bar"></span>
+      <span class="ay__y">{s.short}</span>
+    </span>
+  ))}
+</div>
+
+<style>
+  .ay { --plot: 40px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; }
+  .ay__slot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .ay__n { font-family: var(--font-display); font-weight: 700; font-size: 0.9375rem; line-height: 1; margin-bottom: 3px; color: var(--color-paper); }
+  .ay__bar { width: min(20px, 100% - 3px); height: 1px; background: var(--color-line-strong); }
+  .has .ay__bar { height: max(4px, calc(var(--v) * var(--plot))); background: var(--color-past); border-radius: 2px 2px 0 0; }
+  .has.now .ay__bar { background: var(--color-gold); }
+  .ay__y { margin-top: 5px; font-family: var(--font-mono); font-size: 0.625rem; line-height: 1; letter-spacing: 0; color: var(--color-dim); }
+  .has .ay__y { color: var(--color-mute); }
+  .ay--sm { --plot: 30px; }
+  .ay--sm .ay__slot { min-height: calc(var(--plot) + 15px); align-content: end; }
+  /* Small version: only the first and last year are written out */
+  .ay--sm .ay__slot:first-child .ay__y { justify-self: start; }
+  .ay--sm .ay__slot:last-child .ay__y { justify-self: end; }
+  .ay--sm .ay__slot:not(:first-child, :last-child) .ay__y { visibility: hidden; }
+</style>

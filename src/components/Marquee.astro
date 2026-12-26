@@ -3,7 +3,7 @@
 // pause button, and is static under reduced motion.
 import Icon from './Icon.astro';
 interface Props { items: string[]; label?: string }
-const { items, label = 'What our teams work on' } = Astro.props;
+const { items, label = 'What we work on' } = Astro.props;
 ---
 <section class="mq" data-marquee aria-label={label}>
   <ul class="sr-only-sb">

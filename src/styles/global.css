@@ -17,6 +17,7 @@
   --color-mute: #b0aaa0;
   --color-dim: #8c877f;
   --color-gold: #ffbc00;
+  --color-past: #77726b;
   --color-gold-deep: #c99300;
   --color-gold-soft: #ffd966;
 
@@ -31,12 +32,13 @@
 :root {
   --gutter: clamp(1rem, 4vw, 3rem);
   --max: 1440px;
-  --space-section: clamp(4.5rem, 9vw, 8rem);
+  --space-section: clamp(3.75rem, 6.5vw, 6.25rem);
+  --space-head: clamp(1.75rem, 3vw, 2.75rem);
   --header-h: 72px;
 
   --text-mega: clamp(4.25rem, 14.2vw, 14.5rem);
-  --text-giant: clamp(3.4rem, 9.6vw, 8.75rem);
-  --text-h2: clamp(2.5rem, 6.4vw, 5.75rem);
+  --text-giant: clamp(3rem, 7vw, 6.25rem);
+  --text-h2: clamp(2.25rem, 4.6vw, 4rem);
   --text-h3: clamp(1.75rem, 3vw, 2.5rem);
   --text-lead: clamp(1.125rem, 1.5vw, 1.375rem);
 
@@ -104,7 +106,6 @@
   }
 
   .section { padding-block: var(--space-section); position: relative; }
-  .section--tight { padding-block: clamp(3.5rem, 7vw, 6rem); }
 
   .label {
     font-family: var(--font-mono);
@@ -171,6 +172,32 @@
   .mute { color: var(--color-mute); }
 
   .rule { border: 0; border-top: 1px solid var(--color-line); }
+
+  /* Panel with one cut corner and a hairline that follows the cut */
+  .cut {
+    --cut: 26px;
+    --shape: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+    position: relative;
+    isolation: isolate;
+    background-color: var(--color-line-strong);
+    clip-path: var(--shape);
+  }
+  .cut::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    background: var(--color-coal);
+    clip-path: var(--shape);
+  }
+
+  /* Tabs and filters: the selected one gets two corners cut off */
+  .pick[aria-current="true"], .pick[aria-pressed="true"] {
+    --corner: 10px;
+    clip-path: polygon(var(--corner) 0, 100% 0, 100% calc(100% - var(--corner)), calc(100% - var(--corner)) 100%, 0 100%, 0 var(--corner));
+  }
+  /* The cut would hide a focus ring outside the box, so it goes inside */
+  .pick[aria-current="true"]:focus-visible, .pick[aria-pressed="true"]:focus-visible { outline-color: var(--color-ink); outline-offset: -5px; }
 
   /* Buttons ------------------------------------------------------ */
   .btn {

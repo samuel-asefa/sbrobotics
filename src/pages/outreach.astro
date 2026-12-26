@@ -3,39 +3,29 @@ import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Icon from '../components/Icon.astro';
-import ClosingCTA from '../components/ClosingCTA.astro';
 import PhotoPair from '../components/PhotoPair.astro';
 import { mailto, site } from '../data/site';
 import { girlPowered } from '../data/photos';
 
 const steps = [
-  { title: 'Learn the process', text: 'Our members introduce the engineering design process, the same approach our teams use to plan and improve their robots.' },
-  { title: 'Make it your own', text: 'Students create their own designs and are encouraged to add their own interpretations to them.' },
-  { title: 'Build a bottle car', text: 'Participants build a car from a plastic bottle, putting the design process into practice.' },
+  { title: 'Learn the process', text: 'We walk them through the design process we use on our own robots.' },
+  { title: 'Design a car', text: 'Everyone comes up with their own, and they can change it however they want.' },
+  { title: 'Build it', text: 'Then the bottle turns into a car.' },
 ];
 ---
-<Layout title="Outreach" description="South Brunswick Robotics runs a yearly Girl Powered workshop for girls from South Brunswick middle schools, built around the engineering design process and a bottle-car build.">
+<Layout title="Outreach" description="Every year we run a Girl Powered workshop for girls from South Brunswick’s middle schools.">
   <PageHero
-    label="Outreach"
     lines={[{ text: 'Girl', style: 'outline' }, { text: 'Powered', style: 'gold' }]}
-    intro="Every year our members organize a Girl Powered event for girls from South Brunswick middle schools. Turnout is usually around 30 to 50 students."
-    meta={[
-      { k: 'Who', v: 'Middle school girls' },
-      { k: 'Turnout', v: '~30–50 students' },
-      { k: 'Build', v: 'Bottle cars' },
-    ]}
+    intro="Every year we run a workshop for girls from South Brunswick’s middle schools. Usually 30 to 50 of them come."
   />
 
   <section class="photo-band" aria-label="Girl Powered workshop photos">
     <div class="wrap">
       <PhotoPair photos={girlPowered.photos} caption={girlPowered.caption} />
       <div class="band__copy">
-        <p class="label label--gold" data-reveal="fade">The workshop</p>
-        <p class="band__quote display display--italic" data-reveal>
-          A bottle-car <span class="gold">design challenge</span>
-        </p>
+        <h2 class="h2" data-reveal>Make a car <span class="gold">out of a bottle</span></h2>
         <p class="mute" data-reveal style="--d:1">
-          Girl Powered is a VEX Robotics and REC Foundation initiative that encourages girls to explore STEM. Our event is hands-on: an introduction to the design process, followed by a bottle-car design challenge.
+          Girl Powered is a VEX and REC Foundation program to get more girls into STEM. Ours is a design challenge, and everybody ends up building a car out of a plastic bottle.
         </p>
       </div>
     </div>
@@ -43,12 +33,11 @@ const steps = [
 
   <section class="section steps" aria-labelledby="steps-title">
     <div class="wrap">
-      <SectionHead label="What participants do" id="steps-title" title={`How the workshop <span class="gold">runs</span>`} />
+      <SectionHead id="steps-title" title={`How it <span class="gold">goes</span>`} />
       <ol class="step-list">
         {steps.map((s, i) => (
           <li class="step" data-reveal style={`--d:${i}`}>
-            <span class="step__num display display--italic outline" aria-hidden="true">0{i + 1}</span>
-            <h3 class="step__title">{s.title}</h3>
+            <h3 class="step__title"><span class="gold" aria-hidden="true">{i + 1}</span> {s.title}</h3>
             <p>{s.text}</p>
           </li>
         ))}
@@ -56,54 +45,38 @@ const steps = [
     </div>
   </section>
 
-  <section class="section learned" aria-labelledby="learned-title">
-    <div class="wrap learned__grid">
-      <SectionHead label="What they take away" id="learned-title" title={`The process <span class="gold">our teams use</span>`} />
-      <div class="prose-sb" data-reveal style="--d:1">
-        <p>
-          The bottle car is a small version of what our teams do all season: start with a goal, design a solution, build it, and look for ways to make it better.
-        </p>
-      </div>
-    </div>
-  </section>
-
   <section class="section partner" aria-labelledby="partner-title">
     <div class="wrap partner__inner">
-      <p class="label label--gold" data-reveal="fade">Work with us</p>
-      <h2 class="h2" id="partner-title" data-reveal>Bring a workshop <span class="outline">to your group</span></h2>
+      <div>
+      <h2 class="h2" id="partner-title" data-reveal>Want one <span class="gold">at your school?</span></h2>
       <p class="mute" data-reveal style="--d:1">
-        Teachers, schools, and community groups interested in outreach with South Brunswick Robotics can reach the team by email.
+        If you’re a teacher or you run a youth group and want to do something like this with us, send us an email.
       </p>
+      </div>
       <a class="btn btn--gold" href={mailto('Outreach with SB Robotics')} data-reveal style="--d:2">
         <Icon name="mail" size={18} /> Email {site.email}
       </a>
     </div>
   </section>
 
-  <ClosingCTA />
 </Layout>
 
 <style>
-  .photo-band { padding-block: clamp(3.5rem, 7vw, 6rem); }
-  .photo-band .wrap { display: grid; gap: 3rem; align-items: center; }
-  @media (min-width: 1100px) { .photo-band .wrap { grid-template-columns: minmax(0, 690px) 1fr; gap: 4.5rem; } }
-  .band__copy { display: grid; gap: 1.25rem; }
-  .band__quote { font-size: clamp(2.5rem, 4.6vw, 4.25rem); line-height: 0.92; }
+  .photo-band { padding-block: var(--space-section); }
+  .photo-band .wrap { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 860px) { .photo-band .wrap { grid-template-columns: minmax(0, 690px) minmax(18rem, 1fr); gap: clamp(2rem, 4.5vw, 4.5rem); } }
+  .band__copy { display: grid; gap: 1.4rem; }
 
   .steps { background: var(--color-coal); border-block: 1px solid var(--color-line); }
-  .step-list { list-style: none; margin: clamp(3rem, 6vw, 4.5rem) 0 0; padding: 0; display: grid; gap: 2.5rem; }
-  @media (min-width: 900px) { .step-list { grid-template-columns: repeat(3, 1fr); gap: 0; } }
-  .step { display: grid; gap: 1rem; align-content: start; padding-top: 1.5rem; border-top: 1px solid var(--color-line-strong); }
-  @media (min-width: 900px) { .step { padding: 1.5rem 2rem 0; } .step:first-child { padding-left: 0; } .step + .step { border-left: 1px solid var(--color-line); } }
-  .step__num { font-size: clamp(5rem, 9vw, 8rem); line-height: 0.8; }
-  .step__title { font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: clamp(1.9rem, 3vw, 2.5rem); text-transform: uppercase; line-height: 0.95; }
-  .step p { color: var(--color-mute); max-width: 34ch; }
+  .step-list { list-style: none; margin: var(--space-head) 0 0; padding: 0; display: grid; gap: 2.25rem 2.5rem; }
+  @media (min-width: 768px) { .step-list { grid-template-columns: repeat(3, 1fr); } }
+  .step { display: grid; gap: 0.8rem; align-content: start; padding-top: 1.4rem; border-top: 1px solid var(--color-line-strong); }
+  .step__title { font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: clamp(1.7rem, 2.5vw, 2.1rem); text-transform: uppercase; line-height: 1; }
+  .step__title span { margin-right: 0.15em; }
+  .step p { color: var(--color-mute); max-width: 40ch; }
 
-  .learned__grid { display: grid; gap: 2rem 4rem; align-items: end; }
-  @media (min-width: 1024px) { .learned__grid { grid-template-columns: 7fr 5fr; } }
-
-  .partner { border-top: 1px solid var(--color-line); }
-  .partner__inner { display: grid; gap: 1.25rem; justify-items: start; max-width: 60rem; }
-  .partner .h2 { max-width: none; }
+  .partner__inner { display: grid; gap: 1.5rem 3rem; align-items: end; justify-items: start; }
+  @media (min-width: 1024px) { .partner__inner { grid-template-columns: minmax(0, 1fr) auto; } }
+  .partner .mute { margin-top: 1.25rem; max-width: 60ch; }
   .partner .btn { text-transform: none; letter-spacing: 0.02em; }
 </style>

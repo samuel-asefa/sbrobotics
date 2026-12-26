@@ -258,5 +258,700 @@
         ]
       }
     ]
+  },
+  "2023": {
+    "competitions": [
+      {
+        "date": "2023-03-04",
+        "name": "New Jersey Spin Up VRC State Championship",
+        "location": "Bell Works, Holmdel, NJ",
+        "eventCode": "RE-VRC-22-0654",
+        "awards": [
+          {
+            "award": "Tournament Finalists",
+            "team": "750B"
+          },
+          {
+            "award": "Robot Skills Champion",
+            "team": "750B"
+          }
+        ]
+      },
+      {
+        "date": "2023-02-11",
+        "name": "Monroe Township High School VRC Spin Up",
+        "location": "Monroe Township High School, NJ",
+        "eventCode": "RE-VRC-22-0646",
+        "awards": [
+          {
+            "award": "Excellence Award",
+            "team": "750R"
+          },
+          {
+            "award": "Robot Skills Champion",
+            "team": "750B"
+          },
+          {
+            "award": "Design Award",
+            "team": "750C"
+          }
+        ]
+      },
+      {
+        "date": "2023-02-04",
+        "name": "SBHS Robotics HS VRC Spin Up Tournament",
+        "location": "South Brunswick High School, NJ",
+        "eventCode": "RE-VRC-23-8740",
+        "hosted": true,
+        "awards": [
+          {
+            "award": "Tournament Champions",
+            "team": "750R"
+          },
+          {
+            "award": "Robot Skills Champion",
+            "team": "750B"
+          },
+          {
+            "award": "Amaze Award",
+            "team": "750B"
+          },
+          {
+            "award": "Design Award",
+            "team": "750R"
+          },
+          {
+            "award": "Innovate Award",
+            "team": "750C"
+          }
+        ]
+      },
+      {
+        "date": "2023-01-21",
+        "name": "Camden County Technical School VRC Spin Up Tournament",
+        "location": "Camden County Technical Schools, Sicklerville, NJ",
+        "eventCode": "RE-VRC-22-0280",
+        "awards": [
+          {
+            "award": "Tournament Finalists",
+            "team": "750B"
+          },
+          {
+            "award": "Tournament Finalists",
+            "team": "750C"
+          },
+          {
+            "award": "Design Award",
+            "team": "750S"
+          },
+          {
+            "award": "Judges Award",
+            "team": "750R"
+          }
+        ]
+      }
+    ]
+  },
+  "2022": {
+    "competitions": [
+      {
+        "date": "2022-02-19",
+        "name": "Sparta High School Robotics VRC Tipping Point Tournament",
+        "location": "Sparta High School, NJ",
+        "eventCode": "RE-VRC-21-6433",
+        "awards": [
+          {
+            "award": "Innovate Award",
+            "team": "750S"
+          }
+        ]
+      },
+      {
+        "date": "2022-02-05",
+        "name": "SBHS Robotics VRC Tipping Point Competition 2021–2022",
+        "location": "South Brunswick High School, NJ",
+        "eventCode": "RE-VRC-21-6597",
+        "hosted": true,
+        "awards": [
+          {
+            "award": "Tournament Champions",
+            "team": "750C"
+          },
+          {
+            "award": "Judges Award",
+            "team": "750B"
+          }
+        ]
+      },
+      {
+        "date": "2022-01-22",
+        "name": "Camden County Technical School VRC Tipping Point Tournament",
+        "location": "Camden County Technical Schools, Sicklerville, NJ",
+        "eventCode": "RE-VRC-21-7008",
+        "awards": [
+          {
+            "award": "Excellence Award",
+            "team": "750W"
+          }
+        ]
+      }
+    ]
+  },
+  "2020": {
+    "competitions": [
+      {
+        "date": "2020-03-07",
+        "name": "New Jersey VRC Tower Takeover State Championship",
+        "location": "The College of New Jersey, Ewing, NJ",
+        "eventCode": "RE-VRC-19-1286",
+        "awards": [
+          {
+            "award": "Design Award",
+            "team": "750S"
+          }
+        ]
+      },
+      {
+        "date": "2020-02-15",
+        "name": "Monroe Township High School VRC Tower Takeover",
+        "location": "Monroe Township High School, NJ",
+        "eventCode": "RE-VRC-19-0953",
+        "awards": [
+          {
+            "award": "Design Award",
+            "team": "750W"
+          }
+        ]
+      },
+      {
+        "date": "2020-02-01",
+        "name": "South Brunswick High School VRC Event",
+        "location": "South Brunswick High School, NJ",
+        "eventCode": "RE-VRC-19-8746",
+        "hosted": true,
+        "awards": [
+          {
+            "award": "Tournament Champions",
+            "team": "750S"
+          }
+        ]
+      },
+      {
+        "date": "2020-01-11",
+        "name": "Camden County Technical Schools VRC Competition",
+        "location": "Camden County Technical Schools, Sicklerville, NJ",
+        "eventCode": "RE-VRC-19-8864",
+        "awards": [
+          {
+            "award": "Build Award",
+            "team": "750E"
+          },
+          {
+            "award": "Create Award",
+            "team": "750R"
+          }
+        ]
+      }
+    ]
+  },
+  "2019": {
+    "competitions": [
+      {
+        "date": "2019-02-23",
+        "name": "New Jersey 2018–2019 VRC State Championship",
+        "location": "Cherry Hill High School East, Cherry Hill, NJ",
+        "eventCode": "RE-VRC-19-7004",
+        "awards": [
+          {
+            "award": "Tournament Finalists",
+            "team": "750E"
+          },
+          {
+            "award": "Amaze Award",
+            "team": "750E"
+          },
+          {
+            "award": "Judges Award",
+            "team": "750W"
+          }
+        ]
+      },
+      {
+        "date": "2019-02-16",
+        "name": "Spring-Ford High School Qualifier",
+        "location": "Spring-Ford High School, Royersford, PA",
+        "eventCode": "RE-VRC-18-6258",
+        "awards": [
+          {
+            "award": "Tournament Finalists",
+            "team": "750E"
+          },
+          {
+            "award": "Tournament Finalists",
+            "team": "750R"
+          }
+        ]
+      },
+      {
+        "date": "2019-02-10",
+        "name": "Millburn High School New Jersey VRC Event #2",
+        "location": "Millburn High School, NJ",
+        "eventCode": "RE-VRC-18-6975",
+        "awards": [
+          {
+            "award": "Tournament Finalists",
+            "team": "750E"
+          },
+          {
+            "award": "Build Award",
+            "team": "750R"
+          }
+        ]
+      },
+      {
+        "date": "2019-02-02",
+        "name": "South Brunswick VRC Competition",
+        "location": "South Brunswick High School, NJ",
+        "eventCode": "RE-VRC-18-7343",
+        "hosted": true,
+        "awards": [
+          {
+            "award": "Build Award",
+            "team": "750S"
+          },
+          {
+            "award": "Service Award",
+            "team": "750W"
+          }
+        ]
+      },
+      {
+        "date": "2019-01-19",
+        "name": "VEX Robotics Competition at Camden County Tech Schools",
+        "location": "Camden County Technical Schools, Sicklerville, NJ",
+        "eventCode": "RE-VRC-18-6972",
+        "awards": [
+          {
+            "award": "Tournament Finalists",
+            "team": "750E"
+          },
+          {
+            "award": "Build Award",
+            "team": "750R"
+          },
+          {
+            "award": "Create Award",
+            "team": "750W"
+          }
+        ]
+      }
+    ]
+  },
+  "2018": {
+    "competitions": [
+      {
+        "date": "2018-02-24",
+        "name": "New Jersey 2017–2018 VRC State Championship",
+        "location": "Cherry Hill High School East, Cherry Hill, NJ",
+        "eventCode": "RE-VRC-17-3473",
+        "awards": [
+          {
+            "award": "Robot Skills 2nd Place",
+            "team": "750W"
+          }
+        ]
+      },
+      {
+        "date": "2018-02-10",
+        "name": "Millville Senior High School VRC Event",
+        "location": "Millville Senior High School, NJ",
+        "eventCode": "RE-VRC-17-3484",
+        "awards": [
+          {
+            "award": "Design Award",
+            "team": "750W"
+          }
+        ]
+      },
+      {
+        "date": "2018-01-27",
+        "name": "Rutgers IEEE Scarlet Knight VRC Qualifier",
+        "location": "Rutgers University, Piscataway, NJ",
+        "eventCode": "RE-VRC-17-3570",
+        "awards": [
+          {
+            "award": "Design Award",
+            "team": "750W"
+          }
+        ]
+      }
+    ]
+  },
+  "2017": {
+    "competitions": [
+      {
+        "date": "2017-01-21",
+        "name": "Sparta High School VRC Competition",
+        "location": "Sparta High School, NJ",
+        "eventCode": "RE-VRC-16-1346",
+        "awards": [
+          {
+            "award": "Design Award",
+            "team": "750R"
+          }
+        ]
+      },
+      {
+        "date": "2017-01-07",
+        "name": "The Ranney School VRC Competition",
+        "location": "The Ranney School, Tinton Falls, NJ",
+        "eventCode": "RE-VRC-17-5267",
+        "awards": [
+          {
+            "award": "Design Award",
+            "team": "750E"
+          }
+        ]
+      },
+      {
+        "date": "2016-12-10",
+        "name": "South Brunswick High School VRC Competition",
+        "location": "South Brunswick High School, NJ",
+        "eventCode": "RE-VRC-16-5266",
+        "hosted": true,
+        "awards": [
+          {
+            "award": "Think Award",
+            "team": "750E"
+          }
+        ]
+      }
+    ]
+  },
+  "2016": {
+    "competitions": [
+      {
+        "date": "2016-02-21",
+        "name": "2015–2016 VRC New Jersey State Championship",
+        "location": "Cherry Hill High School East, Cherry Hill, NJ",
+        "eventCode": "RE-VRC-16-3554",
+        "awards": [
+          {
+            "award": "Tournament Champions",
+            "team": "750C"
+          },
+          {
+            "award": "Tournament Champions",
+            "team": "750W"
+          },
+          {
+            "award": "Robot Skills 2nd Place",
+            "team": "750C"
+          },
+          {
+            "award": "Create Award",
+            "team": "750E"
+          },
+          {
+            "award": "Innovate Award",
+            "team": "750W"
+          }
+        ]
+      },
+      {
+        "date": "2016-02-13",
+        "name": "Sparta High School VRC Event",
+        "location": "Sparta High School, NJ",
+        "eventCode": "RE-VRC-16-3598",
+        "awards": [
+          {
+            "award": "Tournament Finalists",
+            "team": "750C"
+          },
+          {
+            "award": "Tournament Finalists",
+            "team": "750E"
+          },
+          {
+            "award": "Tournament Finalists",
+            "team": "750R"
+          },
+          {
+            "award": "Robot Skills Champion",
+            "team": "750C"
+          }
+        ]
+      },
+      {
+        "date": "2016-02-06",
+        "name": "Burlington County Institute of Technology VRC Event",
+        "location": "Burlington County Institute of Technology, Medford, NJ",
+        "eventCode": "RE-VRC-16-3556",
+        "awards": [
+          {
+            "award": "Excellence Award",
+            "team": "750E"
+          },
+          {
+            "award": "Tournament Champions",
+            "team": "750C"
+          },
+          {
+            "award": "Tournament Champions",
+            "team": "750E"
+          },
+          {
+            "award": "Robot Skills Champion",
+            "team": "750C"
+          }
+        ]
+      },
+      {
+        "date": "2016-01-16",
+        "name": "The Ranney School VRC Competition",
+        "location": "The Ranney School, Tinton Falls, NJ",
+        "eventCode": "RE-VRC-16-3566",
+        "awards": [
+          {
+            "award": "Excellence Award",
+            "team": "750C"
+          },
+          {
+            "award": "Tournament Finalists",
+            "team": "750C"
+          },
+          {
+            "award": "Tournament Finalists",
+            "team": "750E"
+          },
+          {
+            "award": "Robot Skills Champion",
+            "team": "750C"
+          },
+          {
+            "award": "Innovate Award",
+            "team": "750E"
+          }
+        ]
+      },
+      {
+        "date": "2016-01-09",
+        "name": "High Point Regional High School VRC Event",
+        "location": "High Point Regional High School, Sussex, NJ",
+        "eventCode": "RE-VRC-16-3557",
+        "awards": [
+          {
+            "award": "Tournament Champions",
+            "team": "750W"
+          },
+          {
+            "award": "Innovate Award",
+            "team": "750C"
+          }
+        ]
+      },
+      {
+        "date": "2015-12-12",
+        "name": "Monroe Township High School VRC Event",
+        "location": "Monroe Township High School, NJ",
+        "eventCode": "RE-VRC-15-3558",
+        "awards": [
+          {
+            "award": "Tournament Champions",
+            "team": "750C"
+          },
+          {
+            "award": "Robot Skills Champion",
+            "team": "750C"
+          },
+          {
+            "award": "Design Award",
+            "team": "750E"
+          }
+        ]
+      }
+    ]
+  },
+  "2015": {
+    "competitions": [
+      {
+        "date": "2015-02-21",
+        "name": "New Jersey State Championship",
+        "location": "Cherry Hill High School East, Cherry Hill, NJ",
+        "eventCode": "RE-VRC-15-1529",
+        "awards": [
+          {
+            "award": "Tournament Semifinalists",
+            "team": "750E"
+          },
+          {
+            "award": "Robot Skills Champion",
+            "team": "750E"
+          },
+          {
+            "award": "Think Award",
+            "team": "750C"
+          }
+        ]
+      },
+      {
+        "date": "2015-02-14",
+        "name": "BCIT VEX Robotics Competition",
+        "location": "Burlington County Institute of Technology, Medford, NJ",
+        "eventCode": "RE-VRC-15-2277",
+        "awards": [
+          {
+            "award": "Excellence Award",
+            "team": "750E"
+          },
+          {
+            "award": "Tournament Champions",
+            "team": "750E"
+          },
+          {
+            "award": "Robot Skills Champion",
+            "team": "750E"
+          }
+        ]
+      },
+      {
+        "date": "2015-01-31",
+        "name": "South Brunswick VRC Event",
+        "location": "South Brunswick High School, NJ",
+        "eventCode": "RE-VRC-15-1658",
+        "hosted": true,
+        "awards": [
+          {
+            "award": "Think Award",
+            "team": "750C"
+          }
+        ]
+      },
+      {
+        "date": "2014-11-23",
+        "name": "Rowan University VRC Event",
+        "location": "Rowan University, Glassboro, NJ",
+        "eventCode": "RE-VRC-14-1900",
+        "awards": [
+          {
+            "award": "Robot Skills Champion",
+            "team": "750C"
+          },
+          {
+            "award": "Design Award",
+            "team": "750C"
+          }
+        ]
+      }
+    ]
+  },
+  "2014": {
+    "competitions": [
+      {
+        "date": "2014-02-22",
+        "name": "New Jersey State Championship",
+        "location": "Cherry Hill High School East, Cherry Hill, NJ",
+        "eventCode": "RE-VRC-14-0185",
+        "awards": [
+          {
+            "award": "Judges Award",
+            "team": "750R"
+          }
+        ]
+      },
+      {
+        "date": "2014-02-01",
+        "name": "South Brunswick VEX Event",
+        "location": "South Brunswick High School, NJ",
+        "eventCode": "RE-VRC-14-0851",
+        "hosted": true,
+        "awards": [
+          {
+            "award": "Excellence Award",
+            "team": "750C"
+          },
+          {
+            "award": "Tournament Finalists",
+            "team": "750E"
+          }
+        ]
+      },
+      {
+        "date": "2014-01-25",
+        "name": "Montville VEX Robotics Competition Event",
+        "location": "Montville High School, NJ",
+        "eventCode": "RE-VRC-14-0788",
+        "awards": [
+          {
+            "award": "Design Award",
+            "team": "750R"
+          }
+        ]
+      },
+      {
+        "date": "2014-01-11",
+        "name": "Ranney School Official VRC Competition",
+        "location": "The Ranney School, Tinton Falls, NJ",
+        "eventCode": "RE-VRC-14-0615",
+        "awards": [
+          {
+            "award": "Design Award",
+            "team": "750C"
+          }
+        ]
+      },
+      {
+        "date": "2013-12-07",
+        "name": "Monroe Township High School VEX Event",
+        "location": "Monroe Township High School, NJ",
+        "eventCode": "RE-VRC-13-0852",
+        "awards": [
+          {
+            "award": "Think Award",
+            "team": "750C"
+          }
+        ]
+      },
+      {
+        "date": "2013-11-16",
+        "name": "Bridgewater VRC Competition",
+        "location": "Bridgewater-Raritan Regional High School, Bridgewater, NJ",
+        "eventCode": "RE-VRC-13-0737",
+        "awards": [
+          {
+            "award": "Excellence Award",
+            "team": "750E"
+          }
+        ]
+      }
+    ]
+  },
+  "2013": {
+    "competitions": [
+      {
+        "date": "2013-03-09",
+        "name": "Haverford Stampede 2013",
+        "location": "Haverford, PA",
+        "eventCode": "RE-VRC-13-9319",
+        "awards": [
+          {
+            "award": "Build Award",
+            "team": "750C"
+          }
+        ]
+      },
+      {
+        "date": "2013-02-23",
+        "name": "New Jersey Open Championships",
+        "location": "Cherry Hill High School East, Cherry Hill, NJ",
+        "eventCode": "RE-VRC-13-9193",
+        "awards": [
+          {
+            "award": "Excellence Award",
+            "team": "750C"
+          }
+        ]
+      }
+    ]
   }
 }

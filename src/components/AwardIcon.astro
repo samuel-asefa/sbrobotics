@@ -17,13 +17,13 @@ const { kind, size = 28, class: cls } = Astro.props;
       <path d="M10 7H6v2a4 4 0 0 0 4 4M22 7h4v2a4 4 0 0 1-4 4M16 17v5M11 27h10M12.5 22h7l1 5h-9z" />
     </>
   )}
-  {kind === 'finalists' && (
+  {(kind === 'finalists' || kind === 'semifinalists') && (
     <>
       <circle cx="16" cy="20" r="7" />
       <path d="M11 4h4l3 9M21 4h-4M13.5 18.5 16 17v6" />
     </>
   )}
-  {kind === 'skills' && (
+  {(kind === 'skills' || kind === 'skills2') && (
     <>
       <circle cx="16" cy="18" r="10" />
       <path d="M13 4h6M16 4v4M16 18l5-5M26 8l-2 2" />
@@ -58,6 +58,17 @@ const { kind, size = 28, class: cls } = Astro.props;
     <>
       <path d="m20 5 7 7-15 15H5v-7z" />
       <path d="m17 8 7 7" />
+    </>
+  )}
+  {kind === 'build' && (
+    <>
+      <path d="M20.5 5.5a6 6 0 0 0-7.6 7.6L4.5 21.5a2.8 2.8 0 0 0 0 4l2 2a2.8 2.8 0 0 0 4 0l8.4-8.4a6 6 0 0 0 7.6-7.6l-4 4-4-1-1-4z" />
+    </>
+  )}
+  {kind === 'service' && (
+    <>
+      <path d="M4 15v11M4 24h13l10-6a2.3 2.3 0 0 0-2.5-3.8L19 17h-6" />
+      <path d="M4 16h6l3 1h3.5a2 2 0 0 1 0 4H12M18 11.5s-5-3-5-6A2.5 2.5 0 0 1 18 4.7a2.5 2.5 0 0 1 5 .8c0 3-5 6-5 6z" />
     </>
   )}
   {kind === 'other' && (

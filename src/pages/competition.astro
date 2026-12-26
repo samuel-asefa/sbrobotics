@@ -8,7 +8,7 @@ import TeamId from '../components/TeamId.astro';
 import Icon from '../components/Icon.astro';
 import ClosingCTA from '../components/ClosingCTA.astro';
 import { eventUrl, mailto, site } from '../data/site';
-import { allEvents, awardKind, formatDate, hostedEvents, seasonLabel } from '../lib/data';
+import { allEvents, awardKind, formatDate, hostedEvents } from '../lib/data';
 import { eventPhotos, tournamentPhotos } from '../data/photos';
 
 const sorted = [...hostedEvents].sort((a, b) => b.date.localeCompare(a.date));
@@ -18,91 +18,104 @@ const latestResults = results(latest.eventCode);
 const latestPhotos = eventPhotos[latest.eventCode] ?? {};
 // VEX lists what each award qualifies for on the event's Awards tab. Until that's
 // copied into hostedEvents.json, show the award names without qualifying spots.
+// NJ's "Event Region Championship" is what everyone calls states.
 const qualifiesKnown = latest.awardsOffered.every((a) => 'qualifies' in a);
 const reg = latest.registration;
-const gallery = [tournamentPhotos.match2024, tournamentPhotos.field2025, tournamentPhotos.team750C2026, tournamentPhotos.team750S2026];
+const gallery = [tournamentPhotos.commons2024, tournamentPhotos.match2024, tournamentPhotos.field2025, tournamentPhotos.team750C2026, tournamentPhotos.team750S2026];
 const d = new Date(`${latest.date}T12:00:00Z`);
 const day = d.getUTCDate();
 const month = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(d);
 const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(d);
 // Status is worked out when the site is built. Rebuild after an event to flip it to "past".
 const isPast = new Date(`${latest.date}T23:59:59-05:00`).getTime() < Date.now();
+// Countdown to the first thing on the schedule (doors open). February is always Eastern Standard Time.
+const [, hh = '7', mm = '00', ap = 'AM'] = latest.schedule[0]?.time.match(/(\d+):(\d+)\s*(AM|PM)/) ?? [];
+const startsAt = `${latest.date}T${String((Number(hh) % 12) + (ap === 'PM' ? 12 : 0)).padStart(2, '0')}:${mm}:00-05:00`;
+const minutesLeft = Math.max(0, Math.floor((new Date(startsAt).getTime() - Date.now()) / 60000));
+const countdown = [
+  { unit: 'day', n: Math.floor(minutesLeft / 1440) },
+  { unit: 'hour', n: Math.floor(minutesLeft / 60) % 24 },
+  { unit: 'minute', n: minutesLeft % 60 },
+];
 const intro = isPast
-  ? `South Brunswick Robotics hosted a VEX tournament at South Brunswick High School each season from ${seasonLabel(sorted[sorted.length - 1].season)} to ${seasonLabel(latest.season)}. The most recent was the ${latest.game} tournament on ${formatDate(latest.date)}. No upcoming SBHS tournament is listed yet.`
-  : `South Brunswick Robotics is hosting the ${latest.name} at South Brunswick High School on ${formatDate(latest.date)}. Registration and official details are on VEX Events.`;
+  ? `We host a VEX tournament at SBHS every year. The last one was ${formatDate(latest.date)}, for ${latest.game}. We’ll put the next one here once it’s set.`
+  : `We host a VEX tournament at SBHS every year. The next one is ${formatDate(latest.date)}, for ${latest.game}.`;
 ---
-<Layout title="Competition" description={`The VEX V5 tournament South Brunswick Robotics hosts at South Brunswick High School: the ${formatDate(latest.date)} ${latest.game} event, its schedule and awards, and earlier tournaments.`}>
+<Layout title="Competition" description={`Our VEX tournament at South Brunswick High School. ${isPast ? 'Last one' : 'Next one'}: ${formatDate(latest.date)}.`}>
   <PageHero
-    label="Competition"
     lines={[{ text: 'Our home', style: 'outline' }, { text: 'tournament' }]}
     intro={intro}
-    meta={[
-      { k: isPast ? 'Most recent' : 'Next event', v: formatDate(latest.date) },
-      { k: 'Status', v: isPast ? 'Completed' : 'Upcoming' },
-      { k: 'Venue', v: 'SBHS' },
-    ]}
   />
 
   <!-- Latest event -->
   <section class="section ev" aria-labelledby="ev-title">
     <div class="wrap">
-      <div class="ev__top">
-        <div class="ev__date" data-reveal>
-          <span class="ev__month">{month}</span>
-          <span class="ev__day display display--italic">{day}</span>
-          <span class="label">{weekday}, {d.getUTCFullYear()}</span>
+      <div class:list={['ev__top', latestPhotos.hero && 'ev__top--photo']}>
+        <div class="ev__main">
+          <div class="ev__date" data-reveal>
+            <span class="ev__month">{month}</span>
+            <span class="ev__day display display--italic">{day}</span>
+            <span class="label label--sm">{weekday}</span>
+          </div>
+          <div class="ev__intro">
+            <h2 class="h2" id="ev-title" data-reveal>{latest.name}</h2>
+            <p class="mute" data-reveal style="--d:1">
+              Up to {latest.capacity} {latest.gradeLevel.toLowerCase()} teams. We run qualification matches, alliance selection, and eliminations, with skills and judging going on at the same time.
+            </p>
+            {!isPast && (
+              <div class="count" role="timer" data-countdown={startsAt} data-reveal style="--d:2">
+                <p class="label label--sm" data-left-label>Doors open in</p>
+                <div class="count__row">
+                  {countdown.map((c) => (
+                    <div class="count__unit">
+                      <span class="count__n" data-left={c.unit}>{c.n}</span>
+                      <span class="label label--sm" data-left-unit={c.unit}>{c.unit}{c.n !== 1 && 's'}</span>
+                    </div>
+                  ))}
+                </div>
+                <noscript><style>.count { display: none !important; }</style></noscript>
+              </div>
+            )}
+            <a class:list={['btn', !isPast && 'btn--gold']} href={eventUrl(latest.eventCode)} target="_blank" rel="noopener noreferrer" data-reveal style="--d:2">
+              {isPast ? 'Event page' : 'Sign up on VEX Events'}
+              <Icon name="arrow-up-right" size={16} />
+              <span class="sr-only-sb">(opens in a new tab)</span>
+            </a>
+          </div>
         </div>
-        <div class="ev__intro">
-          <p class="ev__status" data-reveal="fade">
-            <span class="label">{isPast ? 'Past event' : 'Upcoming event'}, {latest.game} season</span>
-          </p>
-          <h2 class="h2 ev__name" id="ev-title" data-reveal>{latest.name}</h2>
-          <p class="mute" data-reveal style="--d:1">
-            A {latest.gradeLevel.toLowerCase()} {latest.program} tournament for up to {latest.capacity} teams, with qualification matches, alliance selection, eliminations, a skills challenge, and judged awards. Details below are from the official event listing.
-          </p>
-          <a class="btn" href={eventUrl(latest.eventCode)} target="_blank" rel="noopener noreferrer" data-reveal style="--d:2">
-            Official event page
-            <Icon name="arrow-up-right" size={16} />
-            <span class="sr-only-sb">(opens in a new tab)</span>
-          </a>
-        </div>
+        {latestPhotos.hero && (
+          <figure class="ev__photo">
+            <div class="frame ev__frame" data-reveal="mask">
+              <Picture
+                src={latestPhotos.hero.src}
+                formats={['avif', 'webp']}
+                fallbackFormat="jpg"
+                widths={[480, 800, 1100]}
+                sizes="(min-width: 1024px) 40vw, 92vw"
+                alt={latestPhotos.hero.alt}
+                style={`object-position:${latestPhotos.hero.position}`}
+              />
+            </div>
+            <figcaption class="caption">{latestPhotos.hero.caption}</figcaption>
+          </figure>
+        )}
       </div>
 
       <dl class="details">
-        <div><dt class="label label--sm">Date</dt><dd>{formatDate(latest.date)}</dd></div>
-        <div><dt class="label label--sm">Venue</dt><dd>{latest.venue}</dd></div>
-        <div><dt class="label label--sm">Address</dt><dd>{latest.address}</dd></div>
-        <div><dt class="label label--sm">Event code</dt><dd>{latest.eventCode}</dd></div>
-        <div><dt class="label label--sm">Grade level</dt><dd>{latest.gradeLevel}</dd></div>
-        <div><dt class="label label--sm">Capacity</dt><dd>{latest.capacity} teams</dd></div>
-        <div><dt class="label label--sm">Format</dt><dd>{latest.format}</dd></div>
-        <div><dt class="label label--sm">Skills challenge</dt><dd>{latest.skills ? 'Offered' : 'Not offered'}</dd></div>
-        {latest.judging && <div><dt class="label label--sm">Judging</dt><dd>{latest.judging}</dd></div>}
-        {!isPast && reg && (
+        <div><dt class="label label--sm">Where</dt><dd>{latest.venue}<span>{latest.address}</span></dd></div>
+        <div><dt class="label label--sm">Format</dt><dd>{latest.format}{latest.judging && <span>{latest.judging}</span>}</dd></div>
+        {!isPast && reg ? (
           <>
-            <div><dt class="label label--sm">Registration opens</dt><dd>{formatDate(reg.opens)}{reg.priorityOpens && ` (priority from ${formatDate(reg.priorityOpens, 'short')})`}</dd></div>
-            <div><dt class="label label--sm">Registration closes</dt><dd>{formatDate(reg.deadline)}</dd></div>
-            <div><dt class="label label--sm">Entry fee</dt><dd>${reg.fee} per team{reg.maxPerOrganization && `, up to ${reg.maxPerOrganization} teams per organization`}</dd></div>
+            <div><dt class="label label--sm">Sign-ups</dt><dd>{formatDate(reg.opens, 'short')} to {formatDate(reg.deadline)}{reg.priorityOpens && <span>Priority sign-ups opened {formatDate(reg.priorityOpens, 'short')}</span>}</dd></div>
+            <div><dt class="label label--sm">Entry fee</dt><dd>${reg.fee} per team{reg.maxPerOrganization && <span>{reg.maxPerOrganization} teams max per school</span>}</dd></div>
+          </>
+        ) : (
+          <>
+            <div><dt class="label label--sm">Spots</dt><dd>{latest.capacity} teams</dd></div>
+            <div><dt class="label label--sm">Event code</dt><dd>{latest.eventCode}</dd></div>
           </>
         )}
       </dl>
-
-      {latestPhotos.hero && (
-        <figure class="ev__photo">
-          <div class="frame ev__frame" data-reveal="mask">
-            <Picture
-              src={latestPhotos.hero.src}
-              formats={['avif', 'webp']}
-              fallbackFormat="jpg"
-              widths={[640, 1000, 1440]}
-              sizes="(min-width: 1440px) 1344px, 94vw"
-              alt={latestPhotos.hero.alt}
-              style={`object-position:${latestPhotos.hero.position}`}
-            />
-          </div>
-          <figcaption class="caption">{latestPhotos.hero.caption}</figcaption>
-        </figure>
-      )}
     </div>
   </section>
 
@@ -110,7 +123,7 @@ const intro = isPast
   <section class="section day" aria-labelledby="day-title">
     <div class="wrap day__grid">
       <div>
-        <SectionHead label={`Schedule for ${formatDate(latest.date)}`} id="day-title" title={isPast ? `How the day <span class="gold">ran</span>` : `How the day <span class="gold">runs</span>`} />
+        <SectionHead id="day-title" title={isPast ? `How the day <span class="gold">went</span>` : `How the day <span class="gold">goes</span>`} />
         <ol class="sched">
           {latest.schedule.map((s, i) => (
             <li data-reveal style={`--d:${Math.min(i, 4)}`}>
@@ -121,22 +134,39 @@ const intro = isPast
         </ol>
       </div>
       <div>
-        <SectionHead label="Awards offered" id="awards-title" title={qualifiesKnown ? `Awards and <span class="gold">qualifying spots</span>` : `Awards at <span class="gold">our tournament</span>`} as="h2" />
+        <SectionHead id="awards-title" title={`What you <span class="gold">can win</span>`} />
         <table class="atable">
-          <caption class="sr-only-sb">Awards offered at the {latest.name}{qualifiesKnown && ' and what they qualify for'}</caption>
-          <thead><tr><th scope="col">Award</th>{qualifiesKnown && <th scope="col">Qualifies for</th>}</tr></thead>
+          <caption class="sr-only-sb">Awards offered at the {latest.name}{qualifiesKnown && ' and whether they qualify a team for states'}</caption>
+          <thead><tr><th scope="col">Award</th>{qualifiesKnown && <th scope="col">Qualifies for states?</th>}</tr></thead>
           <tbody>
             {latest.awardsOffered.map((a) => (
               <tr>
-                <th scope="row"><AwardIcon kind={awardKind(a.award)} size={20} class="atable__icon" />{a.award}</th>
-                {qualifiesKnown && <td class:list={[a.qualifies && 'q']}>{a.qualifies ?? 'Does not qualify'}</td>}
+                <th scope="row"><span class="atable__name"><AwardIcon kind={awardKind(a.award)} size={20} class="atable__icon" />{a.award}</span></th>
+                {qualifiesKnown && <td class:list={[a.qualifies && 'q']}>{a.qualifies ? 'Yes' : 'No'}</td>}
               </tr>
             ))}
           </tbody>
         </table>
         {!qualifiesKnown && (
-          <p class="mute atable__note">Which awards qualify teams for the state championship is listed on the <a href={eventUrl(latest.eventCode)} target="_blank" rel="noopener noreferrer">official event page<span class="sr-only-sb"> (opens in a new tab)</span></a>.</p>
+          <p class="mute atable__note">To see which ones qualify you for states, check the <a href={eventUrl(latest.eventCode)} target="_blank" rel="noopener noreferrer">event page<span class="sr-only-sb"> (opens in a new tab)</span></a>.</p>
         )}
+        <div class="next" data-reveal>
+          {isPast ? (
+            <>
+              <p class="label label--gold">Looking for a tournament?</p>
+              <p>
+                They’re all on <a href="https://events.vex.com/" target="_blank" rel="noopener noreferrer">VEX Events<span class="sr-only-sb"> (opens in a new tab)</span></a>. If you have a question about ours, email <a href={mailto('SBHS tournament question')}>{site.email}</a>.
+              </p>
+            </>
+          ) : (
+            <>
+              <p class="label label--gold">Coming to our {formatDate(latest.date, 'short')} tournament?</p>
+              <p>
+                Sign your team up on <a href={eventUrl(latest.eventCode)} target="_blank" rel="noopener noreferrer">VEX Events<span class="sr-only-sb"> (opens in a new tab)</span></a>. We also need judges, referees, and scorekeepers. If you can help, or you just have a question, email <a href={mailto('SBHS tournament question')}>{site.email}</a>.
+              </p>
+            </>
+          )}
+        </div>
       </div>
     </div>
   </section>
@@ -146,8 +176,7 @@ const intro = isPast
     <section class="section home" aria-labelledby="home-title">
       <div class="wrap home__grid">
         <div>
-          <SectionHead label="Results at our tournament" id="home-title" title={`SB team awards <span class="gold">at home</span>`} />
-          <p class="mute home__note" data-reveal>Awards won by South Brunswick teams at our own tournament, from the official results.</p>
+          <SectionHead id="home-title" title={`What we won <span class="gold">at home</span>`} />
           {latestPhotos.results && (
             <figure class="home__photo">
               <div class="frame home__frame" data-reveal="mask">
@@ -181,7 +210,7 @@ const intro = isPast
   <!-- Photos from earlier tournaments -->
   <section class="section shots" aria-labelledby="shots-title">
     <div class="wrap">
-      <SectionHead label="From past years" id="shots-title" title={`Tournament day <span class="gold">at SBHS</span>`} />
+      <SectionHead id="shots-title" title={`Tournament day <span class="gold">at SBHS</span>`} />
       <ul class="shots__grid">
         {gallery.map((p, i) => (
           <li>
@@ -192,7 +221,7 @@ const intro = isPast
                   formats={['avif', 'webp']}
                   fallbackFormat="jpg"
                   widths={[480, 720, p.src.width]}
-                  sizes="(min-width: 1100px) 330px, (min-width: 640px) 46vw, 92vw"
+                  sizes="(min-width: 900px) 20vw, 92vw"
                   alt={p.alt}
                   style={p.position && `object-position:${p.position}`}
                 />
@@ -208,15 +237,7 @@ const intro = isPast
   <!-- Archive -->
   <section class="section past" aria-labelledby="past-title">
     <div class="wrap">
-      <div class="past__head">
-        <SectionHead label="Archive" id="past-title" title={`Earlier <span class="gold">tournaments</span>`} />
-        <figure class="past__photo" data-reveal>
-          <div class="frame">
-            <Picture src={tournamentPhotos.commons2024.src} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[400, 800]} sizes="400px" alt={tournamentPhotos.commons2024.alt} />
-          </div>
-          <figcaption class="caption">{tournamentPhotos.commons2024.caption}</figcaption>
-        </figure>
-      </div>
+      <SectionHead id="past-title" title={`Earlier <span class="gold">tournaments</span>`} />
 
       <div class="past__list">
         {archive.map((ev) => {
@@ -231,16 +252,16 @@ const intro = isPast
               </summary>
               <div class="past__body">
                 <dl class="details details--compact">
-                  <div><dt class="label label--sm">Venue</dt><dd>{ev.venue}</dd></div>
+                  <div><dt class="label label--sm">Where</dt><dd>{ev.venue}</dd></div>
                   <div><dt class="label label--sm">Address</dt><dd>{ev.address}</dd></div>
                   <div><dt class="label label--sm">Event code</dt><dd>{ev.eventCode}</dd></div>
                   <div><dt class="label label--sm">Grade level</dt><dd>{ev.gradeLevel}</dd></div>
-                  {ev.capacity && <div><dt class="label label--sm">Capacity</dt><dd>{ev.capacity} teams</dd></div>}
+                  {ev.capacity && <div><dt class="label label--sm">Spots</dt><dd>{ev.capacity} teams</dd></div>}
                 </dl>
 
                 {sb.length > 0 && (
                   <div class="past__block">
-                    <h3 class="label">SB team awards at this event</h3>
+                    <h3 class="label">What we won</h3>
                     <ul class="wins wins--compact">
                       {sb.map((a) => (
                         <li>
@@ -266,15 +287,15 @@ const intro = isPast
 
                 {ev.awardsOffered.length > 0 && (
                   <div class="past__block">
-                    <h3 class="label">Awards offered</h3>
+                    <h3 class="label">Awards</h3>
                     <table class="atable atable--compact">
                       <caption class="sr-only-sb">Awards offered at the {ev.name}</caption>
-                      <thead><tr><th scope="col">Award</th><th scope="col">Qualifies for</th></tr></thead>
+                      <thead><tr><th scope="col">Award</th><th scope="col">Qualifies for states?</th></tr></thead>
                       <tbody>
                         {ev.awardsOffered.map((a) => (
                           <tr>
                             <th scope="row">{a.award}</th>
-                            <td class:list={[a.qualifies && 'q']}>{a.qualifies ?? 'Does not qualify'}</td>
+                            <td class:list={[a.qualifies && 'q']}>{a.qualifies ? 'Yes' : 'No'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -283,30 +304,12 @@ const intro = isPast
                 )}
 
                 <a class="link-arrow" href={eventUrl(ev.eventCode)} target="_blank" rel="noopener noreferrer">
-                  Official event page <Icon name="arrow-up-right" size={16} /><span class="sr-only-sb"> (opens in a new tab)</span>
+                  Event page <Icon name="arrow-up-right" size={16} /><span class="sr-only-sb"> (opens in a new tab)</span>
                 </a>
               </div>
             </details>
           );
         })}
-      </div>
-
-      <div class="next" data-reveal>
-        {isPast ? (
-          <>
-            <p class="label label--gold">Looking for an upcoming event?</p>
-            <p>
-              Current VEX tournaments, including any future South Brunswick events, are listed on <a href="https://events.vex.com/" target="_blank" rel="noopener noreferrer">VEX Events<span class="sr-only-sb"> (opens in a new tab)</span></a>. For questions about our tournament, email <a href={mailto('SBHS tournament question')}>{site.email}</a>.
-            </p>
-          </>
-        ) : (
-          <>
-            <p class="label label--gold">Coming to our {formatDate(latest.date, 'short')} tournament?</p>
-            <p>
-              Teams register on the <a href={eventUrl(latest.eventCode)} target="_blank" rel="noopener noreferrer">official event page<span class="sr-only-sb"> (opens in a new tab)</span></a>. We’re also looking for volunteer judges, referees, and scorekeepers. For questions or to volunteer, email <a href={mailto('SBHS tournament question')}>{site.email}</a>.
-            </p>
-          </>
-        )}
       </div>
     </div>
   </section>
@@ -314,52 +317,111 @@ const intro = isPast
   <ClosingCTA />
 </Layout>
 
+<script>
+  // Counts down in whole minutes. Says so on the day, and goes away after it.
+  const el = document.querySelector<HTMLElement>('[data-countdown]');
+  if (el) {
+    const start = new Date(el.dataset.countdown!).getTime();
+    const dayEnd = new Date(`${el.dataset.countdown!.slice(0, 10)}T23:59:59-05:00`).getTime();
+    const tick = () => {
+      const now = Date.now();
+      if (now > dayEnd) { el.hidden = true; return; }
+      if (now >= start) {
+        el.dataset.today = '';
+        el.querySelector('[data-left-label]')!.textContent = 'It’s today';
+        return;
+      }
+      const left = Math.ceil((start - now) / 60000);
+      const parts: Record<string, number> = { day: Math.floor(left / 1440), hour: Math.floor(left / 60) % 24, minute: left % 60 };
+      for (const [unit, n] of Object.entries(parts)) {
+        el.querySelector(`[data-left="${unit}"]`)!.textContent = String(n);
+        el.querySelector(`[data-left-unit="${unit}"]`)!.textContent = n === 1 ? unit : `${unit}s`;
+      }
+    };
+    tick();
+    setInterval(tick, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  }
+</script>
+
 <style>
-  .ev__top { display: grid; gap: 2.5rem; align-items: start; }
-  @media (min-width: 1024px) { .ev__top { grid-template-columns: 4fr 8fr; gap: 4rem; } }
+  .ev { padding-top: clamp(2.5rem, 4.5vw, 4.25rem); }
+  .ev__top { display: grid; gap: 2.5rem 3.5rem; align-items: start; }
+  @media (min-width: 1024px) { .ev__top--photo { grid-template-columns: 7fr 5fr; } }
+  .ev__main { display: grid; gap: 1.5rem 2rem; align-items: start; }
+  @media (min-width: 640px) { .ev__main { grid-template-columns: auto minmax(0, 1fr); } }
   .ev__date {
     display: grid;
     justify-items: start;
-    padding: 1.75rem 1.75rem 1.5rem;
+    padding: 1.1rem 1.5rem 1rem 1.25rem;
     border: 1px solid var(--color-line-strong);
     border-top: 3px solid var(--color-gold);
     background: var(--color-coal);
-    max-width: 22rem;
+    justify-self: start;
   }
-  .ev__month { font-family: var(--font-display); font-weight: 800; font-size: 2rem; text-transform: uppercase; color: var(--color-gold); line-height: 1; }
-  .ev__day { font-size: clamp(8rem, 16vw, 12rem); line-height: 0.8; margin: 0.5rem 0 1rem; }
-  .ev__intro { display: grid; gap: 1.25rem; justify-items: start; }
-  .ev__status { display: flex; align-items: center; gap: 0.6rem; }
-  .ev__name { max-width: 18ch; }
+  .ev__month { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; text-transform: uppercase; color: var(--color-gold); line-height: 1; }
+  .ev__day { font-size: clamp(5.5rem, 9vw, 7.5rem); line-height: 0.8; margin: 0.5rem 0 0.8rem; }
+  .ev__intro { display: grid; gap: 1.35rem; justify-items: start; }
+
+  .count { display: grid; gap: 0.7rem; }
+  .count[data-today] .count__row { display: none; }
+  .count__row { display: flex; font-variant-numeric: tabular-nums; }
+  .count__unit { display: grid; gap: 0.35rem; }
+  .count__unit + .count__unit { margin-left: 1.25rem; padding-left: 1.25rem; border-left: 1px solid var(--color-line-strong); }
+  .count__n { min-width: 1.05em; font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; line-height: 0.85; }
   .ev__intro .mute { max-width: 56ch; }
+  /* Phones: the date sits beside the title */
+  @media (max-width: 639px) {
+    .ev__main { grid-template-columns: auto minmax(0, 1fr); gap: 1rem; }
+    .ev__intro { display: contents; }
+    .ev__intro .h2 { align-self: center; font-size: 1.85rem; }
+    .ev__intro > :not(.h2) { grid-column: 1 / -1; justify-self: start; }
+    .count { margin-block: 0.4rem 0.35rem; }
+    .ev__date { padding: 0.75rem 0.9rem 0.7rem 0.8rem; }
+    .ev__month { font-size: 1.25rem; }
+    .ev__day { font-size: 4rem; margin: 0.35rem 0 0.55rem; }
+    .details:not(.details--compact) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .details:not(.details--compact) div { padding: 1rem 0.95rem 1.1rem; }
+    .details:not(.details--compact) dd { font-size: 1.2rem; }
+  }
 
   .details {
-    margin: clamp(3rem, 6vw, 4.5rem) 0 0;
+    margin: var(--space-head) 0 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     border-top: 1px solid var(--color-line);
     border-left: 1px solid var(--color-line);
   }
-  .details div { padding: 1.1rem 1.25rem 1.25rem; border-right: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
-  .details dd { margin: 0.45rem 0 0; font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; text-transform: uppercase; line-height: 1.1; }
+  .details div { padding: 1.3rem 1.4rem 1.4rem; border-right: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
+  .details dd { margin: 0.55rem 0 0; font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; text-transform: uppercase; line-height: 1.1; }
+  .details dd span { display: block; margin-top: 0.45rem; font-family: var(--font-sans); font-weight: 400; font-size: 0.9375rem; line-height: 1.4; text-transform: none; color: var(--color-mute); }
+  @media (min-width: 960px) { .details:not(.details--compact) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .details--compact { margin-top: 0; }
   .details--compact dd { font-size: 1.1rem; }
 
   .day { background: var(--color-coal); border-block: 1px solid var(--color-line); }
-  .day__grid { display: grid; gap: 4rem; }
-  @media (min-width: 1024px) { .day__grid { grid-template-columns: 1fr 1fr; gap: 5rem; } }
-  .sched { list-style: none; margin: 2.5rem 0 0; padding: 0; border-top: 1px solid var(--color-line); }
-  .sched li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 0.95rem 0; border-bottom: 1px solid var(--color-line); }
+  .day__grid { display: grid; gap: 3.5rem; }
+  @media (min-width: 1024px) { .day__grid { grid-template-columns: 7fr 5fr; gap: 4rem; } }
+  .sched { list-style: none; margin: var(--space-head) 0 0; padding: 0; border-top: 1px solid var(--color-line); }
+  .sched li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--color-line); }
   .sched__time { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--color-gold); letter-spacing: 0.04em; padding-top: 0.15rem; }
   .sched__item { color: var(--color-paper); }
   .sched--compact { margin-top: 0.75rem; }
   .sched--compact li { padding: 0.6rem 0; }
-  @media (max-width: 479px) { .sched li { grid-template-columns: 1fr; gap: 0.2rem; } }
+  @media (max-width: 479px) {
+    .sched li { grid-template-columns: 8.2rem minmax(0, 1fr); gap: 0.75rem; }
+    .sched__time { font-size: 0.75rem; letter-spacing: 0; }
+    .sched__item { font-size: 0.975rem; line-height: 1.45; }
+  }
 
-  .atable { width: 100%; margin-top: 2.5rem; border-collapse: collapse; }
-  .atable th, .atable td { text-align: left; padding: 0.9rem 0.5rem 0.9rem 0; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
-  .atable thead th { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-mute); border-bottom-color: var(--color-line-strong); }
-  .atable tbody th { font-weight: 500; display: flex; align-items: center; gap: 0.75rem; }
+  .atable { width: 100%; margin-top: var(--space-head); border-collapse: collapse; }
+  .atable th, .atable td { text-align: left; padding: 0.85rem 0.5rem 0.85rem 0; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
+  .atable thead th { padding-top: 0; }
+  .atable :is(th, td):last-child { width: 1%; padding-right: 0; white-space: nowrap; }
+  .atable tr > :only-child { width: auto; }
+  .atable thead th { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-mute); border-bottom-color: var(--color-line-strong); }
+  .atable tbody th { font-weight: 500; }
+  .atable__name { display: flex; align-items: center; gap: 0.75rem; }
   .atable :global(.atable__icon) { color: var(--color-gold); flex: none; }
   .atable td { color: var(--color-dim); font-size: 0.95rem; }
   .atable td.q { color: var(--color-paper); }
@@ -367,23 +429,26 @@ const intro = isPast
   .atable--compact { margin-top: 0.5rem; }
   .atable--compact th, .atable--compact td { padding: 0.6rem 0.5rem 0.6rem 0; }
 
-  .home__grid { display: grid; gap: 2.5rem; align-items: end; }
+  .home__grid { display: grid; gap: 2rem; align-items: end; }
   @media (min-width: 1024px) { .home__grid { grid-template-columns: 5fr 7fr; gap: 4rem; align-items: start; } }
-  .home__note { margin-top: 1rem; max-width: 34rem; }
-  .home__photo { margin-top: 2rem; }
+  .home__photo { margin-top: var(--space-head); }
   .home__frame { aspect-ratio: 4 / 3; }
   .home__frame :global(picture), .ev__frame :global(picture) { display: block; height: 100%; }
-  .ev__photo { margin-top: clamp(2.5rem, 5vw, 4rem); }
   .atable__note { margin-top: 1rem; font-size: 0.875rem; }
   .atable__note a { color: var(--color-paper); text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 0.2em; }
   .shots { border-top: 1px solid var(--color-line); }
-  .shots__grid { list-style: none; margin: clamp(2rem, 4vw, 3rem) 0 0; padding: 0; display: grid; gap: 1.5rem 1rem; }
-  @media (min-width: 640px) { .shots__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1100px) { .shots__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .ev__frame { aspect-ratio: 3 / 2; }
+  .shots__grid { list-style: none; margin: var(--space-head) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 0.75rem; }
+  .shots__grid li:first-child { grid-column: 1 / -1; }
+  @media (min-width: 640px) and (max-width: 899px) {
+    .shots__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .shots__grid li, .shots__grid li:first-child { grid-column: span 2; }
+    .shots__grid li:nth-child(-n + 2) { grid-column: span 3; }
+    .ev__frame { aspect-ratio: 5 / 2; }
+  }
+  @media (min-width: 900px) { .shots__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; } .shots__grid li:first-child { grid-column: auto; } }
   .shots__frame { aspect-ratio: 4 / 3; }
   .shots__frame :global(picture) { display: block; height: 100%; }
-  .ev__frame { aspect-ratio: 16 / 9; }
-  @media (max-width: 767px) { .ev__frame { aspect-ratio: 4 / 3; } }
   .wins { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
   .wins li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--color-line); }
   .wins :global(.wins__icon) { color: var(--color-gold); }
@@ -395,12 +460,7 @@ const intro = isPast
   .wins--compact :global(.wins__team) { font-size: 1.5rem; }
 
   .past { border-top: 1px solid var(--color-line); }
-  .past__head { display: grid; gap: 2.5rem; align-items: end; }
-  @media (min-width: 900px) { .past__head { grid-template-columns: 1fr auto; } }
-  .past__photo { width: 400px; max-width: 100%; }
-  .past__photo .frame { aspect-ratio: 4 / 3; }
-  .past__photo :global(picture) { display: block; height: 100%; }
-  .past__list { margin-top: clamp(2.5rem, 5vw, 3.5rem); border-top: 1px solid var(--color-line); }
+  .past__list { margin-top: var(--space-head); border-top: 1px solid var(--color-line); }
   .past__item { border-bottom: 1px solid var(--color-line); }
   .past__item summary {
     list-style: none;
@@ -408,7 +468,7 @@ const intro = isPast
     grid-template-columns: 1fr auto;
     gap: 0.5rem 1.5rem;
     align-items: center;
-    padding: 1.5rem 0;
+    padding: 1.35rem 0;
     cursor: pointer;
     min-height: 44px;
   }
@@ -425,11 +485,11 @@ const intro = isPast
   .past__item[open] .past__toggle { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
   .past__item[open] .past__toggle::after { transform: translate(-50%, -50%) rotate(0deg); }
   .past__item summary:hover .past__toggle { border-color: var(--color-gold); }
-  .past__body { padding: 0 0 2.5rem; display: grid; gap: 2rem; }
+  .past__body { padding: 0.5rem 0 2rem; display: grid; gap: 1.75rem; }
   @media (min-width: 900px) { .past__body { padding-left: 11.5rem; } }
   .past__block h3 { margin-bottom: 0.25rem; }
 
-  .next { margin-top: 3.5rem; padding: 1.75rem; border: 1px solid var(--color-line-strong); border-left: 3px solid var(--color-gold); display: grid; gap: 0.6rem; max-width: 52rem; }
+  .next { margin-top: 2.5rem; padding: 1.5rem 1.75rem; border: 1px solid var(--color-line-strong); border-left: 3px solid var(--color-gold); display: grid; gap: 0.6rem; }
   .next p:last-child { color: var(--color-mute); }
   .next a { color: var(--color-paper); text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 0.2em; }
   .next a:hover { color: var(--color-gold); }

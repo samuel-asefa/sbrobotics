@@ -9,42 +9,41 @@ import Icon from '../components/Icon.astro';
 import ClosingCTA from '../components/ClosingCTA.astro';
 import { site, mailto, eventUrl } from '../data/site';
 import { milestones } from '../data/milestones';
-import { latestRosterSeason, memberCount, officers, seasonLabel, teamsForSeason } from '../lib/data';
+import { latestRosterSeason, memberCount, officers, seasonLabel, teamName, teamsForSeason } from '../lib/data';
 
 const season = latestRosterSeason;
 const teams = teamsForSeason(season);
 const clubOfficers = officers(season);
 
 const vex = [
-  { title: 'A new game each season', text: 'Every year VEX Robotics and the REC Foundation release a new game. Teams design and build a robot from the VEX V5 system to play it, so every season starts from scratch.' },
-  { title: 'Two-on-two matches', text: 'Matches pit two alliances of two teams against each other. Each match opens with a 15-second autonomous period, when robots run only on their code, followed by 1 minute 45 seconds of driver control.' },
-  { title: 'Robot skills', text: 'In the Robot Skills Challenge one robot works alone, with one-minute driver and autonomous runs, to post the highest combined score.' },
-  { title: 'Judged awards', text: 'Judges read each team’s engineering notebook and interview the students. Awards like Excellence, Design, Innovate, and Think are decided by judges, separately from match results.' },
-  { title: 'Qualifying', text: 'Results at local tournaments qualify teams for the New Jersey state championship, and strong state results can earn a place at the VEX Robotics World Championship.' },
+  { title: 'New game every year', text: 'VEX announces the game in the spring and everyone builds a robot for it out of V5 parts. Last year’s robot won’t help you much.' },
+  { title: 'Two on two', text: 'It’s two teams against two teams. The first 15 seconds are auton, so the robot runs on its code and nobody touches a controller. Then you drive for 1:45.' },
+  { title: 'Skills', text: 'Just your robot on the field. You get a minute to drive and a minute of auton, and the two scores get added up.' },
+  { title: 'Judging', text: 'Judges read our notebooks and interview us. That’s where awards like Design, Innovate, and Think come from.' },
+  { title: 'Getting to Worlds', text: 'If you do well at a local tournament, you go to states. Do well enough there and you go to Worlds. A high skills rank can get you in too, which is how 750S made it in 2026.' },
+];
+const questions = [
+  { q: 'Do I need experience?', a: 'No. You’ll pick up CAD, coding, and tools once you’re on a team.' },
+  { q: 'How much time does it take?', a: 'A lot. There’s work outside of school, and around tournaments that can mean weekends and some breaks.' },
+  { q: 'What if I don’t want to code?', a: 'Then don’t. Teams also need people who build, drive, do CAD, and run the notebook.' },
 ];
 ---
-<Layout title="About" description="What South Brunswick Robotics does, how the VEX V5 Robotics Competition works, our history since 2012, and what to expect if you join.">
+<Layout title="About" description="How VEX works, how our six teams are set up, every year we’ve made states or Worlds, and how to join.">
   <PageHero
-    label="About"
     lines={[{ text: 'Built by', style: 'outline' }, { text: 'students' }, { text: 'since 2012', style: 'gold' }]}
-    intro="South Brunswick Robotics is the VEX V5 Robotics Competition program at South Brunswick High School in Monmouth Junction, New Jersey. Students compete as six teams, 750B, C, E, R, S, and W, and each team builds its own robot."
-    meta={[
-      { k: 'Founded', v: String(site.founded) },
-      { k: 'Teams', v: `${teams.length} in ${seasonLabel(season)}` },
-      { k: 'Students listed', v: `${memberCount(season)} in ${seasonLabel(season)}` },
-      { k: 'Program', v: 'VEX V5RC' },
-    ]}
+    intro={`We’re the robotics club at South Brunswick High School. There are ${memberCount(season)} of us this year, and we compete in VEX as six teams: 750S, B, C, R, E, and W.`}
   />
 
   <!-- What is VEX -->
   <section class="section" aria-labelledby="vex-title">
     <div class="wrap">
       <div class="split">
-        <SectionHead label="The competition" id="vex-title" title={`How VEX <span class="gold">robotics works</span>`} />
+        <SectionHead id="vex-title" title={`How VEX <span class="gold">works</span>`} />
         <p class="lead" data-reveal style="--d:1">
-          The VEX V5 Robotics Competition is an engineering challenge run like a sports season. Teams score points in matches and are judged on their engineering notebooks and interviews.
+          It runs like a sports season. There are local tournaments all winter, then states, then Worlds.
         </p>
       </div>
+      <div class="vex">
       <ol class="facts">
         {vex.map((f, i) => (
           <li class="fact" data-reveal style={`--d:${i % 3}`}>
@@ -53,105 +52,99 @@ const vex = [
           </li>
         ))}
       </ol>
-    </div>
-  </section>
-
-  <figure class="band">
-    <div class="frame band__frame" data-reveal="mask">
-      <div class="band__img" data-parallax="0.06">
-        <Picture
-          src={photos.robot750B.src}
-          formats={['avif', 'webp']}
-          fallbackFormat="jpg"
-          widths={[800, 1200, 1440]}
-          sizes="100vw"
-          alt={photos.robot750B.alt}
-          style={`object-position:${photos.robot750B.position}`}
-        />
+      <figure class="robot" data-reveal>
+        <div class="frame">
+          <Picture
+            src={photos.robot750B.src}
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            widths={[480, 800]}
+            sizes="(min-width: 1100px) 440px, (min-width: 720px) 46vw, 92vw"
+            alt={photos.robot750B.alt}
+            style={`object-position:${photos.robot750B.position}`}
+          />
+        </div>
+        <figcaption class="robot__cap">{photos.robot750B.caption}</figcaption>
+      </figure>
       </div>
     </div>
-    <figcaption class="caption wrap">{photos.robot750B.caption}</figcaption>
-  </figure>
+  </section>
 
   <!-- How the program is organized -->
   <section class="section org" aria-labelledby="org-title">
     <div class="wrap">
       <div class="split">
-        <SectionHead label="How we are organized" id="org-title" title={`Teams and <span class="gold">leadership</span>`} />
-        <div class="prose-sb" data-reveal style="--d:1">
-          <p>Every member belongs to one team, and each team builds and competes with its own robot. Each team has a captain and one or more vice-captains. Club leadership, including the presidents and workshop leads, comes from across the teams.</p>
-          <p>The program also runs community events, including a yearly Girl Powered workshop for middle school students, and hosts a VEX tournament at South Brunswick High School.</p>
-        </div>
+        <SectionHead id="org-title" title={`Teams and <span class="gold">leadership</span>`} />
+        <p class="mute" data-reveal style="--d:1">
+          Every team has a captain and a vice-captain. Read the team letters in order and you get SB CREW. The presidents and workshop leads run the club, and they’re on teams too.
+        </p>
       </div>
 
-      <div class="org__grid">
-        <div class="org__teams" data-reveal>
-          <p class="label">Teams in {seasonLabel(season)}</p>
-          <ul>
-            {teams.map((t) => (
-              <li>
-                <a href={`/roster?season=${season}#team-${season}-${t.id}`}>
-                  <TeamId id={t.id} />
-                  <span class="label label--sm">{t.members.length} members</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div class="org__officers" data-reveal style="--d:1">
-          <p class="label">Club leadership in {seasonLabel(season)}</p>
-          <ul>
-            {clubOfficers.map((o) => (
-              <li>
-                <span class="org__name">{o.name}</span>
-                <span class="label label--sm">{o.role}{o.team && <>, <TeamId id={o.team} /></>}</span>
-              </li>
-            ))}
-          </ul>
-          <a class="link-arrow" href="/roster">See the full roster <Icon name="arrow-right" size={16} /></a>
-        </div>
-      </div>
+      <ul class="org__teams" data-reveal>
+        {teams.map((t) => (
+          <li>
+            <a href={`/roster?season=${season}#team-${season}-${t.id}`}>
+              <TeamId id={t.id} />
+              <span class="org__team">{teamName(season, t.id)}</span>
+              <span class="label label--sm">{t.members.length} members</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="label org__sub">{seasonLabel(season)} leadership</h3>
+      <ul class="org__officers" data-reveal>
+        {clubOfficers.map((o) => (
+          <li>
+            <span class="org__name">{o.name}</span>
+            <span class="org__role">{o.role}{o.team && <>, <TeamId id={o.team} /></>}</span>
+          </li>
+        ))}
+        <li class="org__all"><a class="link-arrow" href="/roster">See the full roster <Icon name="arrow-right" size={16} /></a></li>
+      </ul>
     </div>
   </section>
 
   <!-- History -->
-  <section class="section history" aria-labelledby="history-title">
+  <section class="section history" id="history" aria-labelledby="history-title">
     <div class="wrap">
       <div class="split">
-        <SectionHead label="History" id="history-title" title={`Program <span class="gold">milestones</span>`} />
+        <SectionHead id="history-title" title={`States <span class="gold">and Worlds</span>`} />
         <p class="mute" data-reveal style="--d:1">
-          Every year an SB team won an award at the New Jersey state championship or qualified for the VEX Robotics World Championship, from official results.
+          The years one of our teams won something at states or made Worlds.
         </p>
+      </div>
+      <div class="ms ms--head" aria-hidden="true">
+        <span class="label label--sm">Year</span><span class="label label--sm">States</span><span class="label label--sm label--gold">Worlds</span>
       </div>
       <ol class="milestones">
         {milestones.map((m) => (
-          <li class="milestone" data-reveal>
-            <h3 class="milestone__year display display--italic">{m.year}</h3>
-            <div class="milestone__col">
-              <p class="label label--sm">State championship</p>
-              <ul class="milestone__awards">
+          <li class="ms">
+            <h3 class="ms__year display display--italic">{m.year}</h3>
+            <div class="ms__col">
+              <p class="label label--sm ms__k">States</p>
+              <ul class="ms__awards">
                 {m.awards?.map((a) => (
                   <li><TeamId id={a.team} /> <span>{a.won.join(', ')}</span></li>
                 ))}
               </ul>
               {m.state && (
-                <a class="milestone__src" href={eventUrl(m.state)} target="_blank" rel="noopener noreferrer">
+                <a class="ms__src" href={eventUrl(m.state)} target="_blank" rel="noopener noreferrer">
                   Event page <Icon name="arrow-up-right" size={13} />
                   <span class="sr-only-sb">for the {m.year} state championship (opens in a new tab)</span>
                 </a>
               )}
             </div>
             {m.worlds && (
-              <div class="milestone__col milestone__col--worlds">
-                <p class="label label--sm label--gold">World Championship</p>
-                <p class="milestone__worlds">
-                  {m.worlds.teams.map((t) => <TeamId id={t} />)}
-                  <span>{m.worlds.place}</span>
-                </p>
-                {m.worlds.note && <p class="milestone__note">{m.worlds.note}</p>}
+              <div class="ms__col">
+                <p class="label label--sm label--gold ms__k">Worlds</p>
+                <div class="ms__worlds">
+                  <p>{m.worlds.teams.map((t) => <><TeamId id={t} />{' '}</>)}<span>{m.worlds.place}</span></p>
+                  {m.worlds.note && <p class="ms__note">{m.worlds.note}</p>}
+                </div>
                 {(m.worlds.event || m.press) && (
-                  <a class="milestone__src" href={m.worlds.event ? eventUrl(m.worlds.event) : m.press!.href} target="_blank" rel="noopener noreferrer">
-                    {m.worlds.event ? 'Event page' : m.press!.label} <Icon name="arrow-up-right" size={13} />
+                  <a class="ms__src" href={m.worlds.event ? eventUrl(m.worlds.event) : m.press!.href} target="_blank" rel="noopener noreferrer">
+                    {m.worlds.event ? 'Event page' : m.press!.label.split(',')[0]} <Icon name="arrow-up-right" size={13} />
                     <span class="sr-only-sb">{m.worlds.event && `for the ${m.year} World Championship `}(opens in a new tab)</span>
                   </a>
                 )}
@@ -167,24 +160,16 @@ const vex = [
   <section class="section join" aria-labelledby="join-title">
     <div class="wrap">
       <div class="split">
-        <SectionHead label="Joining" id="join-title" title={`No experience <span class="gold">required</span>`} />
-        <div class="prose-sb" data-reveal style="--d:1">
-          <p>
-            You do not need to know CAD, programming, or how to use tools before you join. Strong teams are built from people with different talents: builders, programmers, drivers, note-takers, and organizers.
-          </p>
-          <p>
-            What matters most is motivation. Competitive robotics is a real commitment, with work outside school that can include some weekends and breaks during the season.
-          </p>
-        </div>
+        <SectionHead id="join-title" title={`Want <span class="gold">to join?</span>`} />
+        <p class="lead" data-reveal style="--d:1">
+          Email <a href={mailto('Joining SB Robotics')}>{site.email}</a> and ask. We’ll tell you how to get started.
+        </p>
       </div>
-      <ul class="expect">
-        <li data-reveal><span class="label label--gold">Bring</span><h3>Curiosity</h3><p>Be willing to try things, get them wrong, and fix them.</p></li>
-        <li data-reveal style="--d:1"><span class="label label--gold">Expect</span><h3>Real time</h3><p>Teams put in hours outside class, especially around tournaments.</p></li>
-        <li data-reveal style="--d:2"><span class="label label--gold">Learn</span><h3>On the team</h3><p>Design, building, coding, driving, and documentation are learned by doing.</p></li>
-      </ul>
-      <p class="join__ask" data-reveal>
-        Questions about joining, meetings, or the season calendar? Email <a href={mailto('Joining SB Robotics')}>{site.email}</a> and the team will point you in the right direction.
-      </p>
+      <dl class="faq">
+        {questions.map((x, i) => (
+          <div data-reveal style={`--d:${i}`}><dt>{x.q}</dt><dd>{x.a}</dd></div>
+        ))}
+      </dl>
     </div>
   </section>
 
@@ -192,73 +177,77 @@ const vex = [
 </Layout>
 
 <style>
-  .split { display: grid; gap: 1.5rem 4rem; align-items: end; }
+  .split { display: grid; gap: 1.1rem 4rem; align-items: end; }
   @media (min-width: 1024px) { .split { grid-template-columns: 7fr 5fr; } }
 
-  .facts {
-    list-style: none;
-    margin: clamp(3rem, 6vw, 4.5rem) 0 0;
-    padding: 0;
-    display: grid;
-    gap: 1px;
-    background: var(--color-line);
-    border: 1px solid var(--color-line);
-  }
-  @media (min-width: 720px) { .facts { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1100px) { .facts { grid-template-columns: repeat(3, 1fr); } }
-  .fact { background: var(--color-ink); padding: 2rem 1.75rem 2.25rem; display: grid; gap: 0.9rem; align-content: start; }
-  .fact__title { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; text-transform: uppercase; line-height: 1.05; }
-  .fact p { color: var(--color-mute); font-size: 0.99rem; }
+  .vex { margin-top: var(--space-head); display: grid; gap: 1px; background: var(--color-line); border: 1px solid var(--color-line); }
+  .facts { list-style: none; margin: 0; padding: 0; display: contents; }
+  @media (min-width: 720px) { .vex { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .vex { grid-template-columns: repeat(3, 1fr); } }
+  .fact { background: var(--color-ink); padding: clamp(1.6rem, 2.4vw, 2.25rem) clamp(1.5rem, 2.2vw, 2.1rem) clamp(1.8rem, 2.6vw, 2.5rem); display: grid; gap: 0.85rem; align-content: start; }
+  .fact__title { font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; text-transform: uppercase; line-height: 1.05; }
+  .fact p { color: var(--color-mute); font-size: 1.03rem; line-height: 1.6; }
   .fact:nth-child(5) { background: var(--color-gold); color: var(--color-ink); }
   .fact:nth-child(5) p { color: rgb(10 10 11 / 0.8); }
-  @media (min-width: 1100px) { .fact:nth-child(5) { grid-column: span 2; } }
+  .robot { position: relative; margin: 0; min-height: 14rem; background: var(--color-ink); }
+  .robot .frame { position: absolute; inset: 0; }
+  .robot :global(picture), .robot :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .robot__cap { position: absolute; left: 0; bottom: 0; padding: 0.35rem 0.6rem; background: rgb(10 10 11 / 0.75); font-size: 0.8125rem; line-height: 1.3; color: var(--color-paper); }
 
-  .band { margin: 0 0 clamp(3rem, 6vw, 5rem); }
-  .band__frame { height: clamp(320px, 52vw, 640px); }
-  .band__img { position: absolute; inset: 0; }
-  .band__img :global(picture), .band__img :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .band__img :global(img) { filter: saturate(0.8) brightness(0.85); }
   .org { background: var(--color-coal); border-block: 1px solid var(--color-line); }
-  .org__grid { margin-top: clamp(3rem, 6vw, 4.5rem); display: grid; gap: 3rem; }
-  @media (min-width: 1024px) { .org__grid { grid-template-columns: 7fr 5fr; gap: 4rem; } }
-  .org__teams ul { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--color-line); }
-  @media (min-width: 640px) { .org__teams ul { grid-template-columns: repeat(3, 1fr); } }
-  .org__teams li { border-bottom: 1px solid var(--color-line); }
-  .org__teams a { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem 0; transition: transform var(--dur) var(--ease-out-expo); }
-  .org__teams a:hover { transform: translateX(6px); }
-  .org__teams :global(.team-id) { font-size: clamp(2.75rem, 5vw, 4rem); }
-  .org__officers ul { list-style: none; margin: 1rem 0 1.5rem; padding: 0; border-top: 1px solid var(--color-line); }
-  .org__officers li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding: 1rem 0; border-bottom: 1px solid var(--color-line); }
-  .org__name { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; text-transform: uppercase; }
-  .org__officers :global(.team-id) { font-size: 1.05em; font-style: normal; }
+  .org ul { list-style: none; padding: 0; }
+  .org__teams { margin: var(--space-head) 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--color-line); border: 1px solid var(--color-line); }
+  @media (min-width: 560px) { .org__teams { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1024px) { .org__teams { grid-template-columns: repeat(6, 1fr); } }
+  .org__teams a { height: 100%; display: grid; gap: 0.5rem; align-content: start; padding: 1.6rem 1.35rem 1.5rem; background: var(--color-coal); transition: background-color var(--dur-fast); }
+  .org__teams a:hover, .org__teams a:focus-visible { background: var(--color-graphite); }
+  .org__teams a:focus-visible { outline-offset: -3px; }
+  .org__teams :global(.team-id) { font-size: clamp(2.75rem, 4.2vw, 3.6rem); }
+  .org__team { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; text-transform: uppercase; line-height: 1; }
+  .org__sub { margin: clamp(2.25rem, 3.6vw, 3.25rem) 0 1rem; }
+  .org__officers { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1rem, 3vw, 2rem); border-top: 1px solid var(--color-line-strong); }
+  @media (min-width: 1100px) { .org__officers { grid-template-columns: repeat(4, 1fr); } }
+  .org__officers li { display: grid; gap: 0.35rem; align-content: center; padding: 1.2rem 0; border-bottom: 1px solid var(--color-line); }
+  .org__name { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; text-transform: uppercase; line-height: 1.1; }
+  .org__role { color: var(--color-mute); font-size: 0.9375rem; line-height: 1.3; }
+  .org__role :global(.team-id) { font-size: 1.1em; }
 
-  .milestones { list-style: none; margin: clamp(3rem, 6vw, 4.5rem) 0 0; padding: 0; border-top: 1px solid var(--color-line); position: relative; }
-  .milestone {
-    display: grid;
-    gap: 1.25rem 2rem;
-    padding: 1.75rem 0 1.25rem;
-    border-bottom: 1px solid var(--color-line);
+  .milestones { list-style: none; margin: 0; padding: 0; }
+  .ms { display: grid; gap: 0.75rem 2.5rem; align-items: start; padding: 1.5rem 0; border-bottom: 1px solid var(--color-line); }
+  .ms--head { display: none; }
+  .ms__year { font-size: clamp(2.4rem, 3.4vw, 2.9rem); line-height: 0.85; color: var(--color-gold); }
+  .ms__col { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 1rem; align-items: start; }
+  .ms__k { grid-column: 1 / -1; }
+  @media (min-width: 900px) {
+    .ms { grid-template-columns: 6rem 1.35fr 1fr; }
+    .ms--head { display: grid; margin-top: var(--space-head); padding: 0 0 0.6rem; border-bottom-color: var(--color-line-strong); }
+    .ms__k { display: none; }
   }
-  @media (min-width: 768px) { .milestone { grid-template-columns: 9rem 1.25fr 1fr; gap: 1.25rem 2.5rem; } }
-  .milestone__year { font-size: clamp(2.6rem, 4.5vw, 3.75rem); line-height: 0.85; color: var(--color-gold); }
-  .milestone__col { display: grid; gap: 0.6rem; align-content: start; justify-items: start; }
-  .milestone__awards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
-  .milestone__awards li { display: grid; grid-template-columns: 3.75rem 1fr; align-items: baseline; }
-  .milestone__awards span:last-child { font-size: 1.05rem; line-height: 1.35; }
-  .milestone :global(.team-id) { font-size: 1.6rem; }
-  .milestone__worlds { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
-  .milestone__worlds > span:last-child { font-size: 1.05rem; }
-  .milestone__note { color: var(--color-mute); font-size: 0.95rem; }
-  .milestone__src { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-dim); }
-  .milestone__src:hover { color: var(--color-gold); }
+  /* Phones: year on the left, event link next to each label */
+  @media (max-width: 899px) {
+    .milestones { margin-top: var(--space-head); border-top: 1px solid var(--color-line); }
+    .ms { grid-template-columns: 3.9rem minmax(0, 1fr); gap: 1.1rem 1rem; }
+    .ms__year { grid-row: span 2; font-size: 2.1rem; }
+    .ms__col { grid-column: 2; align-items: center; }
+    .ms__col .ms__k { grid-area: 1 / 1; }
+    .ms__col .ms__src { grid-area: 1 / 2; }
+    .ms__col > :is(.ms__awards, .ms__worlds) { grid-area: 2 / 1 / 3 / 3; }
+  }
+  .ms__awards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+  .ms__awards li { display: grid; grid-template-columns: 3.75rem 1fr; align-items: baseline; }
+  .ms__col span { line-height: 1.35; }
+  .ms :global(.team-id) { font-size: 1.5rem; line-height: 1; }
+  .ms__worlds :global(.team-id) { margin-right: 0.35rem; }
+  .ms__note { color: var(--color-mute); font-size: 0.95rem; line-height: 1.35; }
+  .ms__src { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; margin-block: -0.55rem; font-size: 0.875rem; color: var(--color-dim); white-space: nowrap; }
+  .ms__src:hover, .ms__src:focus-visible { color: var(--color-gold); }
 
   .join { border-top: 1px solid var(--color-line); }
-  .expect { list-style: none; margin: clamp(3rem, 6vw, 4.5rem) 0 0; padding: 0; display: grid; gap: 2rem; }
-  @media (min-width: 768px) { .expect { grid-template-columns: repeat(3, 1fr); } }
-  .expect li { border-top: 2px solid var(--color-gold); padding-top: 1.25rem; display: grid; gap: 0.6rem; }
-  .expect h3 { font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: clamp(2.2rem, 3.5vw, 3rem); text-transform: uppercase; line-height: 0.9; }
-  .expect p { color: var(--color-mute); }
-  .join__ask { margin-top: 3rem; color: var(--color-mute); max-width: 60ch; }
-  .join__ask a { color: var(--color-paper); text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 0.2em; }
-  .join__ask a:hover { color: var(--color-gold); }
+  .join .lead a { text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 0.2em; }
+  .join .lead a:hover { color: var(--color-gold); }
+  .faq { margin: var(--space-head) 0 0; display: grid; gap: 2.25rem 2.5rem; }
+  @media (min-width: 768px) { .faq { grid-template-columns: repeat(3, 1fr); } }
+  .faq div { border-top: 2px solid var(--color-gold); padding-top: 1.35rem; }
+  .faq dt { font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: clamp(1.7rem, 2.3vw, 2rem); text-transform: uppercase; line-height: 1; }
+  .faq dd { margin: 0.8rem 0 0; color: var(--color-mute); max-width: 40ch; }
 </style>

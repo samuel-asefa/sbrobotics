@@ -17,7 +17,7 @@ export const milestones: Milestone[] = [
     year: 2013,
     awards: [{ team: '750C', won: ['Excellence Award'] }],
     state: 'RE-VRC-13-9193',
-    worlds: { teams: ['750C'], place: 'Anaheim, CA', note: 'Qualified through the Excellence Award' },
+    worlds: { teams: ['750C'], place: 'Anaheim, CA', note: 'Qualified with the Excellence Award' },
     press: { label: 'The Sun, Feb 27, 2013', href: 'https://thesunpapers.com/2013/02/27/east-robotics-team-crowned-state-champions-yet-again/' },
   },
   {
@@ -62,7 +62,7 @@ export const milestones: Milestone[] = [
     year: 2020,
     awards: [{ team: '750S', won: ['Design Award'] }],
     state: 'RE-VRC-19-1286',
-    worlds: { teams: ['750S'], place: 'Qualified', note: 'Event canceled because of COVID-19' },
+    worlds: { teams: ['750S'], place: 'Qualified', note: 'Canceled because of COVID' },
   },
   {
     year: 2023,
@@ -83,7 +83,7 @@ export const milestones: Milestone[] = [
     year: 2026,
     awards: [{ team: '750B', won: ['Judges Award'] }],
     state: 'RE-V5RC-25-2959',
-    worlds: { teams: ['750S'], place: 'St. Louis, MO', note: 'Qualified through robot skills', event: 'RE-V5RC-26-4025' },
+    worlds: { teams: ['750S'], place: 'St. Louis, MO', note: 'Qualified through skills', event: 'RE-V5RC-26-4025' },
   },
 ];
 

@@ -2,7 +2,6 @@
   "2027": {
     "label": "2026–27",
     "game": "Override",
-    "recordNote": "",
     "teamNames": {
       "750B": "Blitz",
       "750C": "Cobras",
@@ -16,7 +15,6 @@
   "2026": {
     "label": "2025–26",
     "game": "Push Back",
-    "recordNote": "All team awards for the 2025–26 season, from each team’s VEX Events page.",
     "teamNames": {
       "750B": "Blitz",
       "750C": "Cobras",
@@ -35,14 +33,13 @@
         "teams": [
           "750S"
         ],
-        "summary": "750S competed in the Spirit division of the high school V5RC event, one of 865 teams entered."
+        "summary": "750S made it to Worlds and played in the Spirit division."
       }
     ]
   },
   "2025": {
     "label": "2024–25",
     "game": "High Stakes",
-    "recordNote": "All team awards for the 2024–25 season, from each team’s VEX Events page.",
     "teamNames": {
       "750B": "Blitz",
       "750C": "Cobras",
@@ -61,14 +58,79 @@
         "teams": [
           "750B"
         ],
-        "summary": "750B competed in the Math division of the high school V5RC event, one of 831 teams entered."
+        "summary": "750B made it to Worlds and played in the Math division."
       }
     ]
   },
   "2024": {
     "label": "2023–24",
     "game": "Over Under",
-    "recordNote": "All team awards for the 2023–24 season, from each team’s VEX Events page.",
+    "teamNames": {},
+    "milestones": []
+  },
+  "2023": {
+    "label": "2022–23",
+    "game": "Spin Up",
+    "teamNames": {},
+    "milestones": []
+  },
+  "2022": {
+    "label": "2021–22",
+    "game": "Tipping Point",
+    "teamNames": {},
+    "milestones": []
+  },
+  "2021": {
+    "label": "2020–21",
+    "game": "Change Up",
+    "teamNames": {},
+    "milestones": []
+  },
+  "2020": {
+    "label": "2019–20",
+    "game": "Tower Takeover",
+    "teamNames": {},
+    "milestones": []
+  },
+  "2019": {
+    "label": "2018–19",
+    "game": "Turning Point",
+    "teamNames": {},
+    "milestones": []
+  },
+  "2018": {
+    "label": "2017–18",
+    "game": "In the Zone",
+    "teamNames": {},
+    "milestones": []
+  },
+  "2017": {
+    "label": "2016–17",
+    "game": "Starstruck",
+    "teamNames": {},
+    "milestones": []
+  },
+  "2016": {
+    "label": "2015–16",
+    "game": "Nothing But Net",
+    "teamNames": {},
+    "milestones": []
+  },
+  "2015": {
+    "label": "2014–15",
+    "game": "Skyrise",
+    "teamNames": {},
+    "milestones": []
+  },
+  "2014": {
+    "label": "2013–14",
+    "game": "Toss Up",
+    "teamNames": {},
+    "milestones": []
+  },
+  "2013": {
+    "label": "2012–13",
+    "game": "Sack Attack",
     "teamNames": {},
     "milestones": []
   }

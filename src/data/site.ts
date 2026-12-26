@@ -14,7 +14,7 @@ export const site = {
   },
   founded: 2012,
   description:
-    'South Brunswick Robotics is the VEX V5 robotics program at South Brunswick High School in Monmouth Junction, New Jersey, competing as teams 750B, 750C, 750E, 750R, 750S, and 750W.',
+    'We’re the VEX robotics club at South Brunswick High School in New Jersey. Six teams: 750S, B, C, R, E, and W.',
   credit: { name: 'Sammy', href: 'https://samuelasefa.vercel.app' },
 };
 
@@ -34,15 +34,15 @@ export const externalLinks = [
   { label: 'REC Foundation', href: 'https://recf.org/' },
 ];
 
-// Instagram accounts: the club account and one per team.
+// Instagram accounts: the club account and one per team, in SB CREW order.
 export const instagram = {
   club: 'https://www.instagram.com/sbhs750/',
   teams: {
+    '750S': 'https://www.instagram.com/750sentinels/',
     '750B': 'https://www.instagram.com/750blitz/',
     '750C': 'https://www.instagram.com/750cobras/',
-    '750E': 'https://www.instagram.com/750ember_vex/',
     '750R': 'https://www.instagram.com/750royals/',
-    '750S': 'https://www.instagram.com/750sentinels/',
+    '750E': 'https://www.instagram.com/750ember_vex/',
     '750W': 'https://www.instagram.com/750wolves/',
   } as Record<string, string>,
 };

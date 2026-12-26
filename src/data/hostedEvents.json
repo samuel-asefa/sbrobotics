@@ -33,14 +33,13 @@
       { "time": "5:45 – 6:00 PM", "item": "Awards and closing ceremony" }
     ],
     "awardsOffered": [
-      { "award": "Excellence Award" },
-      { "award": "Tournament Champions" },
-      { "award": "Tournament Finalists" },
-      { "award": "Design Award" },
-      { "award": "Robot Skills Champion" },
-      { "award": "Judges Award" },
-      { "award": "Innovate Award" },
-      { "award": "Amaze Award" }
+      { "award": "Excellence Award", "qualifies": "Event Region Championship" },
+      { "award": "Tournament Champions", "qualifies": "Event Region Championship" },
+      { "award": "Design Award", "qualifies": "Event Region Championship" },
+      { "award": "Robot Skills Champion", "qualifies": "Event Region Championship" },
+      { "award": "Innovate Award", "qualifies": null },
+      { "award": "Tournament Finalists", "qualifies": null },
+      { "award": "Judges Award", "qualifies": null }
     ]
   },
   {
