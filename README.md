@@ -165,6 +165,9 @@ Checked against official VEX event pages (events.vex.com) in October 2026:
 - Team names registered for 2024–25 and 2025–26, and current team names on each team's VEX Events profile (October 2026).
 - 2026–27 season game (Override), from 2026–27 event listings.
 - 750C's Excellence Award at the 2013 NJ state championship and Worlds qualification (The Sun, Feb 27, 2013).
+- Program milestones (`src/data/milestones.ts`), checked December 26, 2026: state championship awards and Worlds appearances for every 750 team, from each team's VEX Events page (awards and match results), with VexDB for 2013–2020. No state award or Worlds place was found for 2017, 2021, 2022, or 2024. 750S qualified for the 2020 World Championship through the Design Award, but that event was canceled. To add a year, add an entry to that file.
+
+The homepage hero cycles through `heroPhotos` in `src/data/photos.ts`, one wide photo per team. To swap a photo, change that team's `src`, `alt`, `caption`, and `position`.
 
 Fixed during the redesign: the Camden Catholic 2024 event pointed to the Sparta Blitz page (now `RE-VRC-23-1564`), one award was spelled "Tournament Champion", and event links moved from robotevents.com to events.vex.com.
 
@@ -179,7 +182,7 @@ The founding year (2012) comes from the previous About page.
 - 2026–27: names for one 750S member and one 750R member (both juniors). Their slots were blank in the roster workbook, so they are not shown.
 - 2025–26: the 750B captain.
 - 2023–24: any other graduating seniors, and team names.
-- Award history before 2023–24 (each team's VEX Events page lists it back to 2018–19).
+- Local tournament awards before 2023–24 (each team's VEX Events page lists them back to 2018–19). State awards and Worlds are done.
 - Current-season photos: robots on the field, build sessions, programming, and each team. Landscape originals at 2000px or wider would make the strongest heroes.
 - Meeting information or a join process the team is happy to publish.
 - Sponsor names and logos, if the program has sponsors to credit.

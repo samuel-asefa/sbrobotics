@@ -2,6 +2,7 @@
 // Team photos come from each team's public Instagram account. Record the
 // source post when you add a photo.
 
+import states750B from '../assets/photos/2025-nj-states-750b.png';
 import robot750B from '../assets/photos/2025-750b-robot-studio.jpg';
 import team750B from '../assets/photos/2025-750b-team-sbhs.jpg';
 import team750C from '../assets/photos/2026-750c-team.jpg';
@@ -181,6 +182,26 @@ export const tournamentPhotos = {
     source: 'https://www.instagram.com/750sentinels/p/DVHuEqPkc-s/',
   },
 } satisfies Record<string, Photo>;
+
+/**
+ * One wide photo per team for the homepage hero slideshow.
+ * `position` is the crop; `zoom` enlarges photos where the team is small in the frame,
+ * and `light` brightens dark ones (1 = no change).
+ */
+export const heroPhotos: (Photo & { team: string; zoom?: number; light?: number })[] = [
+  {
+    team: '750B',
+    src: states750B,
+    alt: 'Members of 750B in matching black 750 sweatshirts holding their robot and two trophies at the 2025 New Jersey State Championship at NJIT.',
+    caption: '750B at the NJ State Championship, Mar 2025',
+    position: '50% 14%',
+  },
+  { team: '750C', ...tournamentPhotos.team750C2026, position: '50% 60%', light: 1.3 },
+  { team: '750E', ...teamPhotos['750E'], position: '50% 0%', light: 1.75 },
+  { team: '750R', ...teamPhotos['750R'], caption: '750R at a tournament, Jan 2025', position: '44% 72%', zoom: 1.4, light: 1.15 },
+  { team: '750S', ...tournamentPhotos.team750S2026, position: '50% 62%', light: 1.35 },
+  { team: '750W', ...teamPhotos['750W'], caption: '750W with the Amaze Award, Feb 2026', position: '50% 85%' },
+];
 
 /** Hero and results photos per hosted event, keyed by event code. */
 export const eventPhotos: Record<string, { hero?: Photo; results?: Photo }> = {

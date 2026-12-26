@@ -8,6 +8,7 @@ import TeamId from '../components/TeamId.astro';
 import Icon from '../components/Icon.astro';
 import ClosingCTA from '../components/ClosingCTA.astro';
 import { site, mailto, eventUrl } from '../data/site';
+import { milestones } from '../data/milestones';
 import { latestRosterSeason, memberCount, officers, seasonLabel, teamsForSeason } from '../lib/data';
 
 const season = latestRosterSeason;
@@ -20,22 +21,6 @@ const vex = [
   { title: 'Robot skills', text: 'In the Robot Skills Challenge one robot works alone, with one-minute driver and autonomous runs, to post the highest combined score.' },
   { title: 'Judged awards', text: 'Judges read each team’s engineering notebook and interview the students. Awards like Excellence, Design, Innovate, and Think are decided by judges, separately from match results.' },
   { title: 'Qualifying', text: 'Results at local tournaments qualify teams for the New Jersey state championship, and strong state results can earn a place at the VEX Robotics World Championship.' },
-];
-
-const history = [
-  { when: '2012', title: 'South Brunswick Robotics is founded', text: 'The program begins competing in the VEX Robotics Competition.' },
-  {
-    when: 'Feb 2013',
-    title: '750C wins Excellence at the state championship',
-    text: 'Team 750C won the Excellence Award at the New Jersey state championship and qualified for the 2013 World Championship in Anaheim, California.',
-    source: { label: 'The Sun (Cherry Hill), Feb 27, 2013', href: 'https://thesunpapers.com/2013/02/27/east-robotics-team-crowned-state-champions-yet-again/' },
-  },
-  { when: 'Feb 3, 2024', title: 'We host an Over Under tournament', text: 'The SBHS Robotics VRC Over Under Competition brings teams to South Brunswick High School.', source: { label: 'Official event page', href: eventUrl('RE-VRC-23-1852') } },
-  { when: 'Feb 15, 2025', title: 'We host a High Stakes tournament', text: 'A high school tournament with room for 56 teams at South Brunswick High School.', source: { label: 'Official event page', href: eventUrl('RE-V5RC-24-7128') } },
-  { when: 'Mar 15, 2025', title: '750B qualifies for Worlds', text: '750B finishes as Tournament Finalists and wins the Think Award at the NJ State Championship.', source: { label: 'Official event page', href: eventUrl('RE-V5RC-24-9258') } },
-  { when: 'May 2025', title: '750B competes at the World Championship', text: 'The team competes in the Math division of the high school event in Dallas, Texas.', source: { label: 'Official event page', href: eventUrl('RE-V5RC-24-8909') } },
-  { when: 'Feb 21, 2026', title: 'We host a Push Back tournament', text: '750C wins the Excellence Award at our home event; 750S, 750E, and 750W also take home awards.', source: { label: 'Official event page', href: eventUrl('RE-V5RC-25-0079') } },
-  { when: 'Apr 2026', title: '750S competes at the World Championship', text: 'After a 4th-place finish in New Jersey’s robot skills rankings, 750S competes in the Spirit division of the high school event in St. Louis, Missouri.', source: { label: 'Official event page', href: eventUrl('RE-V5RC-26-4025') } },
 ];
 ---
 <Layout title="About" description="What South Brunswick Robotics does, how the VEX V5 Robotics Competition works, our history since 2012, and what to expect if you join.">
@@ -131,29 +116,47 @@ const history = [
 
   <!-- History -->
   <section class="section history" aria-labelledby="history-title">
-    <div class="history__year display display--italic outline" aria-hidden="true" data-parallax="0.08">2012</div>
     <div class="wrap">
       <div class="split">
         <SectionHead label="History" id="history-title" title={`Program <span class="gold">milestones</span>`} />
         <p class="mute" data-reveal style="--d:1">
-          The program has competed since 2012. This list covers the milestones we can document with a source; our records before the 2023–24 season are incomplete.
+          Every year an SB team won an award at the New Jersey state championship or qualified for the VEX Robotics World Championship, from official results.
         </p>
       </div>
       <ol class="milestones">
-        {history.map((h, i) => (
-          <li class="milestone" data-reveal style={`--d:${i % 2}`}>
-            <p class="milestone__when display display--italic">{h.when}</p>
-            <div>
-              <h3 class="milestone__title">{h.title}</h3>
-              <p class="milestone__text">{h.text}</p>
-              {h.source && (
-                <a class="milestone__src" href={h.source.href} target="_blank" rel="noopener noreferrer">
-                  {h.source.label}
-                  <Icon name="arrow-up-right" size={13} />
-                  <span class="sr-only-sb">(opens in a new tab)</span>
+        {milestones.map((m) => (
+          <li class="milestone" data-reveal>
+            <h3 class="milestone__year display display--italic">{m.year}</h3>
+            <div class="milestone__col">
+              <p class="label label--sm">State championship</p>
+              <ul class="milestone__awards">
+                {m.awards?.map((a) => (
+                  <li><TeamId id={a.team} /> <span>{a.won.join(', ')}</span></li>
+                ))}
+              </ul>
+              {m.state && (
+                <a class="milestone__src" href={eventUrl(m.state)} target="_blank" rel="noopener noreferrer">
+                  Event page <Icon name="arrow-up-right" size={13} />
+                  <span class="sr-only-sb">for the {m.year} state championship (opens in a new tab)</span>
                 </a>
               )}
             </div>
+            {m.worlds && (
+              <div class="milestone__col milestone__col--worlds">
+                <p class="label label--sm label--gold">World Championship</p>
+                <p class="milestone__worlds">
+                  {m.worlds.teams.map((t) => <TeamId id={t} />)}
+                  <span>{m.worlds.place}</span>
+                </p>
+                {m.worlds.note && <p class="milestone__note">{m.worlds.note}</p>}
+                {(m.worlds.event || m.press) && (
+                  <a class="milestone__src" href={m.worlds.event ? eventUrl(m.worlds.event) : m.press!.href} target="_blank" rel="noopener noreferrer">
+                    {m.worlds.event ? 'Event page' : m.press!.label} <Icon name="arrow-up-right" size={13} />
+                    <span class="sr-only-sb">{m.worlds.event && `for the ${m.year} World Championship `}(opens in a new tab)</span>
+                  </a>
+                )}
+              </div>
+            )}
           </li>
         ))}
       </ol>
@@ -229,27 +232,23 @@ const history = [
   .org__name { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; text-transform: uppercase; }
   .org__officers :global(.team-id) { font-size: 1.05em; font-style: normal; }
 
-  .history { overflow: hidden; }
-  .history__year {
-    position: absolute;
-    right: -0.04em;
-    top: 0.3em;
-    font-size: clamp(10rem, 30vw, 28rem);
-    line-height: 0.8;
-    opacity: 0.14;
-    pointer-events: none;
-  }
   .milestones { list-style: none; margin: clamp(3rem, 6vw, 4.5rem) 0 0; padding: 0; border-top: 1px solid var(--color-line); position: relative; }
   .milestone {
     display: grid;
-    gap: 0.75rem 2rem;
-    padding: 1.75rem 0;
+    gap: 1.25rem 2rem;
+    padding: 1.75rem 0 1.25rem;
     border-bottom: 1px solid var(--color-line);
   }
-  @media (min-width: 768px) { .milestone { grid-template-columns: 14rem 1fr; } }
-  .milestone__when { font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1; color: var(--color-gold); }
-  .milestone__title { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.4rem, 2.2vw, 1.85rem); text-transform: uppercase; line-height: 1.05; }
-  .milestone__text { color: var(--color-mute); margin-top: 0.5rem; max-width: 60ch; }
+  @media (min-width: 768px) { .milestone { grid-template-columns: 9rem 1.25fr 1fr; gap: 1.25rem 2.5rem; } }
+  .milestone__year { font-size: clamp(2.6rem, 4.5vw, 3.75rem); line-height: 0.85; color: var(--color-gold); }
+  .milestone__col { display: grid; gap: 0.6rem; align-content: start; justify-items: start; }
+  .milestone__awards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+  .milestone__awards li { display: grid; grid-template-columns: 3.75rem 1fr; align-items: baseline; }
+  .milestone__awards span:last-child { font-size: 1.05rem; line-height: 1.35; }
+  .milestone :global(.team-id) { font-size: 1.6rem; }
+  .milestone__worlds { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+  .milestone__worlds > span:last-child { font-size: 1.05rem; }
+  .milestone__note { color: var(--color-mute); font-size: 0.95rem; }
   .milestone__src { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-dim); }
   .milestone__src:hover { color: var(--color-gold); }
 
