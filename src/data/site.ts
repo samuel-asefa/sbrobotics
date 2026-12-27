@@ -40,7 +40,7 @@ export const contactNav = { label: 'Contact us', href: '/contact' };
 export const externalLinks = [
   { label: 'VEX Robotics', href: 'https://www.vexrobotics.com/' },
   { label: 'VEX Events', href: 'https://events.vex.com/' },
-  { label: 'REC Foundation', href: 'https://recf.org/' },
+  { label: 'VEX Library', href: 'https://library.vex.com/' },
 ];
 
 // Instagram accounts: the club account and one per team, in SB CREW order.

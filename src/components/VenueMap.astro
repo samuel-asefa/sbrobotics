@@ -19,6 +19,7 @@ const pct = ([x, y]: [number, number]) => `left:${(((x - frame.x) / frame.w) * 1
         {scenery.rows.map((d) => <><path class="stalls" d={d} /><path class="row" d={d} /></>)}
         {scenery.edges.map((d) => <path class="stalls stalls--one" d={d} />)}
         {scenery.walks.map((d) => <path class="side" d={d} />)}
+        {scenery.crosswalks.map((d) => <path class="cross" d={d} />)}
         <path class="side-fill" d={scenery.plaza} />
         <path class="closed" fill-rule="evenodd" d={scenery.closed} />
         <path class="open" fill-rule="evenodd" d={scenery.open} />
@@ -33,7 +34,7 @@ const pct = ([x, y]: [number, number]) => `left:${(((x - frame.x) / frame.w) * 1
       </svg>
       <span class="vm__word vm__word--off" style={pct([293, 168])} aria-hidden="true">Not used for<br />the tournament</span>
       <span class="vm__word vm__word--kitchen" style={pct([198, 170.5])} aria-hidden="true">Kitchen,<br />closed</span>
-      <span class="vm__word vm__word--road" style={pct([171, 253])} aria-hidden="true"><Icon name="arrow-up" size={13} /> From Ridge Road</span>
+      <span class="vm__word vm__word--road" style={pct([158, 253])} aria-hidden="true"><Icon name="arrow-up" size={13} /> From Ridge Road</span>
       {rooms.map((r) => r.pin && <span class="restroom__name" style={pct(r.pin)} aria-hidden="true">{r.name}</span>)}
       {setups.map((s) => <button class:list={['tag', `tag--${s.side}`, `of-${s.of}`]} type="button" tabindex="-1" aria-hidden="true" style={pct(s.tag)} data-spot={s.of}>{s.name}</button>)}
       {places.map((p, i) => (
@@ -110,6 +111,7 @@ const pct = ([x, y]: [number, number]) => `left:${(((x - frame.x) / frame.w) * 1
   .stalls--one { stroke-width: 5.6; }
   .side { stroke: #232327; stroke-width: 2.6; fill: none; stroke-linejoin: round; }
   .side-fill { fill: #232327; }
+  .cross { stroke: rgb(255 255 255 / 0.2); stroke-width: 2.6; stroke-dasharray: 0.6 0.9; fill: none; }
   .closed { fill: #18181b; stroke: rgb(255 255 255 / 0.12); stroke-width: 0.5; }
   .closed--in { stroke: rgb(255 255 255 / 0.32); stroke-width: 0.6; }
   .open { fill: #303036; stroke: rgb(255 255 255 / 0.32); stroke-width: 0.6; }
@@ -127,6 +129,8 @@ const pct = ([x, y]: [number, number]) => `left:${(((x - frame.x) / frame.w) * 1
   .area:hover { fill: color-mix(in srgb, var(--c) 28%, transparent); }
   .area.is-on { fill: color-mix(in srgb, var(--c) 34%, transparent); stroke: var(--c); stroke-width: 1.4; }
   .area--parking:is(:hover, .is-on) { fill: color-mix(in srgb, var(--c) 18%, transparent); }
+  /* The walks run through here, so the outline stays thin enough to tell them apart. */
+  .area--parking.is-on { stroke: color-mix(in srgb, var(--c) 60%, transparent); stroke-width: 0.8; }
 
   .setup { fill: rgb(10 10 11 / 0.45); stroke: rgb(240 238 230 / 0.55); stroke-width: 0.45; cursor: pointer; transition: stroke var(--dur-fast) ease; }
   .setup.is-on { stroke: var(--color-paper); }
@@ -226,10 +230,11 @@ const pct = ([x, y]: [number, number]) => `left:${(((x - frame.x) / frame.w) * 1
     .vm__word { font-size: 0.6875rem; }
     .vm__word--off { left: 74% !important; top: 9% !important; }
     .vm__word--kitchen { display: none; }
+    .vm__word--road { left: 52.9% !important; }
     .tag { width: max-content; max-width: 5.9rem; font-size: 0.75rem; line-height: 1.15; padding: 0.2rem 0.3rem; white-space: normal; text-align: left; }
     .tag--left { text-align: right; }
     .tag.of-alcove { max-width: 4rem; }
-    .vm[data-at='gym'] :is(.pin[data-spot='gym'], .pin[data-spot='parking'], .pin[data-spot='side-entrance'], .vm__word--off) { visibility: hidden; }
+    .vm[data-at='gym'] :is(.pin[data-spot='gym'], .vm__word--off) { visibility: hidden; }
   }
   @media (max-width: 389px) {
     .pin__n { width: 1.35rem; height: 1.35rem; font-size: 0.75rem; }
