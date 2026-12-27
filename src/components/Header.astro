@@ -12,7 +12,7 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
     <a class="brand" href="/" aria-label={`${site.name}, home`}>
       <Logo height={56} />
       <span class="brand__text" aria-hidden="true">
-        <span class="brand__name">SB Robotics</span>
+        <span class="brand__name">{site.name}</span>
       </span>
     </a>
 
@@ -195,8 +195,9 @@ const mobileItems = [{ label: 'Home', href: '/' }, ...nav, { label: 'Contact', h
   }
   .menu-btn__lines { display: grid; gap: 6px; width: 26px; }
   .menu-btn__lines span { display: block; height: 2px; background: currentColor; transition: transform var(--dur) var(--ease-out-expo); }
-  .menu-btn__lines span:last-child { width: 70%; margin-left: auto; background: var(--color-gold); }
-  .menu-btn:hover .menu-btn__lines span:last-child { transform: scaleX(1.43); transform-origin: right; }
+  /* The origin has to stay here, not in :hover, or the line jumps sideways when the pointer leaves */
+  .menu-btn__lines span:last-child { width: 70%; margin-left: auto; background: var(--color-gold); transform-origin: right; will-change: transform; }
+  .menu-btn:hover .menu-btn__lines span:last-child { transform: scaleX(calc(1 / 0.7)); }
 
   @media (min-width: 1024px) {
     .nav { display: block; }

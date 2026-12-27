@@ -6,6 +6,7 @@ import rosterJson from '../data/roster.json';
 import achievementsJson from '../data/achievements.json';
 import seasonsJson from '../data/seasons.json';
 import hostedJson from '../data/hostedEvents.json';
+import recordsJson from '../data/records.json';
 import { eventUrl, noMemberPage } from '../data/site';
 import { milestones } from '../data/milestones';
 
@@ -61,9 +62,14 @@ export const hostedEvents = hostedJson as Array<{
   capacity: number | null;
   skills: boolean | null;
   judging?: string;
+  /** Who to email about it, from the VEX Events listing. The club's email if left out. */
+  contact?: string;
   /** Only for upcoming events. Dates are ISO; fee is in US dollars. */
   registration?: { priorityOpens?: string; opens: string; deadline: string; fee: number; maxPerOrganization?: number };
-  schedule: { time: string; item: string }[];
+  /** The last count from VEX Events. The page shows it until api/signups.js has a newer one. */
+  signedUp?: { teams: number; asOf: string };
+  /** In order. lane: what it runs alongside (the main event if left out); place: a spot on the map, from venue.ts. */
+  schedule: { time: string; item: string; note?: string; lane?: 'skills' | 'food'; place?: string; break?: boolean }[];
   /** qualifies: what the award qualifies for, null if nothing, omitted if not known yet. */
   awardsOffered: { award: string; qualifies?: string | null }[];
 }>;
@@ -124,7 +130,6 @@ const roleRank = (role: string) => {
 };
 /** Club-wide roles (as opposed to team roles like Captain). */
 export const isClubRole = (role: string) => /President|Workshop Lead|VLA Representative/i.test(role);
-export const isCaptainRole = (role: string) => role === 'Captain' || role === 'Co-Captain';
 
 /** Every season each person is on a team, oldest first. */
 const seasonsOnTeam = new Map<string, number[]>();
@@ -138,7 +143,7 @@ for (const season of [...rosterSeasons].reverse())
   }
 const firstRoster = Number(rosterSeasons.at(-1));
 /** People who joined after the rest of their grade, and by how many years, so they're listed with their grade. */
-const joinedLater: Record<string, number> = { 'Ram Viswanathan': 1 };
+const joinedLater: Record<string, number> = { 'Ram Viswanathan': 1, 'Rohan Kunala': 1 };
 
 /**
  * How many years someone had been on the team in a season, counting that season.
@@ -404,6 +409,31 @@ export function awardsBySeason(team: string) {
 }
 /** Most awards any team has won in one season, so every team's bars share a scale. */
 export const mostInOneSeason = Math.max(...awardTeams().flatMap((t) => awardsBySeason(t).map((s) => s.count)));
+
+/* ---------- Match records ----------
+   records.json holds each team's qualification matches at every tournament,
+   newest first, copied from the Rankings tab of its VEX Events page.  */
+
+type MatchResult = { rank: number; wins: number; losses: number; ties: number };
+/** `at` is the short name used in a sentence, like "3rd at SBHS". */
+type RecordEvent = { at: string; eventCode: string; results: Record<string, MatchResult | undefined> };
+const records = recordsJson as Record<string, RecordEvent[]>;
+
+/** A team's wins, losses, ties and percent of matches won in each season it played, newest first, with its best ranking that season. */
+export function matchRecords(team: string) {
+  return Object.keys(records).sort(byYearDesc).flatMap((season) => {
+    const played = records[season].flatMap(({ at, results }) => (results[team] ? [{ at, ...results[team] }] : []));
+    if (!played.length) return [];
+    const sum = (key: 'wins' | 'losses' | 'ties') => played.reduce((n, e) => n + e[key], 0);
+    const [wins, losses, ties] = [sum('wins'), sum('losses'), sum('ties')];
+    const best = played.reduce((a, b) => (b.rank < a.rank ? b : a));
+    return [{ season, wins, losses, ties, percent: Math.round((100 * wins) / (wins + losses + ties)), best }];
+  });
+}
+
+const ordinals = new Intl.PluralRules('en-US', { type: 'ordinal' });
+/** 1 → "1st", 12 → "12th" */
+export const ordinal = (n: number) => `${n}${({ one: 'st', two: 'nd', few: 'rd' } as Record<string, string>)[ordinals.select(n)] ?? 'th'}`;
 
 /* ---------- Dates ---------- */
 

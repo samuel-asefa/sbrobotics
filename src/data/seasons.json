@@ -65,7 +65,14 @@
   "2024": {
     "label": "2023–24",
     "game": "Over Under",
-    "teamNames": {},
+    "teamNames": {
+      "750B": "Blitz",
+      "750C": "Cobras",
+      "750E": "Ember",
+      "750R": "Royals",
+      "750S": "Sparks",
+      "750W": "Wolves"
+    },
     "milestones": []
   },
   "2023": {

@@ -62,7 +62,7 @@ const label = `${seasonLabel(season)} ${seasonGame(season)}`;
             <p class="tl__loc">{s.location}</p>
 
             {s.awards.length > 0 && (
-              <ul class="tl__awards" aria-label="SB Robotics awards at this event">
+              <ul class="tl__awards" aria-label="SBHS Robotics awards at this event">
                 {s.awards.map((a) => (
                   <li>
                     <AwardIcon kind={awardKind(a.award)} size={22} class="tl__icon" />
@@ -264,7 +264,7 @@ const label = `${seasonLabel(season)} ${seasonGame(season)}`;
   /* Wide screens: horizontal journey */
   @media (min-width: 768px) {
     .tl__viewport {
-      overflow-x: auto;
+      overflow: auto hidden;
       overscroll-behavior-x: contain;
       scroll-snap-type: x proximity;
       scrollbar-width: none;
@@ -273,7 +273,8 @@ const label = `${seasonLabel(season)} ${seasonGame(season)}`;
       scroll-padding-inline: var(--gutter);
     }
     .tl__viewport::-webkit-scrollbar { display: none; }
-    .tl__track { display: flex; width: max-content; padding-top: 2.25rem; }
+    /* The clip keeps cards that are still sliding in from adding height the row could scroll into */
+    .tl__track { display: flex; width: max-content; padding-top: 2.25rem; overflow-y: clip; }
     .tl__track::before {
       left: 0;
       right: 0;

@@ -2,10 +2,11 @@
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import { nav, site, externalLinks, mailto, instagram, instagramHandle } from '../data/site';
+import { latestRosterSeason, teamName, teamPath, teamsForSeason } from '../lib/data';
 
 const year = new Date().getFullYear();
 const explore = [...nav, { label: 'Contact', href: '/contact' }];
-const teamAccounts = Object.entries(instagram.teams).map(([team, href]) => ({ team, href }));
+const teams = teamsForSeason(latestRosterSeason).map(({ id }) => ({ label: `${id} ${teamName(latestRosterSeason, id)}`, href: teamPath(id) }));
 ---
 <footer class="footer">
   <div class="wrap">
@@ -25,7 +26,7 @@ const teamAccounts = Object.entries(instagram.teams).map(([team, href]) => ({ te
             <li>
               <a href={instagram.club} target="_blank" rel="noopener noreferrer">
                 <Icon name="instagram" size={18} />{instagramHandle(instagram.club)}
-                <span class="sr-only-sb">({site.shortName} on Instagram, opens in a new tab)</span>
+                <span class="sr-only-sb">({site.name} on Instagram, opens in a new tab)</span>
               </a>
             </li>
           </ul>
@@ -39,19 +40,12 @@ const teamAccounts = Object.entries(instagram.teams).map(([team, href]) => ({ te
         </ul>
       </nav>
 
-      <div class="footer__col">
-        <h2 class="label label--gold">Team Instagrams</h2>
+      <nav aria-label="Teams" class="footer__col">
+        <h2 class="label label--gold">Teams</h2>
         <ul class="footer__two">
-          {teamAccounts.map((l) => (
-            <li>
-              <a href={l.href} target="_blank" rel="noopener noreferrer">
-                {instagramHandle(l.href)}
-                <span class="sr-only-sb">({l.team} on Instagram, opens in a new tab)</span>
-              </a>
-            </li>
-          ))}
+          {teams.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
         </ul>
-      </div>
+      </nav>
 
       <div class="footer__col footer__col--vex">
         <h2 class="label label--gold">VEX</h2>

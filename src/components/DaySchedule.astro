@@ -1,0 +1,166 @@
+---
+// The tournament day as a timetable. Things at the same time sit side by side,
+// and the ones that run longer are taller. The main event spreads out when
+// nothing else is going on.
+import Icon from './Icon.astro';
+import { placeName } from '../data/venue';
+
+interface Item { time: string; item: string; note?: string; lane?: 'skills' | 'food'; place?: string; break?: boolean }
+interface Props { items: Item[]; date: string }
+const { items, date } = Astro.props;
+
+const lanes = [{ id: 'main', name: 'Main event' }, { id: 'skills', name: 'Skills' }, { id: 'food', name: 'Food' }];
+const laneOf = (i: Item) => i.lane ?? 'main';
+
+/** "7:30 – 8:50 AM" → [450, 530], in minutes after midnight. */
+function minutes(time: string): [number, number | undefined] {
+  const parts = [...time.matchAll(/(\d+):(\d+)\s*(AM|PM)?/g)];
+  const last = parts.at(-1)![3];
+  const [from, to] = parts.map(([, h, m, half]) => (Number(h) % 12) * 60 + Number(m) + ((half ?? last) === 'PM' ? 720 : 0));
+  return [from, to];
+}
+const clock = (t: number) => `${(Math.floor(t / 60) + 11) % 12 + 1}:${String(t % 60).padStart(2, '0')}`;
+
+// Something with no end time runs until the next thing in its lane.
+const blocks = items.map((i, n) => {
+  const [start, end] = minutes(i.time);
+  const next = items.slice(n + 1).find((o) => laneOf(o) === laneOf(i));
+  return { ...i, start, end: end ?? (next ? minutes(next.time)[0] : start + 30) };
+});
+const width = (b: (typeof blocks)[number]) => {
+  if (laneOf(b) !== 'main') return 1;
+  const busy = lanes.findIndex((l) => l.id !== 'main' && blocks.some((o) => laneOf(o) === l.id && o.start < b.end && b.start < o.end));
+  return busy === -1 ? lanes.length : busy;
+};
+const times = [...new Set(blocks.flatMap((b) => [b.start, b.end]))].sort((a, b) => a - b);
+const row = (t: number) => times.indexOf(t) + 2; // the lane names are row 1
+const starts = [...new Set(blocks.map((b) => b.start))];
+// Short breaks stay thin. Every other row grows to fit what's in it.
+const rows = times.slice(1).map((t, i) => {
+  const long = t - times[i];
+  if (long <= 15 && !starts.includes(times[i])) return '0.4rem';
+  return `minmax(${(1 + Math.min(long, 150) / 150).toFixed(2)}rem, auto)`;
+}).join(' ');
+---
+<div class="tt" data-day={date} style={`--rows:${rows}`}>
+  {lanes.map((l, i) => <p class="tt__lane" style={`grid-column:${i + 2}`} aria-hidden="true">{l.name}</p>)}
+  {starts.map((t) => <span class="tt__at" style={`grid-row:${row(t)}`} aria-hidden="true">{clock(t)}</span>)}
+  <ol class="tt__list">
+    {blocks.map((b) => (
+      <li
+        class:list={['tt__b', `tt__b--${laneOf(b)}`, width(b) > 1 && 'tt__b--wide', b.break && 'tt__b--break']}
+        style={`grid-area:${row(b.start)} / ${lanes.findIndex((l) => l.id === laneOf(b)) + 2} / ${row(b.end)} / span ${width(b)}`}
+        data-start={b.start}
+        data-end={b.end}
+      >
+        <span class="tt__time tt__time--full">{b.time}</span>
+        <span class="tt__time tt__time--short" aria-hidden="true">{clock(b.start)}{/–/.test(b.time) && `–${clock(b.end)}`}</span>
+        <span class="tt__item">{b.item}</span>
+        {(b.note || b.place) && (
+          <span class="tt__more">
+            {b.note && <span>{b.note}</span>}
+            {b.place && <a class="tt__place" href="#map" data-place={b.place}><Icon name="pin" size={13} />{placeName(b.place)}<span class="sr-only-sb"> on the map</span></a>}
+          </span>
+        )}
+      </li>
+    ))}
+  </ol>
+</div>
+
+<script>
+  // On the day, outline what's happening right now.
+  const table = document.querySelector<HTMLElement>('[data-day]');
+  if (table) {
+    const mark = () => {
+      const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+      const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+      const at = now.getHours() * 60 + now.getMinutes();
+      table.querySelectorAll<HTMLElement>('[data-start]').forEach((b) => {
+        const on = today === table.dataset.day && at >= Number(b.dataset.start) && at < Number(b.dataset.end);
+        b.classList.toggle('is-now', on);
+        if (on) b.setAttribute('aria-current', 'time'); else b.removeAttribute('aria-current');
+      });
+    };
+    mark();
+    setInterval(mark, 30_000);
+  }
+</script>
+
+<style>
+  .tt {
+    display: grid;
+    grid-template-columns: 3.1rem minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto var(--rows);
+    column-gap: 0.4rem;
+    margin-top: var(--space-head);
+  }
+  .tt__list { display: contents; list-style: none; }
+  .tt__lane {
+    grid-row: 1;
+    font: var(--type-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+    padding-bottom: 0.7rem;
+  }
+  .tt__at {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--color-line);
+    font: 600 var(--text-label)/1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-dim);
+    padding-top: 0.45rem;
+  }
+  .tt__b {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-block: 1px 5px;
+    padding: 0.5rem 0.8rem 0.55rem;
+    background: var(--color-graphite);
+    border-left: 2px solid var(--color-line-strong);
+    line-height: 1.35;
+  }
+  .tt__b--main { border-left-color: var(--color-gold); }
+  .tt__b--break { background: none; border-left: 2px dashed var(--color-line-strong); }
+  .tt__b--break .tt__item { font-weight: 500; color: var(--color-mute); }
+  .tt__time { font: 600 0.8125rem/1.5 var(--font-display); letter-spacing: 0.01em; color: var(--color-gold); }
+  .tt__time--short { display: none; }
+  .tt__item { font-weight: 600; }
+  .tt__b:not(.tt__b--main) .tt__item { font-size: var(--text-small); }
+  .tt__more { display: flex; flex-wrap: wrap; column-gap: 0.75rem; font-size: var(--text-note); color: var(--color-mute); }
+  .tt__place { display: inline-flex; align-items: baseline; gap: 0.25rem; transition: color var(--dur-fast) ease; }
+  .tt__place :global(svg) { flex: none; transform: translateY(2px); }
+  .tt__place:hover, .tt__place:focus-visible { color: var(--color-gold); }
+  .tt__b.is-now { background: rgb(255 188 0 / 0.14); box-shadow: inset 0 0 0 1px var(--color-gold); }
+
+  /* Wide ones fit on a line */
+  .tt__b--wide { flex-direction: row; align-items: baseline; gap: 0.15rem 0.9rem; }
+  .tt__b--wide .tt__time { flex: none; }
+  .tt__b--wide .tt__more { margin-left: auto; flex: none; }
+
+  /* The main event is wide enough to put the place across from the time */
+  @media (min-width: 640px) {
+    .tt__b--main:not(.tt__b--wide) { position: relative; }
+    .tt__b--wide .tt__time { min-width: 7.2rem; }
+    .tt__b--main:not(.tt__b--wide) .tt__place { position: absolute; top: 0.45rem; right: 0.8rem; }
+  }
+  /* Phones: every block has its time, so the column of times goes */
+  @media (max-width: 639px) {
+    .tt { grid-template-columns: 0 minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 0.3rem; margin-left: -0.3rem; }
+    .tt__at { margin-left: 0.3rem; padding-top: 0; font-size: 0; }
+    .tt__b { padding: 0.45rem 0.5rem 0.5rem; }
+    .tt__b--wide { column-gap: 0.6rem; }
+    .tt__b--wide .tt__time--short { min-width: 4.1rem; }
+    .tt__time--short { display: block; }
+    .tt__time--full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .tt__item, .tt__b:not(.tt__b--main) .tt__item { font-size: 0.875rem; line-height: 1.3; }
+    .tt__more { font-size: 0.8125rem; line-height: 1.4; }
+  }
+  @media (max-width: 359px) {
+    .tt__b { padding-inline: 0.4rem 0.3rem; }
+    .tt__item, .tt__b:not(.tt__b--main) .tt__item { font-size: 0.75rem; }
+    .tt__more { font-size: 0.75rem; }
+    .tt__b--wide { flex-wrap: wrap; }
+  }
+</style>

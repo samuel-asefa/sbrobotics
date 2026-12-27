@@ -7,6 +7,8 @@ import AwardIcon from '../components/AwardIcon.astro';
 import TeamId from '../components/TeamId.astro';
 import Icon from '../components/Icon.astro';
 import ClosingCTA from '../components/ClosingCTA.astro';
+import DaySchedule from '../components/DaySchedule.astro';
+import VenueMap from '../components/VenueMap.astro';
 import { eventUrl, mailto, site } from '../data/site';
 import { allEvents, awardKind, formatDate, hostedEvents } from '../lib/data';
 import { eventPhotos, tournamentPhotos } from '../data/photos';
@@ -22,6 +24,14 @@ const latestPhotos = eventPhotos[latest.eventCode] ?? {};
 // NJ's "Event Region Championship" is what everyone calls states.
 const qualifiesKnown = latest.awardsOffered.every((a) => 'qualifies' in a);
 const reg = latest.registration;
+const signedUp = latest.signedUp;
+const spotsLeft = Math.max(0, (latest.capacity ?? 0) - (signedUp?.teams ?? 0));
+// An alliance is two teams, and both of them win Tournament Champions or Finalists.
+const winners = (award: string) => (['champions', 'finalists'].includes(awardKind(award)) ? 2 : 1);
+const countAwards = (list: { award: string }[]) => list.reduce((n, a) => n + winners(a.award), 0);
+const toWin = countAwards(latest.awardsOffered);
+const qualifying = countAwards(latest.awardsOffered.filter((a) => a.qualifies));
+const contact = latest.contact ?? site.email;
 const gallery = [tournamentPhotos.commons2024, tournamentPhotos.match2024, tournamentPhotos.field2025, tournamentPhotos.team750C2026, tournamentPhotos.team750S2026];
 const d = new Date(`${latest.date}T12:00:00Z`);
 const day = d.getUTCDate();
@@ -44,8 +54,8 @@ const endsAt = `${latest.date}T${String((Number(endH) % 12) + (endAp === 'PM' ? 
 const shareImages = await Promise.all([latestPhotos.hero ?? tournamentPhotos.crowd2024, tournamentPhotos.match2024, tournamentPhotos.commons2024].map((p) => shareImage(p)));
 const when = formatDate(latest.date).replaceAll(' ', '\u00a0'); // keeps the date on one line
 const intro = isPast
-  ? `We host a VEX tournament at SBHS every year. The last one was ${when}, for ${latest.game}. We’ll put the next one here once it’s set.`
-  : `We host a VEX robotics tournament at SBHS in New Jersey every year. The next one is ${when}, for ${latest.game}.`;
+  ? `This season’s tournament at SBHS was ${when}, for ${latest.game}. We’ll put next season’s date here once it’s set.`
+  : `Bring your team to SBHS this season. We’re hosting up to ${latest.capacity} ${latest.gradeLevel.toLowerCase()} teams for VEX V5 ${latest.game} on ${when}.`;
 ---
 <Layout
   title="Competition"
@@ -74,7 +84,7 @@ const intro = isPast
           <div class="ev__intro">
             <h2 class="h2" id="ev-title" data-reveal>{latest.name}</h2>
             <p class="mute" data-reveal style="--d:1">
-              Up to {latest.capacity} {latest.gradeLevel.toLowerCase()} teams. We run qualification matches, alliance selection, and eliminations, with skills and judging going on at the same time.
+              {isPast ? 'Teams played qualification matches, then went' : 'You’ll play qualification matches, then go'} into alliance selection and eliminations. Skills and judging {isPast ? 'went' : 'go'} on at the same time.
             </p>
             {!isPast && (
               <div class="count" role="timer" data-countdown={startsAt} data-reveal style="--d:2">
@@ -90,11 +100,14 @@ const intro = isPast
                 <noscript><style>.count { display: none !important; }</style></noscript>
               </div>
             )}
-            <a class:list={['btn', !isPast && 'btn--gold']} href={eventUrl(latest.eventCode)} target="_blank" rel="noopener noreferrer" data-reveal style="--d:2">
-              {isPast ? 'Event page' : 'Sign up on VEX Events'}
-              <Icon name="arrow-up-right" size={16} />
-              <span class="sr-only-sb">(opens in a new tab)</span>
-            </a>
+            <div class="ev__go" data-reveal style="--d:2">
+              <a class:list={['btn', !isPast && 'btn--gold']} href={eventUrl(latest.eventCode)} target="_blank" rel="noopener noreferrer">
+                {isPast ? 'See the results' : 'See who’s competing'}
+                <Icon name="arrow-up-right" size={16} />
+                <span class="sr-only-sb">on VEX Events (opens in a new tab)</span>
+              </a>
+              {!isPast && <p class="mute">The team list, sign-ups, and match results are on VEX Events.</p>}
+            </div>
           </div>
         </div>
         {latestPhotos.hero && (
@@ -115,8 +128,21 @@ const intro = isPast
         )}
       </div>
 
+      <div class="tally">
+        {!isPast && signedUp && latest.capacity && (
+          <div class="tally__teams" data-signups={latest.eventCode} data-max={latest.capacity} data-closes={reg?.deadline}>
+            <p class="tally__fig"><span class="tally__n" data-count={signedUp.teams}>{signedUp.teams}</span> teams signed up</p>
+            <p class="tally__fig tally__fig--max"><span class="tally__n">{latest.capacity}</span> teams max</p>
+            <span class="tally__bar" aria-hidden="true"><span style={`width:${(signedUp.teams / latest.capacity) * 100}%`}></span></span>
+            <p class="tally__left"><span data-spots>{spotsLeft} spots left</span><span data-as-of>As of {formatDate(signedUp.asOf, 'short')}</span></p>
+          </div>
+        )}
+        <p class="tally__fig"><span class="tally__n" data-count={toWin}>{toWin}</span> awards to win</p>
+        {qualifiesKnown && <p class="tally__fig"><span class="tally__n" data-count={qualifying}>{qualifying}</span> of them qualify you for states</p>}
+      </div>
+
       <dl class="details">
-        <div><dt class="label label--sm">Where</dt><dd>{latest.venue}<span>{latest.address}</span></dd></div>
+        <div><dt class="label label--sm">Where</dt><dd>{latest.venue}<span>{latest.address}</span><a class="details__map" href="#map">See the map</a></dd></div>
         <div><dt class="label label--sm">Format</dt><dd>{latest.format}{latest.judging && <span>{latest.judging}</span>}</dd></div>
         {!isPast && reg ? (
           <>
@@ -138,14 +164,7 @@ const intro = isPast
     <div class="wrap day__grid">
       <div>
         <SectionHead id="day-title" title={isPast ? `How the day <span class="gold">went</span>` : `How the day <span class="gold">goes</span>`} />
-        <ol class="sched">
-          {latest.schedule.map((s, i) => (
-            <li data-reveal style={`--d:${Math.min(i, 4)}`}>
-              <span class="sched__time">{s.time}</span>
-              <span class="sched__item">{s.item}</span>
-            </li>
-          ))}
-        </ol>
+        <DaySchedule items={latest.schedule} date={latest.date} />
       </div>
       <div>
         <SectionHead id="awards-title" title={`What you <span class="gold">can win</span>`} />
@@ -155,7 +174,7 @@ const intro = isPast
           <tbody>
             {latest.awardsOffered.map((a) => (
               <tr>
-                <th scope="row"><span class="atable__name"><AwardIcon kind={awardKind(a.award)} size={20} class="atable__icon" />{a.award}</span></th>
+                <th scope="row"><span class="atable__name"><AwardIcon kind={awardKind(a.award)} size={20} class="atable__icon" /><span>{a.award}{winners(a.award) > 1 && <span class="atable__teams"> {winners(a.award)} teams</span>}</span></span></th>
                 {qualifiesKnown && <td class:list={[a.qualifies && 'q']}>{a.qualifies ? 'Yes' : 'No'}</td>}
               </tr>
             ))}
@@ -168,18 +187,26 @@ const intro = isPast
           {isPast ? (
             <>
               <p>
-                Every VEX tournament is on <a href="https://events.vex.com/" target="_blank" rel="noopener noreferrer">VEX Events<span class="sr-only-sb"> (opens in a new tab)</span></a>. If you have a question about ours, email <a href={mailto('SBHS tournament question')}>{site.email}</a>.
+                Every VEX tournament is on <a href="https://events.vex.com/" target="_blank" rel="noopener noreferrer">VEX Events<span class="sr-only-sb"> (opens in a new tab)</span></a>. If you have a question about ours, email <a href={mailto('SBHS tournament question', contact)}>{contact}</a>.
               </p>
             </>
           ) : (
             <>
               <p>
-                We need judges, referees, and scorekeepers. If you can help, or you just have a question, email <a href={mailto('SBHS tournament question')}>{site.email}</a>.
+                We need judges, referees, and scorekeepers. If you can help, or you just have a question, email <a href={mailto('SBHS tournament question', contact)}>{contact}</a>.
               </p>
             </>
           )}
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Map -->
+  <section class="section" id="map" aria-labelledby="map-title">
+    <div class="wrap">
+      <SectionHead id="map-title" title={`Where <span class="gold">to go</span>`} />
+      <VenueMap />
     </div>
   </section>
 
@@ -323,7 +350,7 @@ const intro = isPast
     </div>
   </section>
 
-  <ClosingCTA />
+  <ClosingCTA text="Have a question about the tournament, or want to help run it? Email us." email={contact} subject="SBHS tournament question" />
 </Layout>
 
 <script>
@@ -356,6 +383,36 @@ const intro = isPast
     setInterval(tick, 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   }
+
+  // Keeps the sign-up count current while the page is open. The key VEX needs
+  // stays on the server, in api/signups.js. If that has no count, the one
+  // built into the page stays up with its date.
+  const box = document.querySelector<HTMLElement>('[data-signups]');
+  if (box) {
+    const max = Number(box.dataset.max);
+    const n = box.querySelector<HTMLElement>('[data-count]')!;
+    const spots = box.querySelector<HTMLElement>('[data-spots]')!;
+    const closed = Date.now() > new Date(`${box.dataset.closes}T23:59:59-05:00`).getTime();
+    if (closed) spots.textContent = 'Sign-ups are closed';
+    const check = async () => {
+      if (document.hidden) return;
+      try {
+        const res = await fetch(`/api/signups?event=${box.dataset.signups}`);
+        const { teams } = await res.json();
+        if (!Number.isInteger(teams)) return;
+        n.dataset.count = n.textContent = String(teams);
+        box.querySelector<HTMLElement>('.tally__bar span')!.style.width = `${Math.min(100, (teams / max) * 100)}%`;
+        const left = Math.max(0, max - teams);
+        if (!closed) spots.textContent = left ? `${left} ${left === 1 ? 'spot' : 'spots'} left` : 'Full';
+        const asOf = box.querySelector<HTMLElement>('[data-as-of]')!;
+        asOf.textContent = 'Live';
+        asOf.classList.add('is-live');
+      } catch { /* keep the count that's there */ }
+    };
+    check();
+    setInterval(check, 60_000);
+    document.addEventListener('visibilitychange', check);
+  }
 </script>
 
 <style>
@@ -384,6 +441,8 @@ const intro = isPast
   .count__unit + .count__unit { margin-left: 1.25rem; padding-left: 1.25rem; border-left: 1px solid var(--color-line-strong); }
   .count__n { font: 700 2.4rem/0.92 var(--font-display); letter-spacing: var(--track-display); min-width: 1.05em; }
   .ev__intro .mute { max-width: 56ch; }
+  .ev__go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.25rem; }
+  .ev__go .mute { max-width: 34ch; font-size: var(--text-small); line-height: 1.45; }
   /* Phones: the date sits beside the title */
   @media (max-width: 639px) {
     .ev__main { grid-template-columns: auto minmax(0, 1fr); gap: 1rem; }
@@ -398,6 +457,30 @@ const intro = isPast
     .details:not(.details--compact) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .details:not(.details--compact) div { padding: 1rem 0.95rem 1.1rem; }
   }
+
+  .tally { margin-top: var(--space-head); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--color-line); border-bottom: 0; }
+  .tally > * { padding: 1.3rem 1.4rem 1.25rem; }
+  .tally > p + p { border-left: 1px solid var(--color-line); }
+  .tally__teams { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 0.9rem 1rem; border-bottom: 1px solid var(--color-line); }
+  .tally__fig { font: var(--type-h4); letter-spacing: var(--track-heading); }
+  .tally__n { display: block; margin-bottom: 0.5rem; font: 700 var(--num-lg)/0.9 var(--font-display); letter-spacing: var(--track-display); font-variant-numeric: tabular-nums; color: var(--color-gold); }
+  .tally__fig--max { text-align: right; }
+  .tally__fig--max .tally__n { color: var(--color-paper); }
+  .tally__bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--color-line-strong); overflow: hidden; }
+  .tally__bar span { display: block; height: 100%; background: var(--color-gold); transition: width var(--dur-slow) var(--ease-out-expo); }
+  .tally__left { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: var(--text-small); color: var(--color-mute); }
+  .tally__left :first-child { color: var(--color-paper); }
+  .tally__left :global(.is-live)::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 0.45rem; border-radius: 50%; background: var(--color-gold); vertical-align: 0.08em; }
+  @media (min-width: 960px) {
+    .tally { grid-template-columns: 2fr 1fr 1fr; }
+    .tally__teams { grid-column: auto; border-bottom: 0; }
+    .tally__teams ~ p { border-left: 1px solid var(--color-line); }
+  }
+  .tally:not(:has(.tally__teams)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 639px) { .tally > * { padding: 1rem 0.95rem 1.1rem; } }
+  .tally + .details { margin-top: 0; }
+  .details__map { display: inline-block; margin-top: 0.45rem; font: 400 var(--text-small)/1.45 var(--font-sans); letter-spacing: 0; text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 0.25em; }
+  .details__map:hover { color: var(--color-gold); }
 
   .details {
     margin: var(--space-head) 0 0;
@@ -435,6 +518,8 @@ const intro = isPast
   .atable thead th { font: var(--type-micro); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-mute); border-bottom-color: var(--color-line-strong); }
   .atable tbody th { font-weight: 500; }
   .atable__name { display: flex; align-items: center; gap: 0.75rem; }
+  .atable__teams { display: inline-block; margin-left: 0.6rem; font-size: var(--text-small); font-weight: 400; color: var(--color-dim); }
+  @media (max-width: 400px) { .atable__teams { display: block; margin-left: 0; } }
   .atable :global(.atable__icon) { color: var(--color-gold); flex: none; }
   .atable td { font-size: var(--text-small); color: var(--color-dim); }
   .atable td.q { color: var(--color-paper); }

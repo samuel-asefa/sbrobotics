@@ -2,8 +2,8 @@
 // Closing invitation used at the end of most pages.
 import Icon from './Icon.astro';
 import { site, mailto } from '../data/site';
-interface Props { text?: string }
-const { text = 'Want to join, mentor, sponsor a team, or help out at our tournament? Email us.' } = Astro.props;
+interface Props { text?: string; email?: string; subject?: string }
+const { text = 'Want to join, mentor, sponsor a team, or help out at our tournament? Email us.', email = site.email, subject = `Question for ${site.name}` } = Astro.props;
 ---
 <section class="cta" aria-labelledby="cta-title">
   <div class="wrap cta__wrap">
@@ -14,9 +14,9 @@ const { text = 'Want to join, mentor, sponsor a team, or help out at our tournam
       <p class="cta__text" data-reveal style="--d:1">{text}</p>
     </div>
     <div class="cta__actions" data-reveal style="--d:2">
-      <a class="btn btn--gold" href={mailto('Question for SB Robotics')}>
+      <a class="btn btn--gold" href={mailto(subject, email)}>
         <Icon name="mail" size={18} />
-        {site.email}
+        {email}
       </a>
       <a class="btn" href="/contact">
         Contact page

@@ -1,0 +1,243 @@
+---
+// The tournament map: where to park, come in, set up, and play.
+// Picking a spot from the list, the map, or the schedule lights it up.
+import Icon from './Icon.astro';
+import { doors, frame, places, rooms, scenery, setups } from '../data/venue';
+
+const first = 'team-entrance';
+const pct = ([x, y]: [number, number]) => `left:${(((x - frame.x) / frame.w) * 100).toFixed(2)}%;top:${(((y - frame.y) / frame.h) * 100).toFixed(2)}%`;
+---
+<div class="vm" data-venue>
+  <div class="vm__map">
+    <div class="vm__world">
+      <svg viewBox={`${frame.x} ${frame.y} ${frame.w} ${frame.h}`} aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="vm-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V4" /></pattern>
+        </defs>
+        <path class="pave" d={scenery.pavement} />
+        {scenery.islands.map((d) => <path class="island" d={d} />)}
+        {scenery.rows.map((d) => <><path class="stalls" d={d} /><path class="row" d={d} /></>)}
+        {scenery.edges.map((d) => <path class="stalls stalls--one" d={d} />)}
+        {scenery.walks.map((d) => <path class="side" d={d} />)}
+        <path class="side-fill" d={scenery.plaza} />
+        <path class="closed" fill-rule="evenodd" d={scenery.closed} />
+        <path class="open" fill-rule="evenodd" d={scenery.open} />
+        {rooms.map((r) => <path class={r.name ? 'restroom' : 'closed closed--in'} d={r.d} />)}
+        <path class="limit limit--under" d={scenery.limit} />
+        <path class="limit" d={scenery.limit} />
+        {places.map((p) => p.area && <path class:list={['area', `area--${p.id}`]} d={p.area} data-spot={p.id} />)}
+        {setups.map((s) => <><path class="setup" d={s.d} data-spot={s.of} />{s.queue && <path class="queue" d={s.queue} data-spot={s.of} />}</>)}
+        <path class="doors" d={doors} />
+        {places.map((p) => p.walk && <path class="walk" d={p.walk} pathLength="1" data-walk={p.id} />)}
+        {setups.map((s) => <g class:list={['lead', `of-${s.of}`]}><path class="lead__under" d={s.line} /><path d={s.line} /></g>)}
+      </svg>
+      <span class="vm__word vm__word--off" style={pct([293, 168])} aria-hidden="true">Not used for<br />the tournament</span>
+      <span class="vm__word vm__word--kitchen" style={pct([198, 170.5])} aria-hidden="true">Kitchen,<br />closed</span>
+      <span class="vm__word vm__word--road" style={pct([171, 253])} aria-hidden="true"><Icon name="arrow-up" size={13} /> From Ridge Road</span>
+      {rooms.map((r) => r.pin && <span class="restroom__name" style={pct(r.pin)} aria-hidden="true">{r.name}</span>)}
+      {setups.map((s) => <button class:list={['tag', `tag--${s.side}`, `of-${s.of}`]} type="button" tabindex="-1" aria-hidden="true" style={pct(s.tag)} data-spot={s.of}>{s.name}</button>)}
+      {places.map((p, i) => (
+        <button class:list={['pin', `pin--${p.label ?? 'right'}`]} type="button" tabindex="-1" aria-hidden="true" style={pct(p.pin)} data-spot={p.id}>
+          <span class="pin__n">{i + 1}</span><span class="pin__name">{p.name}</span>
+        </button>
+      ))}
+    </div>
+    <span class="vm__north" aria-hidden="true"><Icon name="arrow-up" size={14} />N</span>
+    <p class="vm__key" aria-hidden="true">
+      <span><svg viewBox="0 0 36 12" width="36" height="12"><path class="vm__key-wall" d="M0 6H36" /><path class="vm__key-door" d="M13 6H23" /></svg>Door</span>
+      <span><i>M</i><i>F</i>Restrooms</span>
+    </p>
+  </div>
+
+  <div class="vm__side">
+    <ol class="vm__list">
+      {places.map((p, i) => (
+        <li class:list={['spot', p.id === first && 'is-on']} data-item={p.id}>
+          <button class="spot__btn" type="button" aria-expanded={p.id === first ? 'true' : 'false'} aria-controls={`spot-${p.id}`} data-spot={p.id}>
+            <span class="spot__n" aria-hidden="true">{i + 1}</span>{p.name}
+          </button>
+          <div class="spot__more" id={`spot-${p.id}`}>
+            <span class="spot__name" aria-hidden="true">{p.name}</span>
+            <p>{p.text}</p>
+            {p.drive && (
+              <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.drive)}`} target="_blank" rel="noopener noreferrer">
+                Get directions <Icon name="arrow-up-right" size={14} /><span class="sr-only-sb"> to {p.name.toLowerCase()} (opens in a new tab)</span>
+              </a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="sr-only-sb">There are restrooms next to the gym, on the parking lot side, and next to the alcove.</p>
+    <p class="vm__floor">Everything is on the first floor. Stay off the 2nd and 3rd floors.</p>
+  </div>
+</div>
+
+<script>
+  const map = document.querySelector<HTMLElement>('[data-venue]');
+  if (map) {
+    map.classList.add('is-live');
+    const pick = (id: string) => {
+      map.dataset.at = id;
+      map.querySelectorAll<HTMLElement>('.vm__world [data-spot]').forEach((el) => el.classList.toggle('is-on', el.dataset.spot === id));
+      map.querySelectorAll<SVGPathElement>('[data-walk]').forEach((el) => el.classList.toggle('is-on', el.dataset.walk === id));
+      map.querySelectorAll<HTMLElement>('[data-item]').forEach((el) => {
+        const on = el.dataset.item === id;
+        el.classList.toggle('is-on', on);
+        el.querySelector('button')!.setAttribute('aria-expanded', String(on));
+      });
+    };
+    map.addEventListener('click', (e) => {
+      const id = (e.target as Element).closest<HTMLElement>('[data-spot]')?.dataset.spot;
+      if (id) pick(id);
+    });
+    // Place names in the schedule jump here with that spot picked.
+    document.querySelectorAll<HTMLElement>('a[data-place]').forEach((a) => a.addEventListener('click', () => pick(a.dataset.place!)));
+    pick(map.querySelector<HTMLElement>('[data-item].is-on')!.dataset.item!);
+  }
+</script>
+
+<style>
+  .vm { margin-top: var(--space-head); display: grid; border: 1px solid var(--color-line-strong); }
+  .vm__map { position: relative; overflow: hidden; background: #0e0e10; border-bottom: 1px solid var(--color-line-strong); }
+  .vm__world { position: relative; aspect-ratio: 308 / 206; }
+  .vm__world svg { display: block; width: 100%; height: 100%; }
+
+  .pave { fill: #1a1a1d; }
+  .island { fill: #0e0e10; }
+  .row { stroke: rgb(255 255 255 / 0.13); stroke-width: 0.5; fill: none; }
+  .stalls { stroke: rgb(255 255 255 / 0.2); stroke-width: 10.5; stroke-dasharray: 0.4 2.5; fill: none; }
+  .stalls--one { stroke-width: 5.6; }
+  .side { stroke: #232327; stroke-width: 2.6; fill: none; stroke-linejoin: round; }
+  .side-fill { fill: #232327; }
+  .closed { fill: #18181b; stroke: rgb(255 255 255 / 0.12); stroke-width: 0.5; }
+  .closed--in { stroke: rgb(255 255 255 / 0.32); stroke-width: 0.6; }
+  .open { fill: #303036; stroke: rgb(255 255 255 / 0.32); stroke-width: 0.6; }
+  .restroom { fill: #46464d; stroke: rgb(255 255 255 / 0.5); stroke-width: 0.6; }
+  .restroom__name { position: absolute; transform: translate(-50%, -50%); font: 600 0.6875rem/1 var(--font-display); color: var(--color-paper); pointer-events: none; }
+  .limit { fill: none; stroke: #b9b7b0; stroke-width: 0.9; stroke-dasharray: 3 2; stroke-linejoin: round; }
+  .limit--under { stroke: #0e0e10; stroke-width: 2; stroke-dasharray: none; }
+  #vm-hatch path { stroke: rgb(255 188 0 / 0.5); stroke-width: 1; }
+
+  .area { --c: var(--color-gold); fill: color-mix(in srgb, var(--c) 16%, transparent); stroke: color-mix(in srgb, var(--c) 60%, transparent); stroke-width: 0.8; stroke-linejoin: round; cursor: pointer; transition: fill var(--dur-fast) ease, stroke var(--dur-fast) ease; }
+  .area--red-cafe { --c: #e5574a; }
+  .area--blue-cafe { --c: #5b9bea; }
+  .area--parking { fill: color-mix(in srgb, var(--c) 6%, transparent); }
+  .area--drop-off { fill: url(#vm-hatch); }
+  .area:hover { fill: color-mix(in srgb, var(--c) 28%, transparent); }
+  .area.is-on { fill: color-mix(in srgb, var(--c) 34%, transparent); stroke: var(--c); stroke-width: 1.4; }
+  .area--parking:is(:hover, .is-on) { fill: color-mix(in srgb, var(--c) 18%, transparent); }
+
+  .setup { fill: rgb(10 10 11 / 0.45); stroke: rgb(240 238 230 / 0.55); stroke-width: 0.45; cursor: pointer; transition: stroke var(--dur-fast) ease; }
+  .setup.is-on { stroke: var(--color-paper); }
+  .queue { fill: none; stroke: rgb(240 238 230 / 0.55); stroke-width: 1; stroke-linecap: round; stroke-dasharray: 0 1.9; pointer-events: none; }
+  .queue.is-on { stroke: var(--color-paper); }
+  .doors { fill: none; stroke: var(--color-paper); stroke-width: 1.7; pointer-events: none; }
+  .lead { fill: none; stroke: var(--color-paper); stroke-width: 0.5; pointer-events: none; }
+  .lead__under { stroke: #0e0e10; stroke-width: 1.5; }
+  /* The gym's names only show while it's picked */
+  .of-gym, .vm[data-at='gym'] .of-alcove { visibility: hidden; }
+  .vm[data-at='gym'] .of-gym { visibility: visible; }
+
+  .walk { fill: none; stroke: var(--color-gold); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; pointer-events: none; }
+  .walk.is-on { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 1100ms var(--ease-in-out-quart); }
+
+  .pin { position: absolute; display: flex; align-items: center; gap: 0.45rem; padding: 0; border: 0; background: none; color: var(--color-paper); cursor: pointer; transform: translate(-0.875rem, -50%); }
+  .pin--left { flex-direction: row-reverse; transform: translate(calc(-100% + 0.875rem), -50%); }
+  .pin--below { flex-direction: column; gap: 0.2rem; transform: translate(-50%, -0.875rem); }
+  .pin__n {
+    display: grid; place-items: center; width: 1.75rem; height: 1.75rem; flex: none;
+    border-radius: 50%; border: 1.5px solid var(--color-gold); background: var(--color-ink);
+    font: 700 0.875rem/1 var(--font-display);
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+  .pin__name { font: 600 0.8125rem/1 var(--font-display); white-space: nowrap; padding: 0.3rem 0.4rem; background: rgb(10 10 11 / 0.78); }
+  .tag { position: absolute; transform: translateY(-50%); padding: 0.3rem 0.4rem; border: 0; background: rgb(10 10 11 / 0.78); color: var(--color-paper); font: 600 0.8125rem/1 var(--font-display); white-space: nowrap; cursor: pointer; }
+  .tag--left { transform: translate(-100%, -50%); text-align: right; }
+  .tag:hover, .tag.is-on { color: var(--color-gold); }
+  .pin:hover .pin__n, .pin.is-on .pin__n { background: var(--color-gold); color: var(--color-ink); }
+  .pin.is-on { z-index: 1; }
+  .pin.is-on .pin__name { color: var(--color-gold); }
+
+  .vm__word { position: absolute; transform: translate(-50%, -50%); font: 500 0.75rem/1.35 var(--font-display); color: var(--color-dim); text-align: center; white-space: nowrap; pointer-events: none; }
+  .vm__word--road { display: inline-flex; align-items: center; gap: 0.25rem; transform: translate(-0.4rem, -50%); }
+  .vm__north { position: absolute; top: 0.75rem; right: 0.85rem; display: grid; justify-items: center; font: 600 0.75rem/1.2 var(--font-display); color: var(--color-mute); }
+
+  .vm__side { display: flex; flex-direction: column; }
+  .vm__list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--color-line); }
+  .vm__key { position: absolute; left: 0.75rem; bottom: 0.75rem; display: flex; gap: 0.4rem 1.2rem; margin: 0; padding: 0.4rem 0.6rem; background: rgb(10 10 11 / 0.78); font: 600 0.8125rem/1 var(--font-display); color: var(--color-paper); pointer-events: none; }
+  .vm__key span { display: flex; align-items: center; gap: 0.25rem; }
+  .vm__key svg { flex: none; margin-right: 0.35rem; }
+  .vm__key path { fill: none; stroke: var(--color-gold); stroke-width: 2; }
+  .vm__key .vm__key-door { stroke: var(--color-paper); stroke-width: 6; }
+  .vm__key i { display: grid; place-items: center; width: 1rem; height: 1rem; border: 1px solid rgb(255 255 255 / 0.5); background: #46464d; font-size: 0.5625rem; font-style: normal; }
+  .vm__key i + i { margin-right: 0.35rem; }
+  .vm__floor { margin-top: auto; padding: 1rem 1.25rem 1.1rem; font-size: var(--text-small); line-height: 1.5; color: var(--color-paper); }
+  .spot + .spot { border-top: 1px solid var(--color-line); }
+  .spot__btn {
+    display: flex; align-items: center; gap: 0.85rem; width: 100%; min-height: 3.1rem; padding: 0.4rem 1.25rem;
+    border: 0; background: none; color: var(--color-paper); text-align: left; cursor: pointer;
+    font: var(--type-h4); letter-spacing: var(--track-heading);
+    transition: color var(--dur-fast) ease;
+  }
+  .spot__btn:hover { color: var(--color-gold); }
+  .spot__btn:focus-visible { outline-offset: -3px; }
+  .spot__n { width: 1.1rem; font: 700 var(--text-body)/1 var(--font-display); color: var(--color-gold); }
+  .spot__more { padding: 0 1.25rem 1.15rem 3.2rem; font-size: var(--text-small); line-height: 1.5; color: var(--color-mute); }
+  .spot__more a { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.5rem; color: var(--color-paper); text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 0.25em; }
+  .spot__more a:hover { color: var(--color-gold); }
+  .is-live .spot:not(.is-on) .spot__more { display: none; }
+  .spot.is-on { background: var(--color-graphite); }
+  .is-live .spot.is-on .spot__btn { color: var(--color-gold); }
+
+  .spot__name { display: none; }
+
+  @media (min-width: 1280px) {
+    .vm { grid-template-columns: minmax(0, 1fr) 21rem; }
+    .vm__map { border-bottom: 0; border-right: 1px solid var(--color-line-strong); }
+    .spot__btn { min-height: clamp(2.75rem, 3.5vw, 3.1rem); }
+    .vm__list { margin-bottom: -1px; }
+    .vm__floor { border-top: 1px solid var(--color-line); }
+  }
+  /* Narrower screens: what's at the picked spot goes right under the map, with the names below it */
+  @media (max-width: 1279px) {
+    .is-live .vm__list { display: grid; grid-template-columns: repeat(4, auto); gap: 1px; background: var(--color-line); }
+    .is-live .spot { display: contents; }
+    .is-live .spot__more { grid-area: 1 / 1 / auto / -1; min-height: 6.5rem; padding: 1.05rem 1.25rem 1.15rem; background: var(--color-graphite); }
+    .is-live .spot__name { display: block; margin-bottom: 0.25rem; font: var(--type-h4); letter-spacing: var(--track-heading); color: var(--color-gold); }
+    .is-live .spot__btn { gap: 0.6rem; white-space: nowrap; background: var(--color-ink); font-size: var(--text-small); }
+    .is-live .spot.is-on .spot__btn { background: var(--color-graphite); }
+  }
+  @media (max-width: 639px) {
+    .is-live .vm__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .is-live .spot__more { min-height: 8.4rem; padding-inline: 1rem; }
+    .spot__btn, .vm__floor { padding-inline: 1rem; }
+  }
+  /* Phones: closer in, with numbers only */
+  @media (max-width: 767px) {
+    .vm__world { width: 125%; margin-left: -14.6%; }
+    .pin, .pin--left, .pin--below { transform: translate(-50%, -50%); }
+    .pin[data-spot='alcove'] { transform: translate(-50%, -24%); }
+    .pin[data-spot='team-entrance'] { transform: translate(-46%, -22%); }
+    .pin__n { width: 1.65rem; height: 1.65rem; font-size: 0.8125rem; }
+    .restroom__name { font-size: 0.5625rem; }
+    .vm__key { flex-direction: column; left: 0.5rem; bottom: 0.5rem; font-size: 0.75rem; }
+    .pin__name { display: none; }
+    .vm__word { font-size: 0.6875rem; }
+    .vm__word--off { left: 74% !important; top: 9% !important; }
+    .vm__word--kitchen { display: none; }
+    .tag { width: max-content; max-width: 5.9rem; font-size: 0.75rem; line-height: 1.15; padding: 0.2rem 0.3rem; white-space: normal; text-align: left; }
+    .tag--left { text-align: right; }
+    .tag.of-alcove { max-width: 4rem; }
+    .vm[data-at='gym'] :is(.pin[data-spot='gym'], .pin[data-spot='parking'], .pin[data-spot='side-entrance'], .vm__word--off) { visibility: hidden; }
+  }
+  @media (max-width: 389px) {
+    .pin__n { width: 1.35rem; height: 1.35rem; font-size: 0.75rem; }
+    .tag { font-size: 0.6875rem; }
+    .tag.of-gym { max-width: 5rem; }
+    .tag.of-alcove { max-width: 3.7rem; transform: translate(-0.5rem, -50%); }
+    .vm__word--off { left: 71% !important; }
+    .vm__word--road { left: 57% !important; }
+    .is-live .spot__btn { gap: 0.35rem; padding-inline: 0.7rem 0.4rem; }
+  }
+</style>

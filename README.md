@@ -1,6 +1,6 @@
-# South Brunswick Robotics
+# SBHS Robotics
 
-The website for South Brunswick Robotics, VEX team 750.
+The website for the robotics club at South Brunswick High School, VEX team 750.
 
 **Live site:** https://sbrobotics.vercel.app
 
@@ -22,6 +22,7 @@ node node_modules/astro/astro.js dev
 ## Where things are
 
 ```text
+api/              Asks VEX Events how many teams have signed up
 brand/            Logo files (SVG and PNG)
 public/           Icons and the link preview image
 scripts/          Tells search engines when pages change
@@ -46,11 +47,14 @@ Almost everything on the site comes from `src/data`. Copy an entry that's alread
 | Awards | `achievements.json` |
 | State awards and Worlds by year | `milestones.ts` |
 | Tournaments we host | `hostedEvents.json` |
+| The tournament map | `venue.ts` |
 | Photos | `photos.ts`, with the files in `src/assets/photos` |
 | Email, menu, and social links | `site.ts` |
 
 Seasons use the year they end in, so `"2026"` is the 2025–26 season. Counts and totals update on their own.
 
 To take down someone's page, add their name to `noMemberPage` in `site.ts`.
+
+The sign-up count on the competition page is live once a VEX Events API key is saved in Vercel as `VEX_EVENTS_TOKEN`. Until then it shows `signedUp` from `hostedEvents.json`. Never put the key in this repo.
 
 Pushing to `main` updates the live site.

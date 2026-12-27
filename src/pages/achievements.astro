@@ -401,7 +401,7 @@ const perSeason = (s: string) => awards.filter((a) => a.season === s).length;
   .fbtn[aria-pressed="true"] { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
   .fbtn[aria-pressed="true"] span { color: inherit; }
   @media (max-width: 639px) {
-    .filters__row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+    .filters__row { flex-wrap: nowrap; overflow: auto hidden; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
   }
 
   .log__status { font: var(--type-h3); letter-spacing: var(--track-heading); margin: 1.5rem 0 0.75rem; }

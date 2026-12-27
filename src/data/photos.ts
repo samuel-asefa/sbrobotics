@@ -115,8 +115,8 @@ export const photos = {
   },
   worlds2025Dallas: {
     src: worldsDallas,
-    alt: 'A group of South Brunswick Robotics members standing outside the 2025 VEX Robotics World Championship beneath a banner that reads ‘Welcome to the largest robotics competition in the world’.',
-    caption: 'SB Robotics members at the World Championship in Dallas, May 2025',
+    alt: 'A group of SBHS Robotics members standing outside the 2025 VEX Robotics World Championship beneath a banner that reads ‘Welcome to the largest robotics competition in the world’.',
+    caption: 'SBHS Robotics members at the World Championship in Dallas, May 2025',
     position: '50% 0%',
   },
   sbhsAwards: {
@@ -155,14 +155,14 @@ export const tournamentPhotos = {
   },
   match2024: {
     src: tournamentMatch2024,
-    alt: 'Drivers and spectators lined up around an Over Under field while two robots play a match, with the match timer projected behind them.',
-    caption: 'A match at our Over Under tournament, Feb 2024',
+    alt: 'Drivers and spectators lined up around an Over Under field in the Red Cafe while two robots play a match, with the match timer projected behind them.',
+    caption: 'An Over Under match in the Red Cafe, Feb 2024',
     source: 'https://www.instagram.com/sbhs750/p/C3f1oyUuDBi/',
   },
   commons2024: {
     src: tournamentCommons2024,
-    alt: 'Teams working at their pit tables in the South Brunswick High School commons during our Over Under tournament.',
-    caption: 'Team pits in the SBHS commons, Feb 2024',
+    alt: 'Teams working at their pit tables in the Blue Cafe at South Brunswick High School during our Over Under tournament.',
+    caption: 'Team pits in the Blue Cafe, Feb 2024',
     source: 'https://www.instagram.com/sbhs750/p/C3f1oyUuDBi/',
   },
   field2025: {

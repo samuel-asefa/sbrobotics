@@ -13,6 +13,7 @@
     "capacity": 50,
     "skills": true,
     "judging": "Notebooks online, interviews in person",
+    "contact": "aparna.akella@sbschools.org",
     "registration": {
       "priorityOpens": "2026-12-01",
       "opens": "2026-12-26",
@@ -20,17 +21,21 @@
       "fee": 150,
       "maxPerOrganization": 12
     },
+    "signedUp": { "teams": 31, "asOf": "2026-12-27" },
     "schedule": [
-      { "time": "7:00 AM", "item": "Doors open" },
-      { "time": "7:30 – 8:50 AM", "item": "Check-in and inspection by the Blue Cafe; practice fields open" },
-      { "time": "8:00 AM", "item": "Concessions open; skills runs on all four fields until 9:00" },
-      { "time": "9:00 AM", "item": "Opening ceremony and event meeting (gym)" },
-      { "time": "9:15 AM – 12:30 PM", "item": "Qualification matches; skills resumes on the skills field at 9:30" },
-      { "time": "12:00 – 12:30 PM", "item": "Lunch, with pizza at concessions" },
-      { "time": "12:30 – 3:00 PM", "item": "Qualification matches finish; skills closes at 3:00" },
-      { "time": "3:05 – 3:15 PM", "item": "Alliance selection" },
-      { "time": "3:30 – 5:45 PM", "item": "Elimination matches" },
-      { "time": "5:45 – 6:00 PM", "item": "Awards and closing ceremony" }
+      { "time": "7:00 AM", "item": "Doors open", "place": "team-entrance" },
+      { "time": "7:30 – 8:50 AM", "item": "Check-in and inspection", "note": "Practice field open", "place": "alcove" },
+      { "time": "8:00 – 9:00 AM", "item": "Skills runs", "note": "All four fields", "lane": "skills", "place": "gym" },
+      { "time": "8:00 AM", "item": "Concessions open", "lane": "food", "place": "alcove" },
+      { "time": "9:00 AM", "item": "Opening ceremony and event meeting", "place": "gym" },
+      { "time": "9:15 AM – 12:00 PM", "item": "Qualification matches", "place": "gym" },
+      { "time": "9:30 AM – 3:00 PM", "item": "Skills runs", "note": "Skills field", "lane": "skills", "place": "gym" },
+      { "time": "12:00 – 12:30 PM", "item": "Lunch", "note": "Pizza at concessions", "lane": "food" },
+      { "time": "12:00 – 12:30 PM", "item": "Matches pause for lunch", "break": true },
+      { "time": "12:30 – 3:00 PM", "item": "Qualification matches", "place": "gym" },
+      { "time": "3:05 – 3:15 PM", "item": "Alliance selection", "place": "gym" },
+      { "time": "3:30 – 5:45 PM", "item": "Elimination matches", "place": "gym" },
+      { "time": "5:45 – 6:00 PM", "item": "Awards and closing ceremony", "place": "gym" }
     ],
     "awardsOffered": [
       { "award": "Excellence Award", "qualifies": "Event Region Championship" },

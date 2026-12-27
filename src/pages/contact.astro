@@ -5,14 +5,14 @@ import Icon from '../components/Icon.astro';
 import { mailto, site, instagram, instagramHandle } from '../data/site';
 
 const reasons = [
-  { who: 'Students', text: 'You want to join, or you just want to know what it’s like.', subject: 'Joining SB Robotics' },
-  { who: 'Parents', text: 'Ask us about the season, how much time it takes, or how you can help.', subject: 'Question about SB Robotics' },
-  { who: 'Mentors and volunteers', text: 'You know engineering or code, or you can spare a Saturday to help run our tournament.', subject: 'Volunteering with SB Robotics' },
-  { who: 'Sponsors', text: 'Parts and tournament fees add up. If you can help with that, we’d love to talk.', subject: 'Sponsoring SB Robotics' },
+  { who: 'Students', text: 'You want to join, or you just want to know what it’s like.', subject: 'Joining SBHS Robotics' },
+  { who: 'Parents', text: 'Ask us about the season, how much time it takes, or how you can help.', subject: 'Question about SBHS Robotics' },
+  { who: 'Mentors and volunteers', text: 'You know engineering or code, or you can spare a Saturday to help run our tournament.', subject: 'Volunteering with SBHS Robotics' },
+  { who: 'Sponsors', text: 'Parts and tournament fees add up. If you can help with that, we’d love to talk.', subject: 'Sponsoring SBHS Robotics' },
 ];
 const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.school}, ${site.address.street}, ${site.address.city}, ${site.address.state} ${site.address.zip}`)}`;
 ---
-<Layout title="Contact" description="Email South Brunswick Robotics at robotics@sbschools.org about joining, mentoring, sponsoring, or our VEX tournament. We’re at South Brunswick High School, NJ." pageType="ContactPage">
+<Layout title="Contact" description="Email SBHS Robotics at robotics@sbschools.org about joining, mentoring, sponsoring, or our VEX tournament. We’re at South Brunswick High School, NJ." pageType="ContactPage">
   <PageHero
     lines={[{ text: 'Get in' }, { text: 'touch', gold: true }]}
     intro="Email is the best way to reach us."
@@ -26,7 +26,7 @@ const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURICompo
       </a>
       <div class="mail__row">
       <div class="mail__actions">
-        <a class="btn btn--gold" href={mailto('Question for SB Robotics')}>
+        <a class="btn btn--gold" href={mailto('Question for SBHS Robotics')}>
           <Icon name="mail" size={18} /> Write an email
         </a>
         <button class="btn" type="button" data-copy={site.email}>

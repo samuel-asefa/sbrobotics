@@ -28,7 +28,7 @@ const last = seasons[0];
 const now = last.season === latestRosterSeason;
 const lastTeam = [last.team, last.teamName].filter(Boolean).join(' ');
 
-// "Rohan Kumar is Co-President of South Brunswick Robotics and is on 750S Sentinels, one of …"
+// "Rohan Kumar is Co-President of SBHS Robotics and is on 750S Sentinels, one of …"
 const be = now ? 'is' : 'was';
 const club = isClubRole(last.role) ? `${last.role} ${/President/.test(last.role) ? 'of' : 'for'} ${site.name}` : '';
 const onTeam = /Captain$/.test(last.role) ? `${last.role.toLowerCase()} of ${lastTeam}` : `on ${lastTeam}`;

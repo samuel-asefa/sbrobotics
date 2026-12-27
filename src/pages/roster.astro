@@ -421,7 +421,7 @@ const dialogData = JSON.stringify({ people, teamAwards, current: currentSeason }
     border-bottom: 1px solid var(--color-line);
   }
   .season-bar__inner { display: flex; align-items: center; gap: 1.5rem; padding-block: 0.9rem; }
-  .season-tabs { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; }
+  .season-tabs { display: flex; gap: 0.5rem; overflow: auto hidden; scrollbar-width: none; }
 
   .find { position: relative; flex: 0 1 19rem; margin-left: auto; }
   .find :global(.find__icon) { position: absolute; left: 1rem; top: 50%; translate: 0 -50%; color: var(--color-mute); pointer-events: none; }

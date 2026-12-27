@@ -1,0 +1,58 @@
+---
+// A team's win–loss record for its last six seasons, newest first. The bar and
+// percentage are matches won out of all matches played. Gold is for seasons
+// today's students could have been here for, the same as the award bars.
+import { currentStudentsFrom, latestRosterSeason, matchRecords, ordinal, seasonGame, seasonLabel } from '../lib/data';
+
+interface Props { team: string }
+const { team } = Astro.props;
+
+const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
+const seasons = matchRecords(team).slice(0, 6).map((s) => ({
+  ...s,
+  record: [s.wins, s.losses, ...(s.ties ? [s.ties] : [])].join('–'),
+  spoken: [many(s.wins, 'win', 'wins'), many(s.losses, 'loss', 'losses'), ...(s.ties ? [many(s.ties, 'tie', 'ties')] : [])].join(', '),
+}));
+---
+<ol class="rec">
+  {seasons.map((s) => (
+    <li class:list={['rec__s', s.season >= currentStudentsFrom && 'now']}>
+      <h3 class="rec__year">{seasonLabel(s.season)}</h3>
+      <p class="rec__game">{seasonGame(s.season)}{s.season === latestRosterSeason && ', so far'}</p>
+      <p class="rec__n"><span aria-hidden="true">{s.record}</span><span class="sr-only-sb">{s.spoken}</span></p>
+      <p class="rec__pct"><span class="rec__bar" aria-hidden="true"><span style={`width:${s.percent}%`}></span></span><span class="rec__v">{s.percent}%</span><span class="sr-only-sb"> of matches won</span></p>
+      <p class="rec__best">Best rank: {ordinal(s.best.rank)} at <span class="rec__at">{s.best.at}</span></p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .rec { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line-strong); }
+  .rec__s {
+    display: grid;
+    grid-template: "year n" "game best" "pct pct" / auto minmax(0, 1fr);
+    column-gap: 1.5rem;
+    padding: 1rem 0 1.1rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .rec__year { grid-area: year; font: 700 var(--num-sm)/1 var(--font-display); letter-spacing: -0.01em; align-self: end; }
+  .rec__game { grid-area: game; }
+  .rec__best { grid-area: best; text-align: right; }
+  .rec__game, .rec__best { font-size: var(--text-note); line-height: 1.35; margin-top: 0.35rem; color: var(--color-mute); }
+  .rec__at { white-space: nowrap; }
+  .rec__n { grid-area: n; justify-self: end; font: 700 var(--num-md)/1 var(--font-display); letter-spacing: var(--track-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rec__pct { grid-area: pct; display: flex; align-items: center; gap: 0.75rem; margin-top: 0.6rem; font: 700 var(--num-xs)/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-mute); }
+  .rec__v { min-width: 2.35em; text-align: right; }
+  .now .rec__pct { color: var(--color-gold); }
+  .rec__bar { flex: 1; height: 4px; border-radius: 2px; background: var(--color-line-strong); overflow: hidden; }
+  .rec__bar span { display: block; height: 100%; background: var(--color-past); }
+  .now .rec__bar span { background: var(--color-gold); }
+
+  /* Wide screens: one box per season, side by side like the roster above */
+  @media (min-width: 1200px) {
+    .rec { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-left: 1px solid var(--color-line); }
+    .rec__s { grid-template: "year" "game" "n" "pct" "best" / minmax(0, 1fr); align-content: start; padding: 1.35rem 1.15rem 1.25rem; border-right: 1px solid var(--color-line); }
+    .rec__n { justify-self: start; margin-top: 1.5rem; }
+    .rec__best { text-align: left; margin-top: 0.8rem; }
+  }
+</style>

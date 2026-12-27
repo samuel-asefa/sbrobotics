@@ -1,10 +1,9 @@
 // Site-wide facts and navigation. Update contact details here only.
 
 export const site = {
-  name: 'South Brunswick Robotics',
-  shortName: 'SB Robotics',
+  name: 'SBHS Robotics',
   /** Other names people search for. Used in the structured data. */
-  alsoKnownAs: ['SB Robotics', 'SBHS Robotics', 'sbrobotics', 'South Brunswick High School Robotics', 'SB CREW', 'VEX Team 750'],
+  alsoKnownAs: ['South Brunswick Robotics', 'SB Robotics', 'sbrobotics', 'South Brunswick High School Robotics', 'SB CREW', 'VEX Team 750'],
   organization: '750',
   school: 'South Brunswick High School',
   email: 'robotics@sbschools.org',
@@ -66,5 +65,5 @@ export const vexTeamUrl = (team: string) => `https://events.vex.com/teams/V5RC/$
 export const eventUrl = (code: string) =>
   `https://events.vex.com/robot-competitions/vex-robotics-competition/${code}.html`;
 
-export const mailto = (subject?: string) =>
-  `mailto:${site.email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
+export const mailto = (subject?: string, to = site.email) =>
+  `mailto:${to}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;

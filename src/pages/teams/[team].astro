@@ -1,18 +1,19 @@
 ---
-// One page per team: this year's roster, everything it has won, and past rosters.
+// One page per team: this year's roster, its match record, everything it has won, and past rosters.
 import { Picture } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import AwardIcon from '../../components/AwardIcon.astro';
 import AwardYears from '../../components/AwardYears.astro';
+import MatchRecord from '../../components/MatchRecord.astro';
 import MemberGrid from '../../components/MemberGrid.astro';
 import TeamId from '../../components/TeamId.astro';
 import Icon from '../../components/Icon.astro';
 import ClosingCTA from '../../components/ClosingCTA.astro';
 import { eventUrl, instagram, instagramHandle, site, vexTeamUrl } from '../../data/site';
 import { teamPhotos } from '../../data/photos';
-import { awardSeasons, awardsForTeam, isCaptainRole, latestRosterSeason, memberPath, rosterSeasons, seasonAwards, seasonGame, seasonLabel, teamName, teamPath, teamsForSeason, wentToWorlds, worldsFor } from '../../lib/data';
+import { awardSeasons, awardsForTeam, latestRosterSeason, memberPath, rosterSeasons, seasonAwards, seasonGame, seasonLabel, teamName, teamPath, teamsForSeason, wentToWorlds, worldsFor } from '../../lib/data';
 import { shareImage, teamNode } from '../../lib/seo';
 
 export function getStaticPaths() {
@@ -26,7 +27,6 @@ const path = teamPath(id);
 const photo = teamPhotos[id];
 const awards = awardsForTeam(id);
 const worlds = worldsFor(id).reverse();
-const captains = team.members.filter((m) => isCaptainRole(m.role)).map((m) => m.name);
 
 const wins = awardSeasons
   .map((s) => ({ season: s, won: seasonAwards(s, id), worlds: wentToWorlds(s, id) }))
@@ -36,8 +36,7 @@ const past = rosterSeasons
   .map((s) => ({ season: s, name: teamName(s, id), members: teamsForSeason(s).find((t) => t.id === id)?.members ?? [] }))
   .filter((s) => s.members.length);
 
-const captainLine = captains.length ? ` ${captains.join(' and ')} ${captains.length > 1 ? 'are the captains' : 'is captain'} this year.` : '';
-const intro = `${id} ${name} is one of our six VEX robotics teams at ${site.school}.${captainLine} The team has won ${awards.length} awards since ${awards.at(-1)!.season}${worlds.length ? ` and qualified for Worlds in ${worlds.length > 1 ? `${worlds.slice(0, -1).join(', ')} and ${worlds.at(-1)}` : worlds[0]}` : ''}.`;
+const intro = `${id} ${name} is one of our six VEX robotics teams at ${site.school}. The team has won ${awards.length} awards since ${awards.at(-1)!.season}${worlds.length ? ` and qualified for Worlds in ${worlds.length > 1 ? `${worlds.slice(0, -1).join(', ')} and ${worlds.at(-1)}` : worlds[0]}` : ''}.`;
 const image = photo && (await shareImage(photo));
 ---
 <Layout
@@ -72,6 +71,16 @@ const image = photo && (await shareImage(photo));
         </div>
       </div>
       <div class="grid"><MemberGrid members={team.members} season={latestRosterSeason} /></div>
+    </div>
+  </section>
+
+  <section class="section record" aria-labelledby="record-title">
+    <div class="wrap">
+      <div class="head">
+        <SectionHead id="record-title" title={`Win–loss <span class="gold">record</span>`} />
+        <p class="record__key">Wins–losses–ties in qualification matches</p>
+      </div>
+      <div class="record__in"><MatchRecord team={id} /></div>
     </div>
   </section>
 
@@ -163,6 +172,10 @@ const image = photo && (await shareImage(photo));
   .head__links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .links__plain { text-transform: none; letter-spacing: 0.01em; }
   .grid { margin-top: var(--space-head); border-top: 1px solid var(--color-line-strong); }
+
+  .record { padding-top: 0; }
+  .record__key { color: var(--color-mute); }
+  .record__in { margin-top: var(--space-head); }
 
   .won { background: var(--color-coal); border-block: 1px solid var(--color-line); }
   .won__wrap { display: grid; gap: 3rem; }
